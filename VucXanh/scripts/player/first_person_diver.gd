@@ -28,6 +28,7 @@ const PICKUP_REACH_METERS := 2.25
 const QUICK_FOODS := ["smoked_fish", "roasted_shark", "roasted_venison", "roasted_boar",
 	"roasted_octopus", "roasted_squid", "cooked_fish", "roast_coconut", "coconut"]
 const FISH_REACH_METERS := 1.95
+const LOOK_GRACE_MSEC := 750
 
 var world_ref: IslandReefWorld
 var head_pivot: Node3D
@@ -79,6 +80,7 @@ var _web_pointer_lock: JavaScriptObject
 var _had_web_capture := false
 var _recover_capture_on_click := false
 var _look_drag := false
+var _look_grace_until_msec: int = 0
 var _catch_cooldown := 0.0
 var strike_time := 0.0
 var recovery_cache: ExpeditionMarker
@@ -278,11 +280,19 @@ func _rotate_look(relative: Vector2) -> void:
 	vm_sway.y = clampf(vm_sway.y - relative.y * 0.22, -14.0, 14.0)
 
 
+func arm_look_grace() -> void:
+	_look_grace_until_msec = Time.get_ticks_msec() + LOOK_GRACE_MSEC
+
+
+func _look_grace_active() -> bool:
+	return Time.get_ticks_msec() < _look_grace_until_msec
+
+
 func _input(event: InputEvent) -> void:
 	if _blocks_gameplay():
 		return
-	var mouse_looks := _mouse_captured() or _look_drag or (_recover_capture_on_click and not _uses_cursor())
-	if event is InputEventMouseMotion and mouse_looks:
+	var mouse_looks := _mouse_captured() or _look_drag
+	if event is InputEventMouseMotion and mouse_looks and not _look_grace_active():
 		_rotate_look(event.relative)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
@@ -1005,7 +1015,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_watch_browser_pointer_lock()
-	if not _mouse_captured():
+	if not _mouse_captured() and not _look_grace_active():
 		var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 		if look != Vector2.ZERO:
 			_rotate_look(look * 830.0 * delta)
@@ -1145,7 +1155,10 @@ func _update_look_ray() -> void:
 	elif col is HarvestNode:
 		current_target = col
 		var node := col as HarvestNode
-		current_prompt = "%s · %d/%d · %s" % [node.display_name, node.health, node.max_health, "[Click] Khai thác" if _harvest_power(node) > 0 else "Cần " + node.required_tool()]
+		if head_pivot.global_position.distance_to(look_ray.get_collision_point()) > 3.0:
+			current_prompt = "Lại gần hơn để khai thác · %s" % node.display_name
+		else:
+			current_prompt = "%s · %d/%d · %s" % [node.display_name, node.health, node.max_health, "[Click] Khai thác" if _harvest_power(node) > 0 else "Cần " + node.required_tool()]
 	elif col is ExpeditionMarker:
 		current_target = col
 		var marker := col as ExpeditionMarker

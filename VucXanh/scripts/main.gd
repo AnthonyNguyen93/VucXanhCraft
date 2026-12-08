@@ -75,9 +75,10 @@ func start_new_game() -> void:
 	diver.velocity = Vector3.ZERO
 	diver.pitch = 0.0
 	diver.head_pivot.rotation.x = 0.0
+	diver.arm_look_grace()
 	diver.sync_dive_state()
 	diver.select_empty_hand()
-	hud.show_toast("[E] Tương tác   ·   [Tab] Túi đồ   ·   [B] Xây dựng", 4.0)
+	hud.show_toast("[E] Tương tác · [Tab] Túi đồ · [B] Xây dựng · Đi bằng WASD, phím mũi tên chỉ xoay camera", 6.0)
 	_on_diver_state_changed(diver.get_hud_state())
 
 
