@@ -65,9 +65,12 @@ func compute_objective(
 			return {"id": stage_id, "text": _build_step(next_station, bag, chest), "done": false}
 		stage_id = "craft_cutter"
 		var cutter_hint := "Mở Bàn chế tạo [E] để ghép Máy cắt cầm tay."
+		var copper_left := 2 - InventoryContainer.count_combined("copper_scrap", bag, chest)
 		if InventoryContainer.count_combined("quartz_crystal", bag, chest) == 0:
-			cutter_hint = "Tìm Thạch anh quanh vòm đá để chế Máy cắt."
-		return {"id": stage_id, "text": cutter_hint, "done": false}
+			cutter_hint = "Tìm Thạch anh quanh vòm đá để chế Máy cắt. Thạch anh nằm trên mặt đất, nhặt bằng [E], không cần cuốc."
+		elif copper_left > 0:
+			cutter_hint = "Chế Máy cắt còn thiếu %d Mảnh đồng — lấy ở xuồng cứu hộ hoặc mạch đồng quanh vòm đá." % copper_left
+		return {"id": stage_id, "text": cutter_hint, "target": "Vòm đá", "destination": Vector2(31.0, 1.5), "done": false}
 	if not has_shelter_part or not has_chest or not has_campfire:
 		stage_id = "build_camp"
 		var next_piece := "foundation"

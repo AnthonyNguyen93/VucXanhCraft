@@ -1727,12 +1727,12 @@ func _expedition_objective() -> Dictionary:
 	var exp := world_ref.expedition
 	if not exp.raft_unlocked and (not exp.charts.has(ExpeditionWorld.COASTAL_CHART) or not collected_pickup_uids.has(ExpeditionWorld.COASTAL_SUPPLIES)):
 		var wreck := Vector2(GameConfig.HERO_WRECK_POS.x, GameConfig.HERO_WRECK_POS.z)
-		var instruction := "Qua vòm đá. Cầm Máy cắt [5] và giữ [E] để mở khoang."
+		var instruction := "Qua vòm đá. Nạp đầy bình ở trạm bơm, cầm Máy cắt [5] và giữ [E] để mở khoang. Cột bọt khí giữa đường ra tàu đắm nạp thêm khí."
 		if quest.wreck_hatch_cut:
 			instruction = "Vào khoang tàu ven bờ. Thu hồi hộp vật tư và đọc hải đồ [E]."
 		return {"text": instruction, "target": "Tàu đắm ven bờ", "destination": wreck}
 	if not exp.raft_unlocked:
-		return {"text": "Chế Bè buồm ở Bàn chế tạo, rồi lấy bè tại cầu tàu.", "target": "Cầu tàu", "destination": Vector2(ExpeditionWorld.DOCK.x, ExpeditionWorld.DOCK.z)}
+		return {"text": "Chế Bè buồm ở Bàn chế tạo (cần 5 gỗ trôi — chặt Thân gỗ dạt ở rừng phía Tây bằng Rìu [7]), rồi lấy bè tại cầu tàu.", "target": "Cầu tàu", "destination": Vector2(ExpeditionWorld.DOCK.x, ExpeditionWorld.DOCK.z)}
 	if not exp.charts.has("survey_journal"):
 		return {"text": "Lái bè tới Đảo Đông Bắc và đọc nhật ký khảo sát [E].", "target": "Đảo Đông Bắc", "destination": GameConfig.NORTHEAST_ISLAND}
 	if not exp.charts.has("observatory_blueprint"):
