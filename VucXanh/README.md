@@ -4,7 +4,7 @@ Game Godot `4.7.2.stable.official` góc nhìn thứ nhất. Sinh tồn trên đ�
 
 ## Chơi trên trình duyệt
 
-Bản công khai dùng GitHub Pages và mở được khi chưa đăng nhập. [Chơi Vực Xanh Quần Đảo](https://anthonynguyen93.github.io/Game-Promts/) · [Kiểm tra iframe chặn Pointer Lock](https://anthonynguyen93.github.io/Game-Promts/audit-no-pointer-lock.html)
+Bản công khai dùng GitHub Pages và mở được khi chưa đăng nhập. [Chơi Vực Xanh Quần Đảo](https://anthonynguyen93.github.io/VucXanhCraft/) · [Kiểm tra iframe chặn Pointer Lock](https://anthonynguyen93.github.io/VucXanhCraft/audit-no-pointer-lock.html)
 
 ## Dựng bản web từ mã nguồn
 

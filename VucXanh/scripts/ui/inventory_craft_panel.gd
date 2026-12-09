@@ -362,7 +362,7 @@ func _show_journal() -> void:
 		_detail.add_child(DiveTheme.label("Mục tiêu hiện tại", 20))
 		_detail.add_child(_wrapped(String(_diver.get_hud_state()["objective_text"])))
 		_detail.add_child(DiveTheme.label("Điều khiển", 18))
-		_detail.add_child(_wrapped("WASD di chuyển · Shift chạy/bơi nhanh · Space nổi lên · C/Ctrl lặn xuống."))
+		_detail.add_child(_wrapped("WASD di chuyển · Phím mũi tên chỉ xoay camera, không dùng để đi · Shift chạy/bơi nhanh · Space nổi lên · C/Ctrl lặn xuống."))
 		_detail.add_child(_wrapped("[E] tương tác · [5] cầm máy cắt, giữ [E] hoặc chuột trái để cắt · [F] đèn · [Q] mồi cá · [H] sơ cứu."))
 		_detail.add_child(_wrapped("[Tab] túi · [B] xây · [M] bản đồ · [G] phao · [K] kho bè · [N] ngủ · [F5] lưu."))
 	else:
