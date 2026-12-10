@@ -896,7 +896,7 @@ func _build_victory_overlay(root: Control) -> void:
 	var t := _make_label("TRẠM PHÁT TÍN HIỆU ĐÃ HOẠT ĐỘNG!", 17, Color("#96EDE2"), true)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(t)
-	var msg := _make_label("Bạn đã xây dựng căn cứ, chế tạo Máy cắt, thu hồi Lõi tín hiệu từ Tàu đắm và khôi phục liên lạc đảo!\nChặng tiếp theo: nâng cấp bè buồm để thám hiểm xa bờ. Bạn vẫn có thể xây và lặn quanh đảo.", 12, Color("#F8F2E4"), false)
+	var msg := _make_label("Bạn đã xây dựng căn cứ, chế tạo Máy cắt, thu hồi Lõi tín hiệu từ Hang Ngầm và khôi phục liên lạc đảo!\nChơi tự do: săn cá mập rạn bằng Lao săn gia cố, khai thác Titan chế Đai lặn ổn định, mở rộng căn cứ và khám phá Đảo Bụi Sim, Bãi Đá Nam.", 12, Color("#F8F2E4"), false)
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(msg)

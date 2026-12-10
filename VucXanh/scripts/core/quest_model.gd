@@ -48,10 +48,10 @@ func compute_objective(
 
 	if signal_repaired:
 		stage_id = "freeplay"
-		return {"id": "freeplay", "text": "Trạm tín hiệu đã hoạt động. Tiếp tục khám phá và xây dựng.", "done": true}
+		return {"id": "freeplay", "text": "Trạm tín hiệu đã hoạt động. Chơi tự do: săn cá mập, khai thác Titan, mở rộng căn cứ và khám phá 2 đảo nhỏ.", "done": true}
 	if has_core:
 		stage_id = "repair_tower"
-		return {"id": "repair_tower", "text": "Mang Lõi tín hiệu về trạm trên đồi phía Tây [E].", "target": "Trạm tín hiệu", "destination": Vector2(GameConfig.SIGNAL_TOWER_POS.x, GameConfig.SIGNAL_TOWER_POS.z), "done": false}
+		return {"id": "repair_tower", "text": "Chèo bè về đảo chính, mang Lõi tín hiệu (để trong túi) lên trạm trên đồi phía Tây [E].", "target": "Trạm tín hiệu", "destination": Vector2(GameConfig.SIGNAL_TOWER_POS.x, GameConfig.SIGNAL_TOWER_POS.z), "done": false}
 	if wreck_hatch_cut:
 		stage_id = "claim_core"
 		return {"id": "claim_core", "text": "Bơi vào khoang tàu đắm thu hồi Lõi tín hiệu [E].", "target": "Tàu đắm ven bờ", "destination": Vector2(GameConfig.HERO_WRECK_POS.x, GameConfig.HERO_WRECK_POS.z), "done": false}
