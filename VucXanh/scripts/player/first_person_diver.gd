@@ -1734,11 +1734,11 @@ func _expedition_objective() -> Dictionary:
 	if not exp.raft_unlocked:
 		return {"text": "Chế Bè buồm ở Bàn chế tạo (cần 5 gỗ trôi — chặt Thân gỗ dạt ở rừng phía Tây bằng Rìu [7]), rồi lấy bè tại cầu tàu.", "target": "Cầu tàu", "destination": Vector2(ExpeditionWorld.DOCK.x, ExpeditionWorld.DOCK.z)}
 	if not exp.charts.has("survey_journal"):
-		return {"text": "Lái bè tới Đảo Đông Bắc và đọc nhật ký khảo sát [E].", "target": "Đảo Đông Bắc", "destination": GameConfig.NORTHEAST_ISLAND}
+		return {"text": "Lái bè tới Đảo Đông Bắc và đọc nhật ký khảo sát [E]. Thùng gỗ và Gỗ già trên đảo cho sắt và gỗ cứng — đồ nặng thì cất vào khoang bè [K].", "target": "Đảo Đông Bắc", "destination": GameConfig.NORTHEAST_ISLAND}
 	if not exp.charts.has("observatory_blueprint"):
 		return {"text": "Ghé Đảo Đá Nam lấy bản vẽ Bình khí lớn, Chân vịt và Balo.", "target": "Đảo Đá Nam", "destination": GameConfig.SOUTH_ISLAND}
 	if not unlocked_gear.has("thermal_cutter"):
-		return {"text": "Chế Máy cắt nhiệt. Sắt trong thùng gỗ Đảo Đông Bắc, đồng và thạch anh ở rạn.", "target": "Rạn Ngoài", "destination": GameConfig.OUTER_REEF}
+		return {"text": "Chế Chân vịt, Bình khí lớn và Balo ở Bàn chế tạo rồi chế Máy cắt nhiệt. Sắt trong thùng gỗ Đảo Đông Bắc, đồng và thạch anh ở rạn.", "target": "Rạn Ngoài", "destination": GameConfig.OUTER_REEF}
 	if not exp.charts.has("pressure_blueprint"):
 		return {"text": "Nạp khí và mang đèn. Cắt cửa Tàu Hàng ở 33 m, lấy pin, linh kiện và bản vẽ.", "target": "Tàu Hàng", "destination": ExpeditionWorld.SITES["freighter"]}
 	if not unlocked_gear.has("deep_suit"):
