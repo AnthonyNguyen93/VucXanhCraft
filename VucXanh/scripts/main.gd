@@ -32,7 +32,7 @@ func _ready() -> void:
 	diver.modal_requested.connect(func(tab_id: String): hud.open_modal(tab_id))
 	diver.status_toast.connect(func(msg: String): hud.show_toast(msg))
 	diver.save_requested.connect(_on_save_requested)
-	diver.victory_triggered.connect(func(): hud.show_victory_screen())
+	diver.victory_triggered.connect(func(): hud.show_victory_screen(); _on_save_requested(true))
 	world.wreck_entrance_reached.connect(func():
 		hud.show_toast("Tàu đắm ven bờ · Tìm đường vào qua vòm đá.", 4.5)
 	)
