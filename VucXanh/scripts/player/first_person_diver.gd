@@ -1740,10 +1740,10 @@ func _expedition_objective() -> Dictionary:
 	if not unlocked_gear.has("thermal_cutter"):
 		return {"text": "Chế Chân vịt, Bình khí lớn và Balo ở Bàn chế tạo rồi chế Máy cắt nhiệt. Sắt trong thùng gỗ Đảo Đông Bắc, đồng và thạch anh ở rạn.", "target": "Rạn Ngoài", "destination": GameConfig.OUTER_REEF}
 	if not exp.charts.has("pressure_blueprint"):
-		return {"text": "Nạp khí và mang đèn. Cắt cửa Tàu Hàng ở 33 m, lấy pin, linh kiện và bản vẽ.", "target": "Tàu Hàng", "destination": ExpeditionWorld.SITES["freighter"]}
+		return {"text": "Nạp đầy bình, cầm Máy cắt nhiệt [5] và mang đèn. Cắt cửa đầu nam Tàu Hàng ở 33 m (giữ [E] 2,2 giây), lấy pin, linh kiện và bản vẽ ở cuối khoang, thoát bằng chốt phía Bắc. Bọt khí Rạn Ngoài nạp thêm khí trên đường đi.", "target": "Tàu Hàng", "destination": ExpeditionWorld.SITES["freighter"]}
 	if not unlocked_gear.has("deep_suit"):
-		return {"text": "Dựng Bàn nghiên cứu [B] rồi chế Đồ chịu áp suất sâu. Chuẩn bị phao [Tab]."}
-	return {"text": "Mang bình đầy, đèn và phao. Tìm Lõi tín hiệu ở nhánh phải của Hang Ngầm.", "target": "Hang Ngầm", "destination": ExpeditionWorld.SITES["cave"]}
+		return {"text": "Dựng Bàn nghiên cứu [B] (gỗ trôi 4 + đồng 1 + thạch anh 1) rồi chế Đồ chịu áp suất sâu từ pin và linh kiện trong tàu hàng. Chế phao ở Túi [Tab], thả bằng [G] ở cửa hang."}
+	return {"text": "Nạp đầy bình ở trạm bơm, mang đèn và phao. Hang Ngầm sâu ~55 m, khí đầy chỉ đủ ~70 giây — bọt khí ở cửa hang nạp thêm 18 giây. Lõi tín hiệu ở nhánh phải; Titan và tinh thể nhánh trái chỉ để chế Đai ổn định, không bắt buộc.", "target": "Hang Ngầm", "destination": ExpeditionWorld.SITES["cave"]}
 
 
 func sync_dive_state() -> void:
