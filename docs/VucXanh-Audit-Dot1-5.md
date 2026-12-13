@@ -711,7 +711,7 @@ Nhánh `gh-pages` hiện tại (head `cffe5166`, ngày 04/12) chứa: `index.htm
 
 Đẩy lên nhánh mới `docs/push-tat-ca-audit-workflow` (tạo từ `feat/vucxanh-visual-playtest`), mở PR vào `feat/vucxanh-visual-playtest`, chưa merge:
 
-- `.github/workflows/deploy-web.yml` — GitHub Actions tự export web Godot 4.7.2 bằng `node VucXanh/tools/export-web.mjs` (đúng script đã kiểm chứng, có chuyển GL Compatibility + nén wasm) rồi đẩy lên `gh-pages` mỗi lần push lên nhánh playtest, hoặc chạy tay bằng `workflow_dispatch`. Khi workflow này được merge và chạy trên GitHub, nó sẽ tự export lại bản web — không cần đẩy binary từ VM.
+- `docs/deploy-web-workflow.yml` — bản sao của GitHub Actions workflow tự export web Godot 4.7.2 bằng `node VucXanh/tools/export-web.mjs` (đúng script đã kiểm chứng, có chuyển GL Compatibility + nén wasm) rồi đẩy lên `gh-pages` mỗi lần push lên nhánh playtest, hoặc chạy tay bằng `workflow_dispatch`. **Đẩy thẳng vào `.github/workflows/deploy-web.yml` từ VM bị GitHub trả 403 "Resource not accessible by integration"** (GitHub App không có quyền workflows; đã thử đẩy cả 6 file, bị chặn ở bước tạo tree, nhánh remote không đổi; đẩy riêng 5 file docs thì thành công). Vì vậy nội dung workflow được lưu ở `docs/` để không mất — Nam cần chuyển file thành `.github/workflows/deploy-web.yml` trên máy Windows / github.com, hoặc cấp quyền workflows cho app rồi đẩy lại. Khi workflow nằm đúng chỗ và chạy trên GitHub, nó sẽ tự export lại bản web — không cần đẩy binary từ VM.
 - `docs/VucXanh-Audit-Dot1-5.md` — báo cáo audit Đợt 1–5 này.
 - `docs/vuc-xanh-audit-gap-va-ke-hoach-choi-thu.md`
 - `docs/vuc-xanh-camera-bug-phan-tich-code.md`
@@ -721,6 +721,8 @@ Nhánh `gh-pages` hiện tại (head `cffe5166`, ngày 04/12) chứa: `index.htm
 Link PR: ghi ở cuối mục này sau khi PR được mở (bản trên repo được cập nhật bằng lần đẩy thứ hai trên cùng nhánh).
 
 ### 17.3 Phần không đẩy được từ VM này
+
+- **Workflow ở đúng vị trí `.github/workflows/deploy-web.yml`**: bị chặn 403 như trên; nội dung đã đẩy vào `docs/deploy-web-workflow.yml` thay thế.
 
 - **Binary web export** `VucXanh/build/web-20261210` (~14 MB, `.pck`/`.wasm-gzip.bin`): connector `push-files` chỉ nhận file UTF-8 tối đa 16 MiB, git trực tiếp không có đăng nhập, SSH bị proxy chặn (chi tiết mục 16.4). Đây là phần duy nhất không đẩy được; workflow `deploy-web.yml` khi chạy trên GitHub sẽ tự export lại từ code, nên không cần đẩy binary này.
 - **Stash trong worktree**: không đẩy, không áp dụng lại theo chỉ đạo.
