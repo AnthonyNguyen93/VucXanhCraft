@@ -4,7 +4,7 @@
 - Save v2 giữ vị trí thú đang đi tuần dù đầy máu. Kiểm tra hồi sinh ở nơi xuất hiện, chặn đòn xuyên tường, dùng chung độ sâu và sửa vị trí thú biển sống bị kẹt trong save cũ. Tầm HUD và thao tác dùng chung điều kiện. Khai thác 3 m đã có từ đợt 1. Kéo chuột phải hoạt động ngay khi mở bảng xây.
 - Nền menu và 10 icon thực phẩm do ImageGen tạo. Chỉnh màu, ánh sáng, sóng, bọt bờ, vân sáng trên cát, cọ, buồm, san hô, chuyển động của thú và HUD. Khi ở menu, game ngừng vẽ cảnh 3D phía sau.
 - Godot import và xuất Web thành công. XDG riêng, 234/234 ca headless gốc, 105/105 ca đợt 3–5, 51/51 ca wildlife_regression mới. X11 Compatibility Mesa llvmpipe 1280 × 720 đạt 17/17, kể cả cắt và bơi qua cửa khoang. Tổng 407/407. Chơi trực tiếp từ bờ xuống nước, lưu và tạm dừng. Chromium WebGL 2 cục bộ đã vào game và thử B, T, Tab, F5.
-- Bản Web tĩnh `gh-pages` tại `4876c04` giữ `audit-no-pointer-lock.html`, giấy phép và `.nojekyll`. GitHub dùng [VucXanhCraft](https://anthonynguyen93.github.io/VucXanhCraft/) cho kho hiện tại. Proxy Cloud chặn kết nối trực tiếp đến tên miền Pages. Chưa xác nhận chuyển hướng từ đường dẫn cũ `/Game-Promts/`.
+- Bản Web tĩnh `gh-pages` tại `4876c04` giữ `audit-no-pointer-lock.html`, giấy phép và `.nojekyll`. [GitHub Actions #50320629240](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/50320629240) đã triển khai thành công. GitHub dùng [VucXanhCraft](https://anthonynguyen93.github.io/VucXanhCraft/) cho kho hiện tại. Proxy Cloud chặn kết nối trực tiếp đến tên miền Pages. Chưa xác nhận chuyển hướng từ đường dẫn cũ `/Game-Promts/`.
 - Tiếp theo nên chơi trọn tuyến trên máy có GPU, đo thời gian chèo hai đảo, kiểm tra nhịp săn và lượng khí khi rời hang. Các kịch bản tự động đã kiểm tra từng chặng riêng.
 
 ---

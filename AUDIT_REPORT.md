@@ -64,3 +64,5 @@ godot --path VucXanh --display-driver x11 --rendering-method gl_compatibility --
 ## Phát hành
 
 Dựng bằng `taskset -c 0,1 node VucXanh/tools/export-web.mjs /workspace/qa/web-final` sau khi đặt mẫu xuất trong thư mục dữ liệu Godot của phiên. Đã kiểm SHA-512 của gói mẫu chính thức. Bản tĩnh `gh-pages` tại `4876c04` giữ trang iframe và giấy phép. PCK 5.610.824 byte, SHA-256 `fafacdf826a380f2b97a48d66a9661fbc1b622b0d63e7d5ac63f098fcef679b0`. WASM nén 10.153.810 byte.
+
+GitHub đã nhận mã `37b41f7` và bản Web `4876c04`. Sau khi fetch lại, SHA-256 của PCK trên nhánh phát hành khớp bản xuất. [GitHub Actions #50320629240](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/50320629240) hoàn tất thành công và báo địa chỉ [VucXanhCraft](https://anthonynguyen93.github.io/VucXanhCraft/). Chromium chạy chính bản xuất cục bộ đã xác nhận F5 và thấy nút Tiếp tục hành trình sau khi tải lại, không ghi nhận lỗi console. Khi thử HTTP sau triển khai, proxy Cloud từ chối CONNECT 403 cho cả `/Game-Promts/` và `/VucXanhCraft/` trước khi tới máy chủ Pages. Chưa xác nhận được HTTP công khai và chuyển hướng từ địa chỉ cũ.
