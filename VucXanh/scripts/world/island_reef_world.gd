@@ -8,6 +8,7 @@ signal wreck_entrance_reached
 
 var _world_env: WorldEnvironment
 var _env: Environment
+var _horizon: Node3D
 var _sun_light: DirectionalLight3D
 var _water_mat: ShaderMaterial
 var _sun_beams: Node3D
@@ -23,7 +24,7 @@ var _items_root: Node3D
 var placed_pieces: Array[PlacedPiece] = []
 var world_items: Array[PickupItem] = []
 
-var _kelp_sways: Array[Dictionary] = []
+var _plant_sways: Array[Dictionary] = []
 var fish: Array[ReefFish] = []
 var _wildlife_time := 0.0
 var _sting_cooldown := 0.0
@@ -122,26 +123,30 @@ func update_atmosphere(submerged: bool, depth_m: float, eye: Vector3) -> void:
 			hold_shadow = smoothstep(-2.70, -1.85, local.z)
 	if _sun_beams != null:
 		_sun_beams.visible = submerged and hold_shadow < 0.35
+	_horizon.visible = not submerged
+	_env.fog_sky_affect = 1.0 if submerged else 0.12
 	var daylight := expedition.daylight() if expedition else 1.0
+	var twilight := 1.0 - absf(daylight * 2.0 - 1.0)
+	_sun_light.light_color = Color("#9EC9F7").lerp(Color("#FFF1D1"), daylight).lerp(Color("#FFAA72"), twilight)
 	_env.background_energy_multiplier = lerpf(0.32, 1.0, daylight)
 	if submerged:
 		var t := smoothstep(2.4, 14.0, depth_m)
 		hold_shadow = maxf(hold_shadow, smoothstep(26.0, 59.0, depth_m) * 0.88)
 		_env.fog_enabled = true
-		_env.fog_light_color = Color("#448F98").lerp(Color("#102B3C"), t).lerp(Color("#071316"), hold_shadow)
-		_env.fog_density = lerpf(0.018, 0.050, t)
+		_env.fog_light_color = Color("#218D9F").lerp(Color("#083557"), t).lerp(Color("#071316"), hold_shadow)
+		_env.fog_density = lerpf(0.033, 0.058, t)
 		_env.ambient_light_color = Color("#9BD5CF").lerp(Color("#547F9C"), t)
 		_env.ambient_light_energy = lerpf(lerpf(0.45, 0.16, t), 0.07, hold_shadow)
 		if _sun_light != null:
-			_sun_light.light_energy = lerpf(lerpf(0.78, 0.24, t), 0.035, hold_shadow)
+			_sun_light.light_energy = lerpf(lerpf(0.60, 0.26, t) * lerpf(0.38, 1.0, daylight), 0.035, hold_shadow)
 	else:
 		_env.fog_enabled = true
-		_env.fog_light_color = Color("#27405B").lerp(Color("#BDDCE5"), daylight)
+		_env.fog_light_color = Color("#27405B").lerp(Color("#BDDCE5"), daylight).lerp(Color("#F6BE99"), twilight)
 		_env.fog_density = 0.0018
 		_env.ambient_light_color = Color("#B8D1D8")
 		_env.ambient_light_energy = lerpf(0.11, 0.30, daylight)
 		if _sun_light != null:
-			_sun_light.light_energy = lerpf(0.06, 0.64, daylight)
+			_sun_light.light_energy = lerpf(0.06, 0.54, daylight)
 
 
 func reset_route_triggers() -> void:
@@ -161,11 +166,11 @@ func _process(delta: float) -> void:
 	if _dock_raft != null and (not expedition or not expedition.raft_unlocked):
 		_dock_raft.position.y = 0.22 + sin(t * 1.4) * 0.045
 		_dock_raft.rotation_degrees.z = sin(t * 1.1) * 2.4
-	for k in _kelp_sways:
+	for k in _plant_sways:
 		var n := k["node"] as Node3D
 		var ph := float(k["phase"])
-		n.rotation_degrees.z = sin(t * 1.35 + ph) * 8.0
-		n.rotation_degrees.x = cos(t * 1.05 + ph) * 5.0
+		n.rotation_degrees.z = sin(t * 1.35 + ph) * 8.0 * float(k.get("amplitude", 1.0))
+		n.rotation_degrees.x = cos(t * 1.05 + ph) * 5.0 * float(k.get("amplitude", 1.0))
 	for b in _bubbles:
 		var bn := b["node"] as Node3D
 		bn.position.y += float(b["speed"]) * delta
@@ -194,7 +199,7 @@ func step_world_simulation(sim_dt: float, diver: FirstPersonDiver) -> void:
 	var eye := diver.head_pivot.global_position
 	for swimmer in fish:
 		var at := swimmer.position
-		if at.distance_squared_to(eye) > 110.0 * 110.0:
+		if swimmer.visible and at.distance_squared_to(eye) > 110.0 * 110.0:
 			continue
 		swimmer.step(sim_dt, _wildlife_time, eye, diver.is_submerged and absf(eye.y - at.y) < 1.6, get_terrain_height(at.x, at.z))
 	for jelly in _jellies:
@@ -220,9 +225,9 @@ func _setup_sky_and_sun() -> void:
 	_env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color("#4596C0")
-	sky_mat.sky_horizon_color = Color("#ABD3E3")
-	sky_mat.sky_curve = 0.22
+	sky_mat.sky_top_color = Color("#227EC7")
+	sky_mat.sky_horizon_color = Color("#A7E2F1")
+	sky_mat.sky_curve = 0.11
 	sky_mat.ground_bottom_color = Color("#134B5E")
 	sky_mat.ground_horizon_color = Color("#6DC0C9")
 	sky_mat.sun_angle_max = 4.0
@@ -287,25 +292,26 @@ func _build_terrain() -> void:
 func _terrain_color(x: float, y: float, z: float) -> Color:
 	if y >= 1.38:
 		var grass_tone := 0.5 + 0.5 * sin(x * 0.25 + cos(z * 0.22) * 1.2)
-		var grass := Color("#4B844E").lerp(Color("#699B58"), grass_tone)
+		var grass := Color("#387B51").lerp(Color("#88B850"), grass_tone)
 		var edge := clampf((y - 1.38) / 0.55, 0.0, 1.0)
 		return Color("#DFCBA7").lerp(grass, edge)
 	if y >= 0.05:
 		var dry := smoothstep(0.05, 0.48, y)
 		var dunes := 0.5 + 0.5 * sin(x * 0.52 + cos(z * 0.42) * 1.8)
-		var dry_sand := Color("#DBC6A2").lerp(Color("#EADFC8"), dunes * 0.62)
+		var dry_sand := Color("#E6C695").lerp(Color("#EADFC8"), dunes * 0.62)
 		return Color("#C4AD8E").lerp(dry_sand, dry)
 	if y >= -0.45:
 		return Color("#C4AD8E").lerp(Color("#D6C29F"), smoothstep(0.0, 0.45, -y))
 	if y >= -6.2:
 		var t := clampf((-y - 0.45) / 5.75, 0.0, 1.0)
-		return Color("#D2C19A").lerp(Color("#478A82"), t)
+		return Color("#D2C19A").lerp(Color("#3A9E9A"), t)
 	var deep_t := clampf((-y - 6.2) / 7.0, 0.0, 1.0)
-	return Color("#478A82").lerp(Color("#234762"), deep_t)
+	return Color("#3A9E9A").lerp(Color("#234762"), deep_t)
 
 
 func _build_horizon_islands_and_clouds() -> void:
 	var bg := Node3D.new()
+	_horizon = bg
 	bg.name = "DistantHorizon"
 	add_child(bg)
 	var mat_a := load("res://assets/materials/mat_island_far_a.tres")
@@ -322,10 +328,12 @@ func _build_horizon_islands_and_clouds() -> void:
 		[Vector3(138.0, -2.0, 35.0), Vector3(10.0, 5.8, 19.0), dome_b, mat_a],
 	]:
 		var m := MeshInstance3D.new()
-		m.position = hi[0]
-		m.scale = hi[1]
+		# The old backdrop at x=134 now intersects the playable freighter route.
+		m.position = Vector3(GameConfig.WORLD_EDGE + 52.0, 0.0, 0.0) + Vector3(hi[0] - Vector3(134, 0, 0)) * 2.4
+		m.scale = hi[1] * 2.4
 		m.mesh = hi[2]
 		m.material_override = hi[3]
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		bg.add_child(m)
 
 	for ci in [
@@ -341,9 +349,10 @@ func _build_horizon_islands_and_clouds() -> void:
 	]:
 		var c := MeshInstance3D.new()
 		c.position = ci[0]
-		c.scale = ci[1]
+		c.scale = ci[1] * Vector3(1.0, 1.7, 1.0)
 		c.mesh = cloud_m
 		c.material_override = mat_cloud
+		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		bg.add_child(c)
 
 
@@ -372,6 +381,8 @@ func _build_island_shelter_and_framing() -> void:
 		{"pos": Vector2(-15.0, -0.8), "scale": 0.90, "rot": Vector3(6.0, 32.0, -18.0)},
 		{"pos": Vector2(-21.2, -7.2), "scale": 1.12, "rot": Vector3(-4.0, 18.0, 7.0)},
 		{"pos": Vector2(-12.2, -10.4), "scale": 0.96, "rot": Vector3(-3.0, 148.0, 9.0)},
+		{"pos": Vector2(-5.1, 6.9), "scale": 1.08, "rot": Vector3(-12, 14, -9)},
+		{"pos": Vector2(-4.2, -8.9), "scale": 1.18, "rot": Vector3(7, 0, -12)},
 		{"pos": Vector2(-19.5, 9.2), "scale": 1.02, "rot": Vector3(5.0, 62.0, -8.0)},
 	]:
 		var pc: Vector2 = ps["pos"]
@@ -395,6 +406,9 @@ func _build_island_shelter_and_framing() -> void:
 		[Vector2(-19.8, 1.8), 0.72, true],
 		[Vector2(-17.7, -4.8), 0.75, false],
 		[Vector2(-7.6, -7.2), 0.60, true],
+		[Vector2(-5.1, 6.8), 1.15, true],
+		[Vector2(-4.1, 6.4), 0.64, false],
+		[Vector2(-5.8, 6.1), 0.72, true],
 		[Vector2(-6.7, 3.8), 0.48, false],
 	]:
 		var bp: Vector2 = bi[0]
@@ -521,7 +535,7 @@ func _build_pier_and_sailboat() -> void:
 	var mat_warm := load("res://assets/materials/mat_wood_warm.tres")
 	var mat_dark := load("res://assets/materials/mat_wood_dark.tres")
 	var mat_lantern := load("res://assets/materials/mat_lantern_warm.tres")
-	var mat_sail := load("res://assets/materials/mat_sail_emblem.tres")
+	var mat_sail := load("res://assets/materials/mat_sail_emblem.tres") as ShaderMaterial
 
 	var py := 1.02
 	# Veranda link + 3-step timber beach stairs backed by a smooth sloped collider for snag-free walking
@@ -586,18 +600,16 @@ func _build_pier_and_sailboat() -> void:
 	_add_solid_box(_dock_raft, "RaftDeck", Vector3(0.0, 0.24, 0.0), Vector3(1.72, 0.18, 3.24), mat_planks)
 	_add_solid_cyl(_dock_raft, Vector3(0.0, 1.65, 0.0), 0.06, 2.75, mat_dark)
 	var sail := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(1.45, 1.75)
-	sail.mesh = pm
-	sail.position = Vector3(0.32, 1.82, 0.0)
-	sail.rotation_degrees = Vector3(90.0, 90.0, 0.0)
-	sail.material_override = mat_sail
+	sail.mesh = GouacheMeshes.lateen_sail()
+	sail.material_override = mat_sail.duplicate()
+	(sail.material_override as ShaderMaterial).set_shader_parameter("lit_color", Color("#FFA15E"))
 	_dock_raft.add_child(sail)
 
 
 func _build_water_surface_and_volume() -> void:
 	var surf := MeshInstance3D.new()
 	surf.name = "WaterSurface"
+	surf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var min_x := -GameConfig.WORLD_EDGE
@@ -664,6 +676,10 @@ func _build_underwater_reef_and_wreck() -> void:
 	var boulder_b := load("res://assets/models/boulder_b.tres")
 	var coral_fan := GouacheMeshes.build_coral_fan()
 	var coral_cluster := GouacheMeshes.branching_coral()
+	var plates := GouacheMeshes.table_coral()
+	var gold := coral_a.duplicate() as ShaderMaterial
+	gold.set_shader_parameter("lit_color", Color("#FFB948"))
+	gold.set_shader_parameter("shadow_color", Color("#BA4934"))
 	var kelp_m := load("res://assets/models/kelp_ribbon.tres")
 
 	# Diagonal sunbeams streaming through turquoise water
@@ -746,6 +762,14 @@ func _build_underwater_reef_and_wreck() -> void:
 		m.rotation_degrees = Vector3(0.0, float(cg[4]), 0.0)
 		m.material_override = coral_b if bool(cg[3]) else coral_a
 		uw.add_child(m)
+		var shelf := MeshInstance3D.new()
+		shelf.mesh = plates
+		var bank := cp + Vector2(0.48, signf(cp.y) * 0.52) * s
+		shelf.position = Vector3(bank.x, get_terrain_height(bank.x, bank.y) - 0.06, bank.y)
+		shelf.scale = Vector3.ONE * s * 0.63
+		shelf.rotation.y = cp.x
+		shelf.material_override = gold if bool(cg[2]) else coral_b
+		uw.add_child(shelf)
 
 	for kp in [Vector2(20.0, -5.8), Vector2(23.0, 6.2), Vector2(25.0, -4.8), Vector2(27.8, -3.4), Vector2(28.0, 5.2), Vector2(33.5, 8.6), Vector2(38.0, -6.8), Vector2(41.5, 8.5)]:
 		var ky := get_terrain_height(kp.x, kp.y)
@@ -755,7 +779,7 @@ func _build_underwater_reef_and_wreck() -> void:
 		km.scale = Vector3(1.4, 1.35, 1.4)
 		km.material_override = kelp_mat
 		uw.add_child(km)
-		_kelp_sways.append({"node": km, "phase": kp.x * 0.7})
+		_plant_sways.append({"node": km, "phase": kp.x * 0.7})
 
 	# Catchable schools start in the lagoon, before the deeper reef hazards.
 	for fi in 12:
@@ -1206,6 +1230,7 @@ func _make_palm_node() -> Node3D:
 		root_n.add_child(seg)
 
 		var ring := MeshInstance3D.new()
+		ring.visibility_range_end = 48.0
 		var rm := CylinderMesh.new()
 		rm.bottom_radius = cm.bottom_radius * 1.05
 		rm.top_radius = cm.bottom_radius * 1.05
@@ -1218,10 +1243,23 @@ func _make_palm_node() -> Node3D:
 
 	var crown := Node3D.new()
 	crown.position = Vector3(0.56, 4.75, 0.0)
+	_plant_sways.append({"node": crown, "phase": float(_plant_sways.size()), "amplitude": 0.28})
 	root_n.add_child(crown)
-	for f in 9:
+	var coconuts := SurfaceTool.new()
+	coconuts.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 4:
+		var offset := Vector3(0.22, -0.21 - 0.07 * (i % 2), 0.0).rotated(Vector3.UP, i * PI / 2.0)
+		GouacheMeshes._append_ellipsoid(coconuts, offset, Vector3(0.16, 0.21, 0.16), 7, 4)
+	coconuts.generate_normals()
+	var fruit := MeshInstance3D.new()
+	fruit.mesh = coconuts.commit()
+	fruit.visibility_range_end = 56.0
+	fruit.material_override = mat_trunk
+	crown.add_child(fruit)
+	for f in 11:
 		var frond := MeshInstance3D.new()
 		frond.mesh = frond_m
+		frond.visibility_range_end = 220.0
 		frond.rotation_degrees = Vector3(0.0, float(f) * 137.5, float(f % 3) * 12.0 - 15.0)
 		frond.scale = Vector3.ONE * (0.82 + float(f % 4) * 0.10)
 		frond.material_override = mat_leaf_light if f % 3 == 0 else mat_leaf

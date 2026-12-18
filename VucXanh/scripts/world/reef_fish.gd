@@ -44,9 +44,9 @@ func catch_fish() -> void:
 
 
 func step(dt: float, time: float, diver_eye: Vector3, detect_diver: bool, seabed_y: float) -> void:
-	if _respawn_left > 0.0:
-		_respawn_left -= dt
-		if _respawn_left <= 0.0:
+	if not visible:
+		_respawn_left = maxf(0.0, _respawn_left - dt)
+		if _respawn_left <= 0.0 and home.distance_to(diver_eye) > FLEE_DISTANCE:
 			reset()
 		return
 

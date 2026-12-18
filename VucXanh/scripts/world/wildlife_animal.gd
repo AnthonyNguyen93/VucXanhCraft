@@ -21,6 +21,7 @@ var _state := Behavior.FORAGE
 var _state_time := 0.0
 var _clock := 0.0
 var _phase := 0.0
+var _gait_phase := 0.0
 var _model: MeshInstance3D
 var _shape: CollisionShape3D
 
@@ -62,6 +63,7 @@ func reset() -> void:
 	_state = Behavior.FORAGE
 	_state_time = 0.0
 	_clock = 0.0
+	_gait_phase = _phase
 	respawn_left = 0.0
 	harvested = false
 	_refresh_model()
@@ -98,6 +100,9 @@ func collect(bag: InventoryContainer) -> Dictionary:
 
 
 func _refresh_model() -> void:
+	var material := _model.material_override as ShaderMaterial
+	material.set_shader_parameter("stride", 0.0)
+	material.set_shader_parameter("phase", _gait_phase)
 	visible = not harvested
 	collision_layer = 0 if harvested else ReefFish.HIT_LAYER
 	if health == 0:
@@ -108,10 +113,23 @@ func _refresh_model() -> void:
 		_model.position = Vector3.ZERO
 
 
+static func swim_floor(kind: String, ground: float) -> float:
+	var clearance := 0.38 if kind == "octopus" else 0.85
+	return maxf(ground + clearance, -float(SPECIES[kind]["max_depth"]))
+
+
+func _can_see(target: Vector3) -> bool:
+	var lift := Vector3.UP * (0.55 if on_land() else 0.0)
+	var ray := PhysicsRayQueryParameters3D.create(global_position + lift, target + lift, 1)
+	ray.hit_from_inside = true
+	ray.hit_back_faces = true
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
 func tick(delta: float, diver: FirstPersonDiver, world: IslandReefWorld) -> void:
 	if harvested:
-		respawn_left -= delta
-		if respawn_left <= 0.0 and global_position.distance_squared_to(diver.global_position) > 22.0 * 22.0:
+		respawn_left = maxf(0.0, respawn_left - delta)
+		if respawn_left <= 0.0 and get_parent_node_3d().to_global(home).distance_squared_to(diver.global_position) > 22.0 * 22.0:
 			reset()
 		return
 	if health <= 0 or global_position.distance_squared_to(diver.global_position) > 95.0 * 95.0:
@@ -126,7 +144,12 @@ func tick(delta: float, diver: FirstPersonDiver, world: IslandReefWorld) -> void
 	var walk := _clock * 0.21 + _phase
 	var target := home + Vector3(cos(walk), sin(walk * 1.6) * 0.12, sin(walk)) * territory * 0.56
 	var bait: Variant = world.expedition.active_bait() if species == "shark" else null
-	if bait != null and Vector3(bait).distance_to(home) < territory:
+	if float(spec["damage"]) > 0.0:
+		hears = hears and _can_see(eye)
+		if not hears and _state in [Behavior.WARN, Behavior.CHARGE]:
+			_state = Behavior.RECOVER
+			_state_time = 1.5
+	if bait != null and Vector3(bait).distance_to(home) < territory and _can_see(bait):
 		_state = Behavior.RECOVER
 		_state_time = 0.6
 		target = bait
@@ -166,9 +189,20 @@ func tick(delta: float, diver: FirstPersonDiver, world: IslandReefWorld) -> void
 		var edge := offset.limit_length(territory)
 		target.x = home.x + edge.x
 		target.z = home.z + edge.z
+	var previous := position
 	_travel(target, speed, delta, world)
-	_model.position.y = sin(_clock * (7.0 if on_land() else 3.4)) * (0.04 if on_land() else 0.07)
-	_model.rotation.x = sin(_clock * 3.2) * (0.02 if on_land() else 0.085)
+	var moved := position.distance_to(previous)
+	_gait_phase += moved * (5.2 if on_land() else 1.6) + (0.0 if on_land() else delta * 1.7)
+	var material := _model.material_override as ShaderMaterial
+	material.set_shader_parameter("phase", _gait_phase)
+	if on_land():
+		var stride := clampf(moved / maxf(delta * 2.0, 0.001), 0.0, 1.0)
+		material.set_shader_parameter("stride", stride)
+		_model.position.y = absf(sin(_gait_phase)) * stride * 0.025
+		_model.rotation.z = -0.10 if _state == Behavior.WARN else 0.0
+	else:
+		_model.position.y = sin(_clock * 3.4) * 0.045
+		_model.rotation.x = sin(_clock * 3.2) * 0.085
 
 
 func _travel(target: Vector3, speed: float, delta: float, world: IslandReefWorld) -> void:
@@ -185,16 +219,16 @@ func _travel(target: Vector3, speed: float, delta: float, world: IslandReefWorld
 			return
 		next.y = ground
 	else:
-		var lower := maxf(ground + (0.38 if species == "octopus" else 0.85), -float(spec["max_depth"]))
+		var lower := swim_floor(species, ground)
 		var upper := -float(spec["min_depth"])
 		if lower > upper:
 			return
 		next.y = clampf(next.y, lower, upper)
 		if species == "octopus":
-			next.y = move_toward(next.y, lower + 0.05, delta * 1.2)
+			next.y = move_toward(next.y, minf(upper, lower + 0.05), delta * 1.2)
 	var from := position + Vector3.UP * (0.55 if on_land() else 0.0)
 	var to := next + Vector3.UP * (0.55 if on_land() else 0.0)
-	if from.distance_squared_to(to) > 0.0001:
+	if not from.is_equal_approx(to):
 		var ray := PhysicsRayQueryParameters3D.create(from, to, 1)
 		if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 			return
@@ -202,7 +236,7 @@ func _travel(target: Vector3, speed: float, delta: float, world: IslandReefWorld
 
 
 func save_record() -> Dictionary:
-	if health == int(spec["hp"]) and not harvested:
+	if health == int(spec["hp"]) and position == home and not harvested:
 		return {}
 	return {"health": health, "harvested": harvested, "rest": maxf(0.0, respawn_left),
 		"at": [position.x, position.y, position.z]}

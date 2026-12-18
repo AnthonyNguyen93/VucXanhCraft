@@ -28,13 +28,14 @@ static func button(text: String, primary: bool = false) -> Button:
 	control.add_theme_font_override("font", load(UI_FONT))
 	control.custom_minimum_size.y = 38
 	control.add_theme_font_size_override("font_size", 15)
-	var fill := Color("#326253") if primary else Color("#193C4B")
-	control.add_theme_stylebox_override("normal", panel(fill, Color("#42656A"), 8))
+	var fill := Color("#12675F") if primary else Color("#10364A")
+	control.add_theme_stylebox_override("normal", panel(fill, SEA if primary else Color("#487584"), 8))
 	control.add_theme_stylebox_override("hover", panel(fill.lightened(0.16), SEA, 8))
 	control.add_theme_stylebox_override("pressed", panel(fill.darkened(0.19), CORAL, 8))
 	control.add_theme_stylebox_override("disabled", panel(Color("#18323D"), Color("#2D4A53"), 8))
 	var focus := panel(Color.TRANSPARENT, CORAL, 8)
 	focus.set_border_width_all(2)
+	focus.border_width_left = 5
 	control.add_theme_stylebox_override("focus", focus)
 	control.add_theme_color_override("font_color", SHELL)
 	control.add_theme_color_override("font_disabled_color", MIST)

@@ -61,6 +61,8 @@ var _stamina_row: HBoxContainer
 var _stamina_bar: ProgressBar
 var _well_fed_label: Label
 
+var _food_icon: TextureRect
+var _food_icon_id := "icon_cooked_fish"
 var _hotbar_root: HBoxContainer
 var _slot_panels: Array[PanelContainer] = []
 var _slot_badges: Array[Label] = []
@@ -75,6 +77,8 @@ var _toast_timer: float = 0.0
 var _pause_backdrop: ColorRect
 var _pause_context: Label
 var _title_backdrop: ColorRect
+var _title_error: Label
+var _new_btn: Button
 var _continue_btn: Button
 var _victory_backdrop: ColorRect
 var craft_panel: InventoryCraftPanel
@@ -147,6 +151,10 @@ func _position_notices() -> void:
 func show_toast(msg: String, duration: float = 3.2) -> void:
 	if msg.is_empty():
 		return
+	if _title_backdrop.visible:
+		_title_error.text = msg
+		_title_error.show()
+		return
 	_toast_label.text = msg
 	_toast_panel.visible = true
 	_toast_timer = duration
@@ -154,6 +162,8 @@ func show_toast(msg: String, duration: float = 3.2) -> void:
 
 
 func show_title_screen(has_save: bool) -> void:
+	_title_error.hide()
+	get_viewport().disable_3d = true
 	_title_backdrop.visible = true
 	_continue_btn.visible = has_save
 	_continue_btn.disabled = not has_save
@@ -162,9 +172,12 @@ func show_title_screen(has_save: bool) -> void:
 		_diver.set_modal_open(true)
 		if has_save:
 			_continue_btn.grab_focus()
+		else:
+			_new_btn.grab_focus()
 
 
 func hide_title_screen() -> void:
+	get_viewport().disable_3d = false
 	_title_backdrop.visible = false
 	if _diver != null:
 		_diver.title_input_locked = false
@@ -193,6 +206,7 @@ func show_victory_screen() -> void:
 
 func open_modal(tab_id: String) -> void:
 	if tab_id.is_empty():
+		_victory_backdrop.hide()
 		map_panel.hide()
 		craft_panel.close_panel()
 	elif tab_id == "map":
@@ -398,7 +412,10 @@ func apply_state(st: Dictionary) -> void:
 	_toast_panel.visible = _toast_timer > 0.0
 	_position_notices()
 
-	# 6. Bottom-right compact 6-slot hotbar (plenty of gap from centered hand!)
+	var food_id := String(st.get("food_icon", "icon_cooked_fish"))
+	if food_id != _food_icon_id:
+		_food_icon_id = food_id
+		_food_icon.texture = DiveTheme.icon(food_id)
 	var badges := [
 		"",
 		"F / Click" if slot == 1 else "",
@@ -416,8 +433,9 @@ func apply_state(st: Dictionary) -> void:
 		var is_sel := (slot == i) or (i == 5 and b_active)
 		var sb := _slot_panels[i].get_theme_stylebox("panel") as StyleBoxFlat
 		if sb != null:
-			sb.border_color = Color("#E68B64") if is_sel else Color(0.24, 0.68, 0.66, 0.58)
+			sb.border_color = Color("#FFB178") if is_sel else Color(0.24, 0.68, 0.66, 0.58)
 			sb.set_border_width_all(2 if is_sel else 1)
+			sb.border_width_bottom = 4 if is_sel else 1
 			sb.bg_color = Color("#1B4E5E", 0.90) if is_sel else Color("#102C3A", 0.78)
 		_slot_badges[i].text = badges[i]
 
@@ -666,8 +684,12 @@ func _build_compact_hud() -> void:
 		var lbl := _make_label("100", 13, Color("#F5EFE2"), row_spec[2] == "hp")
 		r.add_child(lbl)
 		var bar := _make_bar(row_spec[1], 100.0, 5)
+		lbl.custom_minimum_size.x = 30
+		bar.custom_minimum_size.y = 7
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		r.add_child(bar)
 		vcol.add_child(r)
-		vcol.add_child(bar)
 		if row_spec[2] == "hp":
 			_hp_label = lbl
 			_hp_bar = bar
@@ -744,6 +766,8 @@ func _build_compact_hud() -> void:
 		top_line.add_child(bl)
 
 		var ico := _make_icon(sd[2], 39)
+		if sd[0] == "3":
+			_food_icon = ico
 		ico.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		sc.add_child(ico)
 		_slot_panels.append(slot_p)
@@ -847,35 +871,65 @@ func _add_setting_slider(parent: VBoxContainer, label: String, minimum: float, m
 func _build_title_overlay(root: Control) -> void:
 	_title_backdrop = ColorRect.new()
 	_title_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_title_backdrop.color = Color(0.04, 0.14, 0.21, 0.45)
+	_title_backdrop.color = DiveTheme.INK
 	_title_backdrop.visible = false
 	root.add_child(_title_backdrop)
-	var cc := CenterContainer.new()
-	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_title_backdrop.add_child(cc)
-	var card := _make_panel(Color("#102C3A"), Color("#46B2AA"), 0.94)
-	card.custom_minimum_size = Vector2(438, 0)
-	cc.add_child(card)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 15)
-	card.add_child(col)
-	var t := _make_label("VỰC XANH", 42, Color("#F8F2E4"), true)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(t)
-	var sub := _make_label("Sinh tồn trên đảo. Tìm đường về dưới biển.", 15, Color("#B3D7CC"), false)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(sub)
 
-	_continue_btn = DiveTheme.button("Tiếp tục hành trình đã lưu", true)
+	var art := TextureRect.new()
+	art.texture = preload("res://assets/art/lagoon.webp")
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_title_backdrop.add_child(art)
+	var veil := TextureRect.new()
+	var ramp := GradientTexture2D.new()
+	ramp.gradient = Gradient.new()
+	ramp.gradient.offsets = PackedFloat32Array([0.0, 0.24, 0.57])
+	ramp.gradient.colors = PackedColorArray([Color("#042238df"), Color("#04283ba6"), Color("#03234500")])
+	veil.texture = ramp
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	art.add_child(veil)
+
+	var col := VBoxContainer.new()
+	col.anchor_left = 0.072
+	col.anchor_right = 0.072
+	col.anchor_top = 0.5
+	col.anchor_bottom = 0.5
+	col.grow_vertical = Control.GROW_DIRECTION_BOTH
+	col.add_theme_constant_override("separation", 12)
+	_title_backdrop.add_child(col)
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 14)
+	heading.add_child(_make_icon("icon_compass", 38))
+	heading.add_child(_make_label("S I N H   T Ồ N    /    Q U Ầ N   Đ Ả O", 14, Color("#9DF7E3"), true))
+	col.add_child(heading)
+	var title := _make_label("VỰC XANH", 76, Color("#FFF5DA"), true)
+	title.add_theme_color_override("font_shadow_color", Color("#01243B80"))
+	title.add_theme_constant_override("shadow_offset_y", 5)
+	col.add_child(title)
+	var sub := _make_label("Dựng trại trên đảo. Lặn tìm lõi tín hiệu.", 18, DiveTheme.SHELL, false)
+	sub.custom_minimum_size.y = 52
+	col.add_child(sub)
+	_continue_btn = DiveTheme.button("Tiếp tục hành trình", true)
 	_continue_btn.pressed.connect(func(): continue_game_requested.emit())
 	col.add_child(_continue_btn)
-
-	var nb := DiveTheme.button("Chơi mới")
-	nb.pressed.connect(func(): new_game_requested.emit())
-	col.add_child(nb)
-	var controls := _make_label("WASD Di chuyển   ·   E Tương tác   ·   Tab Túi đồ", 13, Color("#B3D7CC"), false)
-	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(controls)
+	_new_btn = DiveTheme.button("Chơi mới")
+	_new_btn.pressed.connect(func(): new_game_requested.emit())
+	col.add_child(_new_btn)
+	for button in [_continue_btn, _new_btn]:
+		button.custom_minimum_size = Vector2(272, 52)
+		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		button.add_theme_font_size_override("font_size", 18)
+		button.add_theme_font_override("font", _font_bold)
+	var guide := _make_label("WASD   Di chuyển      E   Tương tác      Tab   Túi đồ", 14, DiveTheme.SHELL, false)
+	guide.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	guide.custom_minimum_size.y = 46
+	col.add_child(guide)
+	_title_error = _make_label("", 15, Color("#FFD1A4"), true)
+	_title_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_title_error.custom_minimum_size.x = 380
+	_title_error.hide()
+	col.add_child(_title_error)
 
 
 func _build_victory_overlay(root: Control) -> void:

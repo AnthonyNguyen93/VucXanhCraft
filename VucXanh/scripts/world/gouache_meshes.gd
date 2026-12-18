@@ -323,6 +323,37 @@ static func island_frond() -> ArrayMesh:
 	return _island_frond
 
 
+static func lateen_sail() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(-1)
+	var top := Vector3(0, 3.0, 0)
+	var foot := Vector3(0, 0.96, 0.0)
+	var clew := Vector3(0.23, 0.85, 1.45)
+	var belly := Vector3(0.39, 1.56, 0.50)
+	var uv := Vector2(0.45, 0.59)
+	_tri(surface, top, foot, belly, Vector2.ZERO, Vector2.DOWN, uv)
+	_tri(surface, foot, clew, belly, Vector2.DOWN, Vector2.ONE, uv)
+	_tri(surface, clew, top, belly, Vector2.ONE, Vector2.ZERO, uv)
+	_tri(surface, top, Vector3(-0.1, 1.12, -1.36), Vector3(0, 1.20, -0.09),
+		Vector2.ZERO, Vector2.DOWN, Vector2(0.28, 1.0))
+	surface.generate_normals()
+	return surface.commit()
+
+
+static func table_coral() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(-1)
+	for i in 7:
+		var radius := 0.44 - i * 0.032
+		var tip := Vector3(0.26, 0.14 + i * 0.085, 0).rotated(Vector3.UP, i * 2.4)
+		_append_tapered_limb(surface, Vector3.ZERO, tip, 0.12, 0.06, 6)
+		_append_ellipsoid(surface, tip, Vector3(radius, 0.065, radius), 10, 4, 0.15, i)
+	surface.generate_normals()
+	return surface.commit()
+
+
 static func branching_coral() -> ArrayMesh:
 	if _branching_coral != null:
 		return _branching_coral

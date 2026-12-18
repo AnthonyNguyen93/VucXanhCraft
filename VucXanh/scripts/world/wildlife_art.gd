@@ -5,6 +5,7 @@ extends RefCounted
 static func build(species: String) -> MeshInstance3D:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(-1)
 	match species:
 		"boar": _boar(surface)
 		"deer": _deer(surface)
@@ -14,10 +15,10 @@ static func build(species: String) -> MeshInstance3D:
 	surface.generate_normals()
 	var node := MeshInstance3D.new()
 	node.mesh = surface.commit()
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.roughness = 0.9
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://assets/shaders/wildlife.gdshader")
+	material.set_shader_parameter("gait", {"shark": 1, "squid": 2, "octopus": 3}.get(species, 0))
+	node.extra_cull_margin = 0.4
 	node.material_override = material
 	return node
 
@@ -38,7 +39,7 @@ static func _fin(s: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, color: Colo
 
 
 static func _boar(s: SurfaceTool) -> void:
-	var brown := Color("#635142")
+	var brown := Color("#865538")
 	var dark := Color("#453B34")
 	var snout := Color("#8A6954")
 	_form(s, Vector3(0.0, 0.61, 0), Vector3(0.65, 0.43, 0.34), brown)
@@ -57,7 +58,7 @@ static func _boar(s: SurfaceTool) -> void:
 
 
 static func _deer(s: SurfaceTool) -> void:
-	var russet := Color("#A1724D")
+	var russet := Color("#BC7342")
 	var pale := Color("#D2B88B")
 	var dark := Color("#564636")
 	_form(s, Vector3(-0.06, 0.99, 0), Vector3(0.67, 0.31, 0.25), russet)
@@ -74,6 +75,9 @@ static func _deer(s: SurfaceTool) -> void:
 		_limb(s, Vector3(0.61, 1.61, side * 0.09), antler, 0.026, 0.019, pale)
 		_limb(s, antler, Vector3(0.48, 1.95, side * 0.23), 0.019, 0.003, pale)
 		_limb(s, antler, Vector3(0.69, 1.91, side * 0.21), 0.015, 0.003, pale)
+		for i in 5:
+			var spot := Vector3(-0.42 + i * 0.14, 1.08 + (i % 2) * 0.07, side * 0.205)
+			_form(s, spot, Vector3(0.047, 0.032, 0.033), pale)
 		for x in [-0.44, 0.33]:
 			var knee := Vector3(x - 0.07, 0.45, side * 0.20)
 			_limb(s, Vector3(x, 0.87, side * 0.17), knee, 0.091, 0.047, russet)
@@ -82,7 +86,7 @@ static func _deer(s: SurfaceTool) -> void:
 
 
 static func _cephalopod(s: SurfaceTool, squid: bool) -> void:
-	var skin := Color("#A5839D") if squid else Color("#B36E60")
+	var skin := Color("#E98487") if squid else Color("#B65B93")
 	var seen := Color("#EAC19C")
 	var mantle := Vector3(-0.25, 0, 0) if squid else Vector3(-0.19, 0.14, 0)
 	_form(s, mantle, Vector3(0.61, 0.22, 0.26) if squid else Vector3(0.40, 0.34, 0.37), skin)
@@ -102,8 +106,8 @@ static func _cephalopod(s: SurfaceTool, squid: bool) -> void:
 
 
 static func _shark(s: SurfaceTool) -> void:
-	var back := Color("#4B7181")
-	var belly := Color("#B5B7AA")
+	var back := Color("#386789")
+	var belly := Color("#DAE5D6")
 	_form(s, Vector3(0.1, 0, 0), Vector3(1.26, 0.31, 0.34), back)
 	_form(s, Vector3(0.34, -0.151, 0), Vector3(0.99, 0.17, 0.28), belly)
 	_form(s, Vector3(1.02, -0.06, 0), Vector3(0.37, 0.18, 0.22), back.lightened(0.13))
@@ -113,4 +117,7 @@ static func _shark(s: SurfaceTool) -> void:
 	_fin(s, Vector3(-1.41, 0, 0), Vector3(-1.88, -0.49, 0), Vector3(-1.68, 0.14, 0), back.darkened(0.12))
 	for side in [-1.0, 1.0]:
 		_fin(s, Vector3(0.50, -0.10, side * 0.18), Vector3(-0.48, -0.23, side * 0.97), Vector3(-0.30, -0.15, side * 0.24), back)
+		for i in 3:
+			var gill := Vector3(0.53 + i * 0.075, 0.07, side * (0.32 - i * 0.012))
+			_limb(s, gill, gill + Vector3(-0.042, -0.14, 0), 0.016, 0.009, Color("#173A53"))
 		_form(s, Vector3(1.02, 0.011, side * 0.19), Vector3(0.047, 0.043, 0.028), Color("#222F37"))

@@ -17,7 +17,7 @@ python3 -m http.server 3000 --directory VucXanh/build/web
 
 Script mặc định tìm `godot` trong `PATH`, hoặc đọc biến `GODOT_BIN`. Có thể truyền thư mục đầu ra mới và đường dẫn Godot làm hai tham số. Ví dụ trên Windows dùng `node VucXanh/tools/export-web.mjs VucXanh/build/web "C:/Godot/Godot_console.exe"`. Mở `http://localhost:3000/` hoặc dùng cổng preview của môi trường cloud. Script chuẩn bị một bản sao tạm với Compatibility/WebGL 2, xuất Web không luồng, nén WebAssembly và kèm các thông báo bản quyền. Bản chạy trực tiếp từ dự án dùng Forward Plus.
 
-Khi cập nhật link chơi thử, đóng gói đầu ra của script thành thư mục tĩnh `dist/` của Site hiện có. Site riêng `vuc-xanh-playtest` có project ID `appgprj_6b10c9f40eb481919886e54cd377b277`. Dùng Sites để lấy quyền ghi mới và cập nhật đúng Site. Tệp `.wasm-gzip.bin` là dữ liệu nén mà loader tự giải nén, nên máy chủ phục vụ tệp này như tệp nhị phân thông thường. Save web nằm trong dữ liệu của trình duyệt theo địa chỉ của Site.
+Khi cập nhật GitHub Pages, chép nội dung đầu ra vào gốc nhánh `gh-pages` và giữ `.nojekyll`, trang `audit-no-pointer-lock.html` cùng giấy phép. Tệp `.wasm-gzip.bin` là dữ liệu nén mà loader tự giải nén, nên máy chủ phục vụ tệp này như tệp nhị phân thông thường. Save web nằm trong dữ liệu của trình duyệt theo địa chỉ trang chơi.
 
 ## Chơi trên Windows
 
@@ -54,7 +54,7 @@ Kho căn cứ mở rộng từ 18 lên 36 ô khi dựng Kho đồ lớn. Khoang 
 - **Cấp 2.** Hươu tránh người ở Đảo Bụi Sim và rừng Đảo Đông Bắc. Bạch tuộc bám gần đáy ở độ sâu 15–41 m, quanh tàu hàng và mép rạn đông bắc.
 - **Cấp 3.** Cá mập rạn giữ lãnh địa ở các luồng biển sâu 12–36 m và cảnh giới trước khi lao. Dùng cá tươi `[Q]` để dụ. Chế Lao săn gia cố ở Bàn chế tạo để săn cá mập.
 
-Trang bị lao `[9]` rồi ngắm và bấm chuột trái. Rìu `[7]` và dao `[0]` cũng dùng được khi ở gần một số loài. Bấm `E` để lấy thịt, mang thịt và gỗ tới Bếp lửa rồi chọn món nướng. Bấm `[3]` để ăn nhanh.
+Trang bị lao `[9]` rồi ngắm và bấm chuột trái trong tầm 3,7 m. Tầm săn bằng rìu và dao là 2,15 m. Khai thác tài nguyên trong tầm 3 m. Rìu `[7]` và dao `[0]` cũng dùng được khi ở gần một số loài. Bấm `E` để lấy thịt, mang thịt và gỗ tới Bếp lửa rồi chọn món nướng. Bấm `[3]` để ăn nhanh.
 
 ## Verified Route Collision Fixes (`tests/collision_repro_test.gd` & `tests/full_game_suite_test.gd`)
 Reproduced and resolved the baseline pass-through and doorway/stair blockers before expansion:
@@ -65,6 +65,9 @@ Reproduced and resolved the baseline pass-through and doorway/stair blockers bef
 - **Modular House Pieces & Post-Load / Post-Cut Collision:** Verified player-built `foundation`, `floor`, `wall`, `doorway` (open center gap), `roof`, `stairs`, and stations retain solid/passable collisions immediately, after save/reload, and after cutting open `LockedCargoHatch`.
 
 ## Automated Verification Results (Godot 4.7.2)
+
+Xem [AUDIT_REPORT.md](../AUDIT_REPORT.md) để chạy lại 390 ca headless và 17 ca có cửa sổ. Bộ mới `wildlife_regression_test.gd` gồm 51 kiểm tra. Ba bộ `batch3_verify_test.gd`, `batch4_verify_test.gd` và `batch5_verify_test.gd` gồm 105 kiểm tra tiến trình.
+
 - `tests/collision_repro_test.gd`: **22/22 PASS** (exits non-zero on any pass-through/blocker defect; verified with `--inject-defect` failure-injection proof -> **15 passed / 2 failed, EXIT_CODE=1**)
 - `tests/route_smoke_test.gd`: **13/13 PASS** (tay và công cụ bên phải, hotbar ở giữa, cầu tàu, HUD khi lặn, cửa tàu đắm)
 - `tests/full_game_suite_test.gd`: **34/34 PASS** (inventory weight/transfers, cancel/dismantle/relocate safety, station loop, save/reload house + chest + station reuse, locked/opened hatch collisions, and Signal Tower completion)

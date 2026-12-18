@@ -35,7 +35,7 @@ void light() {
 		float ramp = smoothstep(-0.16, 0.44, dot(NORMAL, LIGHT));
 		float lit_mix = clamp(ramp * ATTENUATION, 0.0, 1.0);
 		vec3 gouache = mix(v_shadow_tint, ALBEDO, lit_mix);
-		DIFFUSE_LIGHT += gouache * LIGHT_COLOR * 0.56;
+		DIFFUSE_LIGHT += gouache * LIGHT_COLOR * 0.44;
 	} else {
 		float ndotl = smoothstep(-0.08, 0.60, dot(NORMAL, LIGHT));
 		DIFFUSE_LIGHT += ALBEDO * LIGHT_COLOR * ATTENUATION * ndotl * 0.90;

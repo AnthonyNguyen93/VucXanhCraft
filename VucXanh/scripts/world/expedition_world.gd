@@ -702,6 +702,14 @@ func load_state(state: Dictionary, has_raft: bool) -> void:
 		if wildlife.has(id):
 			var animal := wildlife[id] as WildlifeAnimal
 			animal.load_record(state["wildlife"][id])
+			# Pre-fix saves may place a live swimmer below its movement clearance.
+			if not animal.on_land() and animal.health > 0:
+				var lower := WildlifeAnimal.swim_floor(animal.species, _raft_depth(animal.position))
+				var upper := -float(animal.spec["min_depth"])
+				if lower > upper:
+					animal.position = animal.home
+				else:
+					animal.position.y = clampf(animal.position.y, lower, upper)
 	thermal_hatch.set_cut_open(bool(state.get("thermal_open", false)))
 	return_hatch.set_cut_open(bool(state.get("return_open", false)))
 	cargo.from_array(state.get("cargo", []))
@@ -734,21 +742,34 @@ func _build_wildlife() -> void:
 	_spawn_group("shark_north", "shark", Vector3(GameConfig.NORTHEAST_ISLAND.x - 82.0, -22.0, GameConfig.NORTHEAST_ISLAND.y + 20.0), 1, 0.0)
 
 
+# Keep the original uid even when a shoal has to move away from a sandbank.
+func _swim_spawn(kind: String, center: Vector3) -> Vector3:
+	var upper := -float(WildlifeAnimal.SPECIES[kind]["min_depth"])
+	for ring in 10:
+		for spoke in (1 if ring == 0 else 12):
+			var point := center + Vector3.RIGHT.rotated(Vector3.UP, spoke * TAU / 12.0) * ring * 3.0
+			var lower := WildlifeAnimal.swim_floor(kind, _raft_depth(point))
+			if lower <= upper - 0.15:
+				point.y = clampf(point.y, lower, upper)
+				return point
+	return Vector3.INF
+
+
 func _spawn_group(group: String, species: String, center: Vector3, count: int, spread: float) -> void:
 	var spec: Dictionary = WildlifeAnimal.SPECIES[species]
 	var land := bool(spec.get("land", false))
 	for i in count:
 		var phase := float(i) * 2.4
 		var pos := center + Vector3(cos(phase) * spread, 0.0, sin(phase) * spread)
-		var floor_y := _raft_depth(pos)
 		if land:
+			var floor_y := _raft_depth(pos)
 			if floor_y <= 0.65:
 				continue
 			pos.y = floor_y
 		else:
-			if floor_y + 0.42 > -float(spec["min_depth"]):
+			pos = _swim_spawn(species, pos)
+			if not pos.is_finite():
 				continue
-			pos.y = clampf(maxf(pos.y, floor_y + 0.43), -float(spec["max_depth"]), -float(spec["min_depth"]))
 		var animal := WildlifeAnimal.new()
 		var id := "%s_%d" % [group, i]
 		animal.configure(id, species, pos, phase)

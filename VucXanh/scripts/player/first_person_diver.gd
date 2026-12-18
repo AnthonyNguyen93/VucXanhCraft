@@ -23,6 +23,8 @@ const GRAVITY := 15.0
 const SWIM_SPEED_BASE := 5.6
 const FAST_SWIM_BASE := 7.8
 const BUILD_REACH_METERS := 6.2
+const HARVEST_REACH_METERS := 3.0
+const REPEL_REACH_METERS := 2.6
 const INTERACT_REACH_METERS := 4.4
 const PICKUP_REACH_METERS := 2.25
 const QUICK_FOODS := ["smoked_fish", "roasted_shark", "roasted_venison", "roasted_boar",
@@ -291,8 +293,8 @@ func _look_grace_active() -> bool:
 func _input(event: InputEvent) -> void:
 	if _blocks_gameplay():
 		return
-	var mouse_looks := _mouse_captured() or _look_drag
-	if event is InputEventMouseMotion and mouse_looks and not _look_grace_active():
+	var mouse_looks := _look_drag or (_mouse_captured() and not _look_grace_active())
+	if event is InputEventMouseMotion and mouse_looks:
 		_rotate_look(event.relative)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
@@ -1148,14 +1150,15 @@ func _update_look_ray() -> void:
 		var animal := col as WildlifeAnimal
 		current_prompt = ("Lại gần để lấy thịt · " + String(animal.spec["name"])) if animal.health == 0 and not _within_pickup_reach() else animal.prompt()
 		if animal.health > 0:
-			current_prompt += " · Cần Lao gia cố [9]" if animal.species == "shark" and not unlocked_gear.has("reef_spear") else " · [Click] Săn bằng lao"
+			var reason := _hunt_blocker(animal)
+			current_prompt += " · " + (reason if reason != "" else "[Click] Săn")
 	elif col is ReefFish and equipped_slot in [0, 8] and is_submerged:
 		current_target = col
 		current_prompt = ("[Click] Lao cá" if equipped_slot == 8 else "[Chuột trái] Vồ cá") if _fish_in_reach() else "Bơi gần hơn để bắt cá"
 	elif col is HarvestNode:
 		current_target = col
 		var node := col as HarvestNode
-		if head_pivot.global_position.distance_to(look_ray.get_collision_point()) > 3.0:
+		if not _within_reach(HARVEST_REACH_METERS):
 			current_prompt = "Lại gần hơn để khai thác · %s" % node.display_name
 		else:
 			current_prompt = "%s · %d/%d · %s" % [node.display_name, node.health, node.max_health, "[Click] Khai thác" if _harvest_power(node) > 0 else "Cần " + node.required_tool()]
@@ -1168,7 +1171,9 @@ func _update_look_ray() -> void:
 		if marker.marker_id in [ExpeditionWorld.COASTAL_SUPPLIES, "recovery"] and not _within_pickup_reach():
 			current_prompt = "Lại gần để lấy vật tư"
 		if marker.marker_id == "predator":
-			current_prompt = "Cá săn mồi · Dao lặn [0] rồi [Click] để xua"
+			current_prompt = "Cá săn mồi · Trang bị dao lặn [0]"
+			if equipped_slot == 9:
+				current_prompt = "Cá săn mồi · " + ("[Click] Xua" if _within_reach(REPEL_REACH_METERS) else "Bơi gần hơn để xua")
 	elif col is PlacedPiece:
 		current_target = col
 		current_prompt = (col as PlacedPiece).get_prompt_text()
@@ -1179,7 +1184,11 @@ func _update_look_ray() -> void:
 
 
 func _within_pickup_reach() -> bool:
-	return head_pivot.global_position.distance_squared_to(look_ray.get_collision_point()) <= PICKUP_REACH_METERS * PICKUP_REACH_METERS
+	return _within_reach(PICKUP_REACH_METERS)
+
+
+func _within_reach(meters: float) -> bool:
+	return head_pivot.global_position.distance_squared_to(look_ray.get_collision_point()) <= meters * meters
 
 
 func _respawn_at_beach() -> void:
@@ -1250,6 +1259,7 @@ func get_hud_state() -> Dictionary:
 		"bag_weight": bag.get_total_weight_kg(),
 		"bag_max_weight": bag.max_weight_kg,
 		"food_count": _quick_food_count(),
+		"food_icon": _quick_food_icon(),
 		"drink_count": bag.count_item("clean_water") + bag.count_item("coconut"),
 		"has_cutter": unlocked_gear.has("dive_cutter"),
 		"low_water_guide": survival.low_water_guide_active,
@@ -1567,12 +1577,12 @@ func try_harvest() -> bool:
 	_update_look_ray()
 	if current_target is ExpeditionMarker and equipped_slot == 9 and current_target.marker_id == "predator":
 		var predator := current_target as ExpeditionMarker
-		if head_pivot.global_position.distance_to(look_ray.get_collision_point()) < 2.6:
+		if _within_reach(REPEL_REACH_METERS):
 			world_ref.expedition.repel_predator(predator.global_position - global_position)
 			sound_cue.emit("harvest_knife")
 			status_toast.emit("Đã xua cá săn mồi. Bơi về sau rạn đá.")
 			return true
-	if not current_target is HarvestNode or head_pivot.global_position.distance_to(look_ray.get_collision_point()) > 3.0:
+	if not current_target is HarvestNode or not _within_reach(HARVEST_REACH_METERS):
 		sound_cue.emit("snap")
 		return false
 	var resource := current_target as HarvestNode
@@ -1885,26 +1895,31 @@ func _finish_cutting(hatch: LockedHatch) -> void:
 	sound_cue.emit("craft")
 
 
+func _hunt_blocker(animal: WildlifeAnimal) -> String:
+	if animal.species == "shark" and (equipped_slot != 8 or not unlocked_gear.has("reef_spear")):
+		return "Cần Lao săn gia cố [9]"
+	if equipped_slot not in [6, 8, 9] or not unlocked_gear.has(GameConfig.TOOL_SLOTS[equipped_slot]):
+		return "Trang bị lao [9], rìu [7] hoặc dao [0]"
+	if not _within_reach(3.7 if equipped_slot == 8 else 2.15):
+		return "Lại gần hơn để săn"
+	return ""
+
+
 func _try_hunt_targeted() -> bool:
 	_update_look_ray()
 	var animal := current_target as WildlifeAnimal
 	if not is_instance_valid(animal):
 		return false
 	if animal.health <= 0:
-		status_toast.emit("Bấm [E] để lấy thịt.")
+		status_toast.emit(current_prompt)
 		return true
 	if _catch_cooldown > 0.0:
 		return true
-	if not unlocked_gear.has(GameConfig.TOOL_SLOTS.get(equipped_slot, "")):
+	var reason := _hunt_blocker(animal)
+	if reason != "":
+		status_toast.emit(reason)
 		return true
 	var upgraded_spear := equipped_slot == 8 and unlocked_gear.has("reef_spear")
-	if animal.species == "shark" and not upgraded_spear:
-		status_toast.emit("Cá mập rạn cần Lao săn gia cố [9].")
-		return true
-	var strike_reach := 3.7 if equipped_slot == 8 else 2.15
-	if head_pivot.global_position.distance_to(look_ray.get_collision_point()) > strike_reach:
-		status_toast.emit("Lại gần hơn để săn.")
-		return true
 	var damage := 1
 	if equipped_slot == 8:
 		damage = 3 if upgraded_spear else 2
@@ -1915,10 +1930,17 @@ func _try_hunt_targeted() -> bool:
 	if animal.strike(damage, animal.position - global_position):
 		sound_cue.emit("snap")
 		if animal.health == 0:
-			status_toast.emit("[E] Lấy thịt rồi mang về Bếp lửa để nướng.")
+			status_toast.emit("[E] Lấy thịt rồi mang về Bếp lửa để nướng." if _within_pickup_reach() else "Lại gần để lấy thịt.")
 	_update_look_ray()
 	_emit_state()
 	return true
+
+
+func _quick_food_icon() -> String:
+	for id in QUICK_FOODS:
+		if bag.count_item(id) > 0:
+			return GameConfig.ITEMS[id]["icon"]
+	return "icon_cooked_fish"
 
 
 func _quick_food_count() -> int:

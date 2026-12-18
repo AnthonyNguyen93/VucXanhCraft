@@ -64,16 +64,16 @@ const RESCUE_BOAT_POS := Vector3(23.5, -4.4, -4.5)
 const HERO_WRECK_POS := Vector3(46.8, -7.4, 2.0)
 
 const ITEMS := {
-	"raw_boar": {"name": "Thịt lợn rừng sống", "weight_kg": 1.05, "max_stack": 8, "kind": "raw", "icon": "icon_raw_fish"},
-	"roasted_boar": {"name": "Thịt lợn rừng nướng", "weight_kg": 0.84, "max_stack": 8, "kind": "food", "hunger": 46.0, "icon": "icon_cooked_fish"},
-	"raw_venison": {"name": "Thịt hươu sống", "weight_kg": 0.92, "max_stack": 8, "kind": "raw", "icon": "icon_raw_fish"},
-	"roasted_venison": {"name": "Thịt hươu nướng", "weight_kg": 0.74, "max_stack": 8, "kind": "food", "hunger": 52.0, "icon": "icon_cooked_fish"},
-	"raw_squid": {"name": "Mực tươi", "weight_kg": 0.52, "max_stack": 8, "kind": "raw", "icon": "icon_raw_fish"},
-	"roasted_squid": {"name": "Mực ống nướng", "weight_kg": 0.42, "max_stack": 8, "kind": "food", "hunger": 30.0, "icon": "icon_cooked_fish"},
-	"raw_octopus": {"name": "Bạch tuộc tươi", "weight_kg": 0.65, "max_stack": 8, "kind": "raw", "icon": "icon_raw_fish"},
-	"roasted_octopus": {"name": "Bạch tuộc nướng", "weight_kg": 0.52, "max_stack": 8, "kind": "food", "hunger": 38.0, "icon": "icon_cooked_fish"},
-	"raw_shark": {"name": "Thịt cá mập sống", "weight_kg": 1.15, "max_stack": 8, "kind": "raw", "icon": "icon_raw_fish"},
-	"roasted_shark": {"name": "Cá mập nướng", "weight_kg": 0.92, "max_stack": 8, "kind": "food", "hunger": 57.0, "icon": "icon_cooked_fish"},
+	"raw_boar": {"name": "Thịt lợn rừng sống", "weight_kg": 1.05, "max_stack": 8, "kind": "raw", "icon": "icon_raw_boar"},
+	"roasted_boar": {"name": "Thịt lợn rừng nướng", "weight_kg": 0.84, "max_stack": 8, "kind": "food", "hunger": 46.0, "icon": "icon_roasted_boar"},
+	"raw_venison": {"name": "Thịt hươu sống", "weight_kg": 0.92, "max_stack": 8, "kind": "raw", "icon": "icon_raw_venison"},
+	"roasted_venison": {"name": "Thịt hươu nướng", "weight_kg": 0.74, "max_stack": 8, "kind": "food", "hunger": 52.0, "icon": "icon_roasted_venison"},
+	"raw_squid": {"name": "Mực tươi", "weight_kg": 0.52, "max_stack": 8, "kind": "raw", "icon": "icon_raw_squid"},
+	"roasted_squid": {"name": "Mực ống nướng", "weight_kg": 0.42, "max_stack": 8, "kind": "food", "hunger": 30.0, "icon": "icon_roasted_squid"},
+	"raw_octopus": {"name": "Bạch tuộc tươi", "weight_kg": 0.65, "max_stack": 8, "kind": "raw", "icon": "icon_raw_octopus"},
+	"roasted_octopus": {"name": "Bạch tuộc nướng", "weight_kg": 0.52, "max_stack": 8, "kind": "food", "hunger": 38.0, "icon": "icon_roasted_octopus"},
+	"raw_shark": {"name": "Thịt cá mập sống", "weight_kg": 1.15, "max_stack": 8, "kind": "raw", "icon": "icon_raw_shark"},
+	"roasted_shark": {"name": "Cá mập nướng", "weight_kg": 0.92, "max_stack": 8, "kind": "food", "hunger": 57.0, "icon": "icon_roasted_shark"},
 	"coral_salve": {"name": "Gel sơ cứu san hô", "weight_kg": 0.35, "max_stack": 6, "kind": "medicine", "health": 45.0, "icon": "icon_coral"},
 	"smoked_fish": {"name": "Cá hun khói đi biển", "weight_kg": 0.60, "max_stack": 6, "kind": "food", "hunger": 55.0, "stamina_buff": SMOKED_FISH_BUFF_SECONDS, "icon": "icon_cooked_fish"},
 	"hardwood": {"name": "Gỗ cứng", "weight_kg": 0.7, "max_stack": 12, "kind": "resource", "icon": "icon_wood"},
@@ -126,11 +126,11 @@ const BUILD_PIECES := {
 }
 
 const RECIPES := {
-	"roast_boar": {"name": "Thịt lợn rừng nướng", "station": "campfire", "kind": "item", "out_id": "roasted_boar", "out_qty": 1, "ingredients": {"raw_boar": 1, "driftwood": 1}, "icon": "icon_cooked_fish", "tier": 1, "benefit": "Nướng chín tại bếp. Hồi 46 điểm đói."},
-	"roast_venison": {"name": "Thịt hươu nướng", "station": "campfire", "kind": "item", "out_id": "roasted_venison", "out_qty": 1, "ingredients": {"raw_venison": 1, "driftwood": 1}, "icon": "icon_cooked_fish", "tier": 2, "benefit": "Nướng chín tại bếp. Hồi 52 điểm đói."},
-	"roast_squid": {"name": "Mực ống nướng", "station": "campfire", "kind": "item", "out_id": "roasted_squid", "out_qty": 1, "ingredients": {"raw_squid": 1, "driftwood": 1}, "icon": "icon_cooked_fish", "tier": 1, "benefit": "Nướng chín tại bếp. Hồi 30 điểm đói."},
-	"roast_octopus": {"name": "Bạch tuộc nướng", "station": "campfire", "kind": "item", "out_id": "roasted_octopus", "out_qty": 1, "ingredients": {"raw_octopus": 1, "driftwood": 1}, "icon": "icon_cooked_fish", "tier": 2, "benefit": "Nướng chín tại bếp. Hồi 38 điểm đói."},
-	"roast_shark": {"name": "Cá mập nướng", "station": "campfire", "kind": "item", "out_id": "roasted_shark", "out_qty": 1, "ingredients": {"raw_shark": 1, "driftwood": 1}, "icon": "icon_cooked_fish", "tier": 3, "benefit": "Nướng chín tại bếp. Hồi 57 điểm đói."},
+	"roast_boar": {"name": "Thịt lợn rừng nướng", "station": "campfire", "kind": "item", "out_id": "roasted_boar", "out_qty": 1, "ingredients": {"raw_boar": 1, "driftwood": 1}, "icon": "icon_roasted_boar", "tier": 1, "benefit": "Nướng chín tại bếp. Hồi 46 điểm đói."},
+	"roast_venison": {"name": "Thịt hươu nướng", "station": "campfire", "kind": "item", "out_id": "roasted_venison", "out_qty": 1, "ingredients": {"raw_venison": 1, "driftwood": 1}, "icon": "icon_roasted_venison", "tier": 2, "benefit": "Nướng chín tại bếp. Hồi 52 điểm đói."},
+	"roast_squid": {"name": "Mực ống nướng", "station": "campfire", "kind": "item", "out_id": "roasted_squid", "out_qty": 1, "ingredients": {"raw_squid": 1, "driftwood": 1}, "icon": "icon_roasted_squid", "tier": 1, "benefit": "Nướng chín tại bếp. Hồi 30 điểm đói."},
+	"roast_octopus": {"name": "Bạch tuộc nướng", "station": "campfire", "kind": "item", "out_id": "roasted_octopus", "out_qty": 1, "ingredients": {"raw_octopus": 1, "driftwood": 1}, "icon": "icon_roasted_octopus", "tier": 2, "benefit": "Nướng chín tại bếp. Hồi 38 điểm đói."},
+	"roast_shark": {"name": "Cá mập nướng", "station": "campfire", "kind": "item", "out_id": "roasted_shark", "out_qty": 1, "ingredients": {"raw_shark": 1, "driftwood": 1}, "icon": "icon_roasted_shark", "tier": 3, "benefit": "Nướng chín tại bếp. Hồi 57 điểm đói."},
 	"craft_reef_spear": {"name": "Lao săn gia cố", "station": "workbench", "kind": "gear", "gear_id": "reef_spear", "ingredients": {"hardwood": 1, "iron_scrap": 2, "plant_fiber": 1}, "requires_gear": "fish_spear", "icon": "icon_spear", "tier": 3, "benefit": "Tự thay lao cũ ở ô [9]. Dùng để săn cá mập rạn."},
 	"coral_salve": {"name": "Gel sơ cứu san hô", "station": "campfire", "alternate_station": "research", "kind": "item", "out_id": "coral_salve", "out_qty": 1, "ingredients": {"coral_sample": 2, "resin": 1}, "icon": "icon_coral", "tier": 2, "benefit": "Hồi 45 máu trên cạn hoặc dưới nước. Dùng nhanh bằng [H]."},
 	"smoked_fish": {"name": "Cá hun khói đi biển", "station": "campfire", "kind": "item", "out_id": "smoked_fish", "out_qty": 1, "ingredients": {"raw_fish": 2, "hardwood": 1, "resin": 1}, "icon": "icon_cooked_fish", "tier": 3, "benefit": "Hồi 55 đói và giảm 15% tiêu hao thể lực trong 3 phút."},
