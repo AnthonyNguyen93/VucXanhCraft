@@ -28,11 +28,29 @@ const CUES := {
 	"breath_swim": [0.85, 420.0, 250.0, 0.95, 0.10],
 	"breath_tired": [0.62, 560.0, 300.0, 0.94, 0.16],
 	"breath_gasp": [0.95, 700.0, 340.0, 0.93, 0.20],
+	# Footsteps by surface (Dot 8): short filtered-noise thuds, no tonal
+	# beep. The old sand/wood cues were a pitched sine chirp every 1.65 m.
+	"step_sand": [0.16, 90.0, 48.0, 0.97, 0.10],
+	"step_grass": [0.15, 130.0, 70.0, 0.96, 0.085],
+	"step_wood": [0.13, 150.0, 82.0, 0.72, 0.13],
+	"step_stone": [0.11, 210.0, 110.0, 0.88, 0.11],
+	"step_shallow": [0.22, 240.0, 120.0, 0.95, 0.13],
+	# Chest interaction (Dot 8).
+	"chest_open": [0.34, 140.0, 88.0, 0.55, 0.20],
+	"chest_store": [0.18, 190.0, 110.0, 0.62, 0.18],
+	"chest_take": [0.18, 150.0, 240.0, 0.50, 0.16],
+	# Ambience + clearer harvest hits (Dot 8).
+	"bird_chirp": [0.42, 2400.0, 3100.0, 0.05, 0.045],
+	"wave_wash": [3.6, 70.0, 45.0, 0.98, 0.05],
+	"wind_soft": [4.2, 110.0, 80.0, 0.98, 0.035],
 }
 
 var _sounds: Dictionary = {}
 var _voices: Array[AudioStreamPlayer] = []
 var _voice_index := 0
+var _rng := RandomNumberGenerator.new()
+var _bird_timer := 7.0
+var _ambient_players: Array[AudioStreamPlayer] = []
 
 
 func _ready() -> void:
@@ -40,10 +58,33 @@ func _ready() -> void:
 		return
 	for cue: String in CUES:
 		_sounds[cue] = _synthesize(CUES[cue], cue)
-	for i in 4:
+	for i in 6:
 		var player := AudioStreamPlayer.new()
 		add_child(player)
 		_voices.append(player)
+	_rng.randomize()
+	# Looping sea/wind bed under everything, kept quiet so breathing and
+	# footsteps stay in front. Synthesized, so it is a wash, not a recording.
+	for cue: String in ["wave_wash", "wind_soft"]:
+		var stream := _sounds[cue] as AudioStreamWAV
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_begin = 0
+		stream.loop_end = int(CUES[cue][0] * RATE)
+		var ambient := AudioStreamPlayer.new()
+		ambient.stream = stream
+		ambient.volume_db = -16.0 if cue == "wave_wash" else -21.0
+		add_child(ambient)
+		ambient.play()
+		_ambient_players.append(ambient)
+
+
+func _process(delta: float) -> void:
+	if _voices.is_empty():
+		return
+	_bird_timer -= delta
+	if _bird_timer <= 0.0:
+		_bird_timer = _rng.randf_range(9.0, 22.0)
+		play("bird_chirp")
 
 
 func play(cue: String) -> void:
@@ -52,6 +93,16 @@ func play(cue: String) -> void:
 	var voice := _voices[_voice_index]
 	_voice_index = (_voice_index + 1) % _voices.size()
 	voice.stream = _sounds[cue]
+	# Per-step variation so footsteps never repeat like a metronome sample.
+	if cue.begins_with("step_"):
+		voice.pitch_scale = _rng.randf_range(0.90, 1.10)
+		voice.volume_db = _rng.randf_range(-2.5, 0.5)
+	elif cue == "bird_chirp":
+		voice.pitch_scale = _rng.randf_range(0.92, 1.18)
+		voice.volume_db = _rng.randf_range(-4.0, 0.0)
+	else:
+		voice.pitch_scale = _rng.randf_range(0.97, 1.03)
+		voice.volume_db = 0.0
 	voice.play()
 
 
@@ -70,8 +121,24 @@ func _synthesize(spec: Array, cue: String = "") -> AudioStreamWAV:
 		var t := float(i) / count
 		var pitch := lerpf(float(spec[1]), float(spec[2]), t)
 		phase += TAU * pitch / RATE
-		noise = lerpf(noise, rng.randf_range(-1.0, 1.0), 0.32)
+		# Footsteps/ambience: heavily low-passed noise (soft thud/wash),
+		# not the hissy 0.32 mix that made steps sound electronic.
+		var smooth := 0.32
+		if cue.begins_with("step_"):
+			smooth = 0.10 if cue != "step_shallow" else 0.22
+		elif cue in ["wave_wash", "wind_soft"]:
+			smooth = 0.015
+		noise = lerpf(noise, rng.randf_range(-1.0, 1.0), smooth)
 		var level := minf(t * 45.0, 1.0) * pow(1.0 - t, 2.0) * float(spec[4])
+		if cue.begins_with("step_"):
+			# Heel strike then toe-off: two soft bumps, fast decay.
+			var heel := exp(-pow((t - 0.12) / 0.16, 2.0))
+			var toe := 0.55 * exp(-pow((t - 0.55) / 0.20, 2.0))
+			level = (heel + toe) * float(spec[4])
+		elif cue in ["wave_wash", "wind_soft"]:
+			level = (0.55 + 0.45 * sin(t * TAU)) * float(spec[4])
+		elif cue == "bird_chirp":
+			level = sin(clampf(t, 0.0, 1.0) * PI) * float(spec[4]) * (0.6 + 0.4 * sin(t * TAU * 3.0))
 		if cue.begins_with("breath") or cue.begins_with("regulator"):
 			# Two-phase breath: inhale swell (0-45%), short hold, exhale fall.
 			var env := sin(clampf(t / 0.45, 0.0, 1.0) * PI * 0.5) if t < 0.45 else pow(1.0 - (t - 0.45) / 0.55, 1.4)

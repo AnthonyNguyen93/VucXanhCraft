@@ -3,7 +3,7 @@ extends Control
 
 signal close_requested
 
-const TITLES := {"bag": "Túi đồ", "chest": "Rương", "campfire": "Bếp lửa", "workbench": "Bàn chế tạo", "research": "Nghiên cứu", "raft": "Khoang bè", "recovery": "Túi thu hồi", "journal": "Nhật ký"}
+const TITLES := {"bag": "Túi đồ", "chest": "Rương đồ — cất & lấy đồ", "campfire": "Bếp lửa", "workbench": "Bàn chế tạo", "research": "Nghiên cứu", "raft": "Khoang bè", "recovery": "Túi thu hồi", "journal": "Nhật ký"}
 const BENEFITS := {
 	"cook_fish": "Nấu cá tươi thành bữa ăn dùng cho chuyến lặn.",
 	"boil_coconut": "Lọc dừa thành nước sạch để mang theo.",
@@ -89,23 +89,21 @@ func refresh() -> void:
 	if _active_tab == "journal":
 		_show_journal()
 	elif _active_tab in ["bag", "chest", "raft", "recovery"]:
-		_show_items(_diver.bag, false)
 		if _active_tab == "bag":
+			_show_items(_diver.bag, false)
 			_list.add_child(DiveTheme.label("Chế tạo trong túi", 14, DiveTheme.MIST))
 			_show_recipes()
+			if _selected_recipe.is_empty():
+				_show_item_detail()
+			else:
+				_show_recipe_detail()
 		elif _diver.near_station(_active_tab):
-			_show_items(_diver.storage_for(_active_tab), true)
-			var quick := _button("Cất nhanh nguyên liệu" if _active_tab != "recovery" else "Thu hồi đồ vừa túi")
-			quick.pressed.connect(func(): _show_result(_diver.quick_transfer(_active_tab), "Đã chuyển các chồng vừa chỗ trống."))
-			_list.add_child(quick)
-			if _active_tab != "recovery":
-				var withdraw := _button("Lấy nhanh nguyên liệu")
-				withdraw.pressed.connect(func(): _show_result(_diver.quick_transfer(_active_tab, true), "Đã lấy các chồng vừa túi."))
-				_list.add_child(withdraw)
-		if _selected_recipe.is_empty():
-			_show_item_detail()
+			_show_storage_columns()
+			_show_storage_detail()
 		else:
-			_show_recipe_detail()
+			_list.add_child(_wrapped("Chưa đứng gần kho nên chưa cất/lấy được. Hãy tới gần Rương đồ cạnh chòi rồi bấm [E] để mở rương."))
+			_show_items(_diver.bag, false)
+			_show_item_detail()
 	else:
 		_show_recipes()
 		_show_recipe_detail()
@@ -144,6 +142,71 @@ func _show_items(box: InventoryContainer, in_chest: bool) -> void:
 		_list.add_child(button)
 	if occupied == 0:
 		_list.add_child(DiveTheme.label("Trống", 14, DiveTheme.MIST))
+
+
+# Dot 8: storage is two columns and one click moves the whole stack, so a
+# first-time player never has to select an item then hunt for a transfer
+# button in the detail column (Nam could not work out how to store items).
+func _show_storage_columns() -> void:
+	var store_name := "Khoang bè" if _active_tab == "raft" else ("Túi thu hồi" if _active_tab == "recovery" else "Rương đồ")
+	_list.add_child(_wrapped("Bấm vào một món ở cột TÚI ĐỒ để CẤT sang %s. Bấm vào một món ở cột %s để LẤY về túi. Không cần kéo thả." % [store_name, store_name.to_upper()]))
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	_list.add_child(actions)
+	if _active_tab != "recovery":
+		var store_all := _button("Cất tất cả vào %s →" % store_name, true)
+		store_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		store_all.pressed.connect(func(): _show_result(_diver.transfer_all(_active_tab, false), "Đã cất tất cả đồ trong túi vào %s." % store_name))
+		actions.add_child(store_all)
+	var take_all := _button("← Lấy tất cả về túi", true)
+	take_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	take_all.pressed.connect(func(): _show_result(_diver.transfer_all(_active_tab, true), "Đã lấy đồ từ %s về túi (vừa sức chứa)." % store_name))
+	actions.add_child(take_all)
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 12)
+	_list.add_child(columns)
+	_storage_column(columns, _diver.bag, false, "TÚI ĐỒ — bấm để CẤT →")
+	_storage_column(columns, _diver.storage_for(_active_tab), true, "%s — bấm để ← LẤY" % store_name.to_upper())
+
+
+func _storage_column(parent: HBoxContainer, box: InventoryContainer, in_chest: bool, heading: String) -> void:
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 5)
+	parent.add_child(column)
+	column.add_child(DiveTheme.label(heading, 14, DiveTheme.SEA))
+	var occupied := 0
+	for index in box.slots.size():
+		var entry: Dictionary = box.slots[index]
+		if entry.is_empty():
+			continue
+		occupied += 1
+		var spec: Dictionary = GameConfig.ITEMS[entry["item_id"]]
+		var arrow := "← " if in_chest else "→ "
+		var button := _button("%s%s   ×%d" % [arrow, spec["name"], entry["qty"]])
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.icon = DiveTheme.icon(spec["icon"])
+		button.add_theme_constant_override("icon_max_width", 25)
+		button.tooltip_text = "Bấm để lấy cả chồng về túi" if in_chest else "Bấm để cất cả chồng vào kho"
+		var slot_index := index
+		var from_chest := in_chest
+		button.pressed.connect(func():
+			_selected_slot = slot_index
+			_selected_chest = from_chest
+			_show_result(_diver.transfer_storage(_active_tab, from_chest, slot_index, -1), "Đã lấy về túi." if from_chest else "Đã cất vào kho — túi đã trống thêm chỗ.")
+		)
+		column.add_child(button)
+	if occupied == 0:
+		column.add_child(DiveTheme.label("(trống)", 14, DiveTheme.MIST))
+
+
+func _show_storage_detail() -> void:
+	_detail.add_child(DiveTheme.label("Cách cất đồ", 20))
+	_detail.add_child(_wrapped("1. Túi sắp đầy thì đi theo mốc 'Rương đồ (cất đồ)' trên la bàn về chòi."))
+	_detail.add_child(_wrapped("2. Tới gần rương, nhìn vào rương và bấm [E] để mở."))
+	_detail.add_child(_wrapped("3. Bấm món ở cột TÚI ĐỒ để cất sang rương, bấm món ở cột RƯƠNG ĐỒ để lấy lại. Hoặc bấm 'Cất tất cả' / 'Lấy tất cả' ở trên."))
+	_detail.add_child(_wrapped("Túi hiện tại: %.1f / %.1f kg. Đồ trong rương không tính vào sức chứa của túi." % [_diver.bag.get_total_weight_kg(), _diver.bag.max_weight_kg]))
+	_detail.add_child(_wrapped("Đóng rương bằng [Tab] hoặc [Esc]."))
 
 
 func _show_item_detail() -> void:
