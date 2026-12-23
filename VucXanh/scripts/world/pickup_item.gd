@@ -14,6 +14,8 @@ var _respawn_timer: float = 0.0
 var _available: bool = true
 var tower_repaired: bool = false
 var _beacon_mat: ShaderMaterial
+var _lighthouse_beam: Node3D
+var _lighthouse_beam_mats: Array[StandardMaterial3D] = []
 var _highlight: MeshInstance3D
 
 
@@ -86,8 +88,19 @@ func configure_signal_tower(p_repaired: bool = false) -> void:
 func set_tower_repaired(repaired: bool) -> void:
 	tower_repaired = repaired
 	if _beacon_mat != null:
-		_beacon_mat.set_shader_parameter("emission_color", Color("#76F2D4") if repaired else Color("#E87755"))
-		_beacon_mat.set_shader_parameter("emission_strength", 2.0 if repaired else 0.35)
+		_beacon_mat.set_shader_parameter("emission_color", Color("#76F2D4") if repaired else Color("#FFD888"))
+		_beacon_mat.set_shader_parameter("emission_strength", 2.4 if repaired else 1.1)
+	for beam_mat in _lighthouse_beam_mats:
+		var beam_color := beam_mat.albedo_color
+		beam_color.a = 0.30 if repaired else 0.16
+		beam_mat.albedo_color = beam_color
+
+
+func _process(delta: float) -> void:
+	# Dot 9: lighthouse lamp sweeps like the cover art, repaired or not;
+	# repairing the tower makes the beam brighter (see set_tower_repaired).
+	if _lighthouse_beam != null:
+		_lighthouse_beam.rotation.y += delta * 0.45
 
 
 func is_available() -> bool:
@@ -258,33 +271,69 @@ func _build_spring_visual() -> void:
 
 
 func _build_tower_visual() -> void:
-	var mat_dark := load("res://assets/materials/mat_wood_dark.tres")
-	var mat_trim := load("res://assets/materials/mat_wreck_trim.tres")
+	# Dot 9 (cover art): the signal tower IS the red/white lighthouse on the
+	# west hill - striped tapered body, gallery, lamp room, red roof and a
+	# sweeping beam, instead of the old thin mast with an orb that nobody
+	# recognised from the beach. Interact shape/quest behaviour unchanged.
+	display_name = "Hải đăng tín hiệu"
+	var mat_red := StandardMaterial3D.new()
+	mat_red.albedo_color = Color("#C93A32")
+	mat_red.roughness = 0.72
+	var mat_white := StandardMaterial3D.new()
+	mat_white.albedo_color = Color("#F7F1E3")
+	mat_white.roughness = 0.78
+	var mat_dark := StandardMaterial3D.new()
+	mat_dark.albedo_color = Color("#2E3B45")
+	mat_dark.roughness = 0.85
+	var mat_stone := load("res://assets/materials/mat_coastal_stone.tres")
+
 	var base := MeshInstance3D.new()
-	var bbm := BoxMesh.new()
-	bbm.size = Vector3(1.5, 0.34, 1.5)
-	base.mesh = bbm
-	base.position = Vector3(0.0, 0.17, 0.0)
-	base.material_override = mat_trim
+	base.name = "LighthouseStoneBase"
+	var base_mesh := CylinderMesh.new()
+	base_mesh.top_radius = 1.35
+	base_mesh.bottom_radius = 1.65
+	base_mesh.height = 0.55
+	base_mesh.radial_segments = 14
+	base.mesh = base_mesh
+	base.position = Vector3(0.0, 0.27, 0.0)
+	base.material_override = mat_stone
 	add_child(base)
 
-	var mast := MeshInstance3D.new()
-	var mcm := CylinderMesh.new()
-	mcm.top_radius = 0.12
-	mcm.bottom_radius = 0.20
-	mcm.height = 4.2
-	mast.mesh = mcm
-	mast.position = Vector3(0.0, 2.25, 0.0)
-	mast.material_override = mat_dark
-	add_child(mast)
+	# Five alternating red/white bands, tapering like the cover lighthouse.
+	var band_h := 1.02
+	for i in 5:
+		var band := MeshInstance3D.new()
+		band.name = "LighthouseStripe%d" % i
+		var band_mesh := CylinderMesh.new()
+		band_mesh.bottom_radius = lerpf(1.02, 0.68, float(i) / 5.0)
+		band_mesh.top_radius = lerpf(1.02, 0.68, float(i + 1) / 5.0)
+		band_mesh.height = band_h
+		band_mesh.radial_segments = 16
+		band.mesh = band_mesh
+		band.position = Vector3(0.0, 0.55 + band_h * (float(i) + 0.5), 0.0)
+		band.material_override = mat_white if i % 2 == 0 else mat_red
+		add_child(band)
 
-	var dish := MeshInstance3D.new()
-	var dcm := BoxMesh.new()
-	dcm.size = Vector3(1.3, 0.16, 0.36)
-	dish.mesh = dcm
-	dish.position = Vector3(0.0, 3.8, 0.0)
-	dish.material_override = mat_trim
-	add_child(dish)
+	# Door facing the beach path + two small dark windows up the body.
+	_add_prop_box(Vector3(0.92, 1.05, 0.0), Vector3(0.16, 1.15, 0.58), "mat_wood_dark")
+	for wy in [2.55, 4.15]:
+		_add_prop_box(Vector3(0.80 - (wy - 2.55) * 0.07, wy, 0.0), Vector3(0.14, 0.52, 0.40), "mat_wreck_bay_dark")
+
+	var gallery := MeshInstance3D.new()
+	gallery.name = "LighthouseGallery"
+	var gallery_mesh := CylinderMesh.new()
+	gallery_mesh.top_radius = 0.98
+	gallery_mesh.bottom_radius = 0.88
+	gallery_mesh.height = 0.22
+	gallery_mesh.radial_segments = 16
+	gallery.mesh = gallery_mesh
+	gallery.position = Vector3(0.0, 5.76, 0.0)
+	gallery.material_override = mat_dark
+	add_child(gallery)
+	for i in 10:
+		var rail_angle := float(i) * TAU / 10.0
+		_add_prop_box(Vector3(cos(rail_angle) * 0.92, 6.08, sin(rail_angle) * 0.92),
+			Vector3(0.06, 0.42, 0.06), "mat_wreck_trim")
 
 	var sh := load("res://assets/shaders/gouache_surface.gdshader")
 	_beacon_mat = ShaderMaterial.new()
@@ -292,20 +341,66 @@ func _build_tower_visual() -> void:
 	_beacon_mat.set_shader_parameter("lit_color", Color("#FFD888"))
 	_beacon_mat.set_shader_parameter("shadow_color", Color("#8F4636"))
 	_beacon_mat.set_shader_parameter("grain_tex", load("res://assets/textures/painterly_grain.png"))
-	set_tower_repaired(tower_repaired)
+	var lamp := MeshInstance3D.new()
+	lamp.name = "LighthouseLamp"
+	var lamp_mesh := CylinderMesh.new()
+	lamp_mesh.top_radius = 0.52
+	lamp_mesh.bottom_radius = 0.52
+	lamp_mesh.height = 0.78
+	lamp_mesh.radial_segments = 12
+	lamp.mesh = lamp_mesh
+	lamp.position = Vector3(0.0, 6.28, 0.0)
+	lamp.material_override = _beacon_mat
+	add_child(lamp)
+	for i in 6:
+		var mullion_angle := float(i) * TAU / 6.0
+		_add_prop_box(Vector3(cos(mullion_angle) * 0.54, 6.28, sin(mullion_angle) * 0.54),
+			Vector3(0.07, 0.82, 0.07), "mat_wreck_trim")
 
-	var orb := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.28
-	sm.height = 0.56
-	orb.mesh = sm
-	orb.position = Vector3(0.0, 4.45, 0.0)
-	orb.material_override = _beacon_mat
-	add_child(orb)
+	var roof := MeshInstance3D.new()
+	roof.name = "LighthouseRoof"
+	var roof_mesh := CylinderMesh.new()
+	roof_mesh.top_radius = 0.06
+	roof_mesh.bottom_radius = 0.86
+	roof_mesh.height = 0.78
+	roof_mesh.radial_segments = 14
+	roof.mesh = roof_mesh
+	roof.position = Vector3(0.0, 7.06, 0.0)
+	roof.material_override = mat_red
+	add_child(roof)
+
+	# Two opposite translucent beam cones sweeping from the lamp room.
+	_lighthouse_beam = Node3D.new()
+	_lighthouse_beam.name = "LighthouseBeam"
+	_lighthouse_beam.position = Vector3(0.0, 6.28, 0.0)
+	add_child(_lighthouse_beam)
+	for side_index in 2:
+		var side := -1.0 if side_index == 0 else 1.0
+		var beam_mat := StandardMaterial3D.new()
+		beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		beam_mat.albedo_color = Color(1.0, 0.88, 0.55, 0.16)
+		beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		beam_mat.no_depth_test = false
+		_lighthouse_beam_mats.append(beam_mat)
+		var cone := MeshInstance3D.new()
+		cone.name = "LighthouseBeamCone%d" % side_index
+		var cone_mesh := CylinderMesh.new()
+		cone_mesh.top_radius = 0.16
+		cone_mesh.bottom_radius = 2.1
+		cone_mesh.height = 17.0
+		cone_mesh.radial_segments = 12
+		cone.mesh = cone_mesh
+		cone.position = Vector3(side * 8.5, -0.55, 0.0)
+		cone.rotation_degrees = Vector3(0.0, 0.0, side * 93.5)
+		cone.material_override = beam_mat
+		cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_lighthouse_beam.add_child(cone)
+	set_tower_repaired(tower_repaired)
 
 	var col := CollisionShape3D.new()
 	var bcol := BoxShape3D.new()
-	bcol.size = Vector3(1.5, 4.4, 1.5)
+	bcol.size = Vector3(2.3, 7.4, 2.3)
 	col.shape = bcol
-	col.position = Vector3(0.0, 2.2, 0.0)
+	col.position = Vector3(0.0, 3.7, 0.0)
 	add_child(col)

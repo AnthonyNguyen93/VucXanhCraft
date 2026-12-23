@@ -106,18 +106,43 @@ static func _cephalopod(s: SurfaceTool, squid: bool) -> void:
 
 
 static func _shark(s: SurfaceTool) -> void:
-	var back := Color("#386789")
-	var belly := Color("#DAE5D6")
-	_form(s, Vector3(0.1, 0, 0), Vector3(1.26, 0.31, 0.34), back)
-	_form(s, Vector3(0.34, -0.151, 0), Vector3(0.99, 0.17, 0.28), belly)
-	_form(s, Vector3(1.02, -0.06, 0), Vector3(0.37, 0.18, 0.22), back.lightened(0.13))
-	_limb(s, Vector3(-0.88, 0, 0), Vector3(-1.53, 0, 0), 0.21, 0.065, back)
-	_fin(s, Vector3(0.30, 0.23, 0), Vector3(-0.39, 0.83, 0), Vector3(-0.48, 0.20, 0), back.darkened(0.12))
-	_fin(s, Vector3(-1.41, 0, 0), Vector3(-1.99, 0.58, 0), Vector3(-1.69, -0.12, 0), back)
-	_fin(s, Vector3(-1.41, 0, 0), Vector3(-1.88, -0.49, 0), Vector3(-1.68, 0.14, 0), back.darkened(0.12))
+	# Dot 9 (cover art): unmistakable shark silhouette - torpedo body,
+	# white belly, tall triangular dorsal fin, asymmetric tail, long
+	# pectorals, open jaw line with teeth, gill slits and dark eyes.
+	# Visual only; speed/damage/health in WildlifeAnimal are untouched.
+	var back := Color("#2F5D7C")
+	var belly := Color("#F2F5EE")
+	var dark := Color("#173A53")
+	_form(s, Vector3(0.05, 0.02, 0), Vector3(1.34, 0.34, 0.36), back)
+	_form(s, Vector3(0.30, -0.17, 0), Vector3(1.05, 0.18, 0.29), belly)
+	_form(s, Vector3(1.08, -0.04, 0), Vector3(0.42, 0.20, 0.24), back.lightened(0.10))
+	# Pointed snout + lower jaw, slightly open.
+	_form(s, Vector3(1.42, -0.02, 0), Vector3(0.22, 0.13, 0.17), back.lightened(0.16))
+	_form(s, Vector3(1.28, -0.24, 0), Vector3(0.34, 0.09, 0.18), belly)
+	_limb(s, Vector3(-0.92, 0.02, 0), Vector3(-1.62, 0.03, 0), 0.20, 0.055, back)
+	# Tall dorsal fin, second dorsal + anal fin near the tail.
+	_fin(s, Vector3(0.38, 0.24, 0), Vector3(-0.34, 1.02, 0), Vector3(-0.56, 0.20, 0), back.darkened(0.14))
+	_fin(s, Vector3(-0.98, 0.16, 0), Vector3(-1.28, 0.44, 0), Vector3(-1.36, 0.12, 0), back.darkened(0.10))
+	_fin(s, Vector3(-1.02, -0.14, 0), Vector3(-1.34, -0.40, 0), Vector3(-1.40, -0.08, 0), back.darkened(0.10))
+	# Asymmetric tail: long upper lobe, shorter lower lobe, as on the cover.
+	_fin(s, Vector3(-1.52, 0.03, 0), Vector3(-2.22, 0.74, 0), Vector3(-1.84, -0.08, 0), back)
+	_fin(s, Vector3(-1.52, 0.03, 0), Vector3(-2.02, -0.56, 0), Vector3(-1.82, 0.16, 0), back.darkened(0.12))
 	for side in [-1.0, 1.0]:
-		_fin(s, Vector3(0.50, -0.10, side * 0.18), Vector3(-0.48, -0.23, side * 0.97), Vector3(-0.30, -0.15, side * 0.24), back)
-		for i in 3:
-			var gill := Vector3(0.53 + i * 0.075, 0.07, side * (0.32 - i * 0.012))
-			_limb(s, gill, gill + Vector3(-0.042, -0.14, 0), 0.016, 0.009, Color("#173A53"))
-		_form(s, Vector3(1.02, 0.011, side * 0.19), Vector3(0.047, 0.043, 0.028), Color("#222F37"))
+		# Long swept pectoral fins.
+		_fin(s, Vector3(0.56, -0.12, side * 0.18), Vector3(-0.62, -0.34, side * 1.12), Vector3(-0.34, -0.18, side * 0.24), back)
+		_fin(s, Vector3(-0.72, -0.20, side * 0.16), Vector3(-1.18, -0.38, side * 0.52), Vector3(-1.08, -0.16, side * 0.18), back.darkened(0.08))
+		# Five gill slits.
+		for i in 5:
+			var gill := Vector3(0.62 + i * 0.07, 0.10, side * (0.335 - i * 0.012))
+			_limb(s, gill, gill + Vector3(-0.05, -0.20, 0), 0.017, 0.009, dark)
+		# Mouth line curving back from the snout + white teeth triangles.
+		_limb(s, Vector3(1.52, -0.13, side * 0.10), Vector3(1.02, -0.20, side * 0.20), 0.020, 0.014, dark)
+		for i in 5:
+			var tooth_x := 1.46 - i * 0.10
+			_fin(s, Vector3(tooth_x, -0.15, side * 0.13), Vector3(tooth_x - 0.035, -0.24, side * 0.13),
+				Vector3(tooth_x - 0.07, -0.15, side * 0.13), Color("#FFFFFF"))
+		# Eye with a pale brow ridge so the head reads at distance.
+		_form(s, Vector3(1.10, 0.05, side * 0.21), Vector3(0.052, 0.048, 0.030), Color("#10181F"))
+		_limb(s, Vector3(1.20, 0.13, side * 0.20), Vector3(0.98, 0.15, side * 0.22), 0.020, 0.014, back.lightened(0.28))
+		# Lateral line along the flank.
+		_limb(s, Vector3(0.72, 0.02, side * 0.355), Vector3(-1.30, 0.05, side * 0.10), 0.012, 0.008, back.lightened(0.30))
