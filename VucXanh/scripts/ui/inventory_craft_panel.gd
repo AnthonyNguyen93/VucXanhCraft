@@ -14,6 +14,63 @@ const BENEFITS := {
 	"craft_torch_mk2": "Tăng tầm chiếu sáng từ 26 lên 36 m.",
 }
 
+# Dot 10: real drag-and-drop between bag and chest columns (Nam asked to
+# drag items across), while a plain click still transfers the whole stack.
+class StorageItemButton:
+	extends Button
+	var panel_ref: Variant
+	var slot_index := -1
+	var from_chest := false
+	var _press_pos := Vector2.ZERO
+	var _mouse_down := false
+	var _drag_started := false
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton:
+			var mb := event as InputEventMouseButton
+			if mb.button_index != MOUSE_BUTTON_LEFT:
+				return
+			if mb.pressed:
+				_mouse_down = true
+				_drag_started = false
+				_press_pos = mb.position
+			else:
+				if _mouse_down and not _drag_started and panel_ref != null:
+					panel_ref._storage_item_clicked(from_chest, slot_index)
+				_mouse_down = false
+		elif event is InputEventMouseMotion and _mouse_down and not _drag_started:
+			if (event as InputEventMouseMotion).position.distance_to(_press_pos) > 8.0:
+				_drag_started = true
+				if panel_ref != null:
+					panel_ref._begin_storage_drag(self)
+		elif event.is_action_pressed("ui_accept") and panel_ref != null:
+			panel_ref._storage_item_clicked(from_chest, slot_index)
+			accept_event()
+
+	func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+		return panel_ref != null and panel_ref._can_drop_storage(data, from_chest)
+
+	func _drop_data(_at_position: Vector2, data: Variant) -> void:
+		if panel_ref != null:
+			panel_ref._drop_storage(data, from_chest)
+
+
+class DropPanel:
+	extends PanelContainer
+	var panel_ref: Variant
+	var target_in_chest := false
+
+	func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+		var ok: bool = panel_ref != null and panel_ref._can_drop_storage(data, target_in_chest)
+		if panel_ref != null:
+			panel_ref._highlight_drop_panel(self if ok else null)
+		return ok
+
+	func _drop_data(_at_position: Vector2, data: Variant) -> void:
+		if panel_ref != null:
+			panel_ref._drop_storage(data, target_in_chest)
+
+
 var _diver: FirstPersonDiver
 var _active_tab: String = "bag"
 var _selected_slot := -1
@@ -27,6 +84,7 @@ var _detail: VBoxContainer
 var _feedback: Label
 var _title: Label
 var _station_tip: Label
+var _drop_panels: Array = []
 
 
 func _ready() -> void:
@@ -51,6 +109,11 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("pause_game") or event.is_action_pressed("toggle_bag"):
 		get_viewport().set_input_as_handled()
 		close_panel()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END:
+		_highlight_drop_panel(null)
 
 
 func _button(label: String, primary: bool = false) -> Button:
@@ -101,7 +164,7 @@ func refresh() -> void:
 			_show_storage_columns()
 			_show_storage_detail()
 		else:
-			_list.add_child(_wrapped("Chưa đứng gần kho nên chưa cất/lấy được. Hãy tới gần Rương đồ cạnh chòi rồi bấm [E] để mở rương."))
+			_list.add_child(_wrapped("Chưa cất/lấy được: %s" % _diver.station_reason(_active_tab)))
 			_show_items(_diver.bag, false)
 			_show_item_detail()
 	else:
@@ -149,7 +212,7 @@ func _show_items(box: InventoryContainer, in_chest: bool) -> void:
 # button in the detail column (Nam could not work out how to store items).
 func _show_storage_columns() -> void:
 	var store_name := "Khoang bè" if _active_tab == "raft" else ("Túi thu hồi" if _active_tab == "recovery" else "Rương đồ")
-	_list.add_child(_wrapped("Bấm vào một món ở cột TÚI ĐỒ để CẤT sang %s. Bấm vào một món ở cột %s để LẤY về túi. Không cần kéo thả." % [store_name, store_name.to_upper()]))
+	_list.add_child(_wrapped("KÉO một món từ cột TÚI ĐỒ thả sang cột %s để CẤT. Kéo ngược lại để LẤY về túi. Bấm vào món cũng chuyển cả chồng." % store_name.to_upper()))
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
 	_list.add_child(actions)
@@ -165,15 +228,24 @@ func _show_storage_columns() -> void:
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 12)
 	_list.add_child(columns)
-	_storage_column(columns, _diver.bag, false, "TÚI ĐỒ — bấm để CẤT →")
-	_storage_column(columns, _diver.storage_for(_active_tab), true, "%s — bấm để ← LẤY" % store_name.to_upper())
+	_drop_panels.clear()
+	_storage_column(columns, _diver.bag, false, "TÚI ĐỒ — kéo sang phải để CẤT →")
+	_storage_column(columns, _diver.storage_for(_active_tab), true, "%s — kéo sang trái để ← LẤY" % store_name.to_upper())
 
 
 func _storage_column(parent: HBoxContainer, box: InventoryContainer, in_chest: bool, heading: String) -> void:
+	var drop := DropPanel.new()
+	drop.panel_ref = self
+	drop.target_in_chest = in_chest
+	drop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	drop.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	drop.add_theme_stylebox_override("panel", DiveTheme.panel(Color("#102E3D"), Color("#355760"), 12))
+	parent.add_child(drop)
+	_drop_panels.append(drop)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 5)
-	parent.add_child(column)
+	drop.add_child(column)
 	column.add_child(DiveTheme.label(heading, 14, DiveTheme.SEA))
 	var occupied := 0
 	for index in box.slots.size():
@@ -183,28 +255,76 @@ func _storage_column(parent: HBoxContainer, box: InventoryContainer, in_chest: b
 		occupied += 1
 		var spec: Dictionary = GameConfig.ITEMS[entry["item_id"]]
 		var arrow := "← " if in_chest else "→ "
-		var button := _button("%s%s   ×%d" % [arrow, spec["name"], entry["qty"]])
+		var button := StorageItemButton.new()
+		button.panel_ref = self
+		button.slot_index = index
+		button.from_chest = in_chest
+		button.text = "%s%s   ×%d" % [arrow, spec["name"], entry["qty"]]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.icon = DiveTheme.icon(spec["icon"])
 		button.add_theme_constant_override("icon_max_width", 25)
-		button.tooltip_text = "Bấm để lấy cả chồng về túi" if in_chest else "Bấm để cất cả chồng vào kho"
-		var slot_index := index
-		var from_chest := in_chest
-		button.pressed.connect(func():
-			_selected_slot = slot_index
-			_selected_chest = from_chest
-			_show_result(_diver.transfer_storage(_active_tab, from_chest, slot_index, -1), "Đã lấy về túi." if from_chest else "Đã cất vào kho — túi đã trống thêm chỗ.")
-		)
+		button.tooltip_text = "Kéo sang túi để lấy cả chồng, hoặc bấm để lấy" if in_chest else "Kéo sang rương để cất cả chồng, hoặc bấm để cất"
 		column.add_child(button)
 	if occupied == 0:
-		column.add_child(DiveTheme.label("(trống)", 14, DiveTheme.MIST))
+		column.add_child(DiveTheme.label("(trống — kéo đồ thả vào đây)", 14, DiveTheme.MIST))
+
+
+func _storage_item_clicked(from_chest: bool, slot_index: int) -> void:
+	_selected_slot = slot_index
+	_selected_chest = from_chest
+	_show_result(_diver.transfer_storage(_active_tab, from_chest, slot_index, -1), "Đã lấy về túi." if from_chest else "Đã cất vào kho — túi đã trống thêm chỗ.")
+
+
+func _begin_storage_drag(button: StorageItemButton) -> void:
+	var box := _diver.storage_for(_active_tab) if button.from_chest else _diver.bag
+	if button.slot_index < 0 or button.slot_index >= box.slots.size() or box.slots[button.slot_index].is_empty():
+		return
+	var entry: Dictionary = box.slots[button.slot_index]
+	var spec: Dictionary = GameConfig.ITEMS[entry["item_id"]]
+	var data := {"type": "storage_item", "from_chest": button.from_chest, "slot_index": button.slot_index, "item_id": entry["item_id"], "qty": entry["qty"]}
+	var preview := HBoxContainer.new()
+	var icon := TextureRect.new()
+	icon.texture = DiveTheme.icon(spec["icon"])
+	icon.custom_minimum_size = Vector2(36, 36)
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	preview.add_child(icon)
+	preview.add_child(DiveTheme.label("%s ×%d" % [spec["name"], entry["qty"]], 16, DiveTheme.SEA))
+	preview.modulate = Color(1, 1, 1, 0.9)
+	button.force_drag(data, preview)
+
+
+func _can_drop_storage(data: Variant, target_in_chest: bool) -> bool:
+	if not (data is Dictionary):
+		return false
+	var d := data as Dictionary
+	return String(d.get("type", "")) == "storage_item" and bool(d.get("from_chest", false)) != target_in_chest and _diver != null and _diver.near_station(_active_tab)
+
+
+func _drop_storage(data: Variant, target_in_chest: bool) -> bool:
+	_highlight_drop_panel(null)
+	if not _can_drop_storage(data, target_in_chest):
+		return false
+	var d := data as Dictionary
+	var from_chest := bool(d["from_chest"])
+	_selected_slot = int(d["slot_index"])
+	_selected_chest = from_chest
+	_show_result(_diver.transfer_storage(_active_tab, from_chest, int(d["slot_index"]), -1), "Đã lấy về túi." if from_chest else "Đã cất vào kho — túi đã trống thêm chỗ.")
+	return true
+
+
+func _highlight_drop_panel(active: Variant) -> void:
+	for drop in _drop_panels:
+		if is_instance_valid(drop):
+			var is_active: bool = drop == active
+			(drop as PanelContainer).add_theme_stylebox_override("panel", DiveTheme.panel(Color("#17473F") if is_active else Color("#102E3D"), DiveTheme.SEA if is_active else Color("#355760"), 12))
 
 
 func _show_storage_detail() -> void:
 	_detail.add_child(DiveTheme.label("Cách cất đồ", 20))
 	_detail.add_child(_wrapped("1. Túi sắp đầy thì đi theo mốc 'Rương đồ (cất đồ)' trên la bàn về chòi."))
-	_detail.add_child(_wrapped("2. Tới gần rương, nhìn vào rương và bấm [E] để mở."))
-	_detail.add_child(_wrapped("3. Bấm món ở cột TÚI ĐỒ để cất sang rương, bấm món ở cột RƯƠNG ĐỒ để lấy lại. Hoặc bấm 'Cất tất cả' / 'Lấy tất cả' ở trên."))
+	_detail.add_child(_wrapped("2. Tới gần rương (trong 3,5 m) rồi bấm [E] để mở, hoặc [Tab] rồi chọn tab Rương đồ."))
+	_detail.add_child(_wrapped("3. Kéo món từ cột TÚI ĐỒ thả sang cột RƯƠNG ĐỒ để cất, kéo ngược lại để lấy. Bấm món cũng chuyển cả chồng, hoặc dùng 'Cất tất cả' / 'Lấy tất cả' ở trên."))
 	_detail.add_child(_wrapped("Túi hiện tại: %.1f / %.1f kg. Đồ trong rương không tính vào sức chứa của túi." % [_diver.bag.get_total_weight_kg(), _diver.bag.max_weight_kg]))
 	_detail.add_child(_wrapped("Đóng rương bằng [Tab] hoặc [Esc]."))
 

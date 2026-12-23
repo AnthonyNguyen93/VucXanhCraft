@@ -26,6 +26,7 @@ const BUILD_REACH_METERS := 6.2
 const HARVEST_REACH_METERS := 3.0
 const REPEL_REACH_METERS := 2.6
 const INTERACT_REACH_METERS := 4.4
+const CHEST_REACH_METERS := 3.5
 const PICKUP_REACH_METERS := 2.25
 const QUICK_FOODS := ["smoked_fish", "roasted_shark", "roasted_venison", "roasted_boar",
 	"roasted_octopus", "roasted_squid", "cooked_fish", "roast_coconut", "coconut"]
@@ -738,7 +739,8 @@ func try_interact_targeted() -> bool:
 		return true
 	_update_look_ray()
 	if current_target == null:
-		return false
+		# Dot 10: standing by the chest is enough; no exact aim needed.
+		return open_chest_panel()
 
 	if current_target is WildlifeAnimal:
 		var animal := current_target as WildlifeAnimal
@@ -817,15 +819,9 @@ func try_interact_targeted() -> bool:
 		var p := current_target as PlacedPiece
 		match p.piece_id:
 			"chest", "large_chest":
-				if not near_station("chest"):
+				if not open_chest_panel():
 					status_toast.emit(ExpeditionWorld.HOME_CHEST_REASON)
 					return false
-				set_modal_open(true)
-				sound_cue.emit("chest_open")
-				if not _chest_tutorial_shown:
-					_chest_tutorial_shown = true
-					status_toast.emit("Đây là Rương đồ: bấm món ở cột TÚI ĐỒ để cất sang rương, bấm món ở cột RƯƠNG ĐỒ để lấy lại. Có nút Cất tất cả / Lấy tất cả ở trên cùng.")
-				modal_requested.emit("chest")
 				return true
 			"campfire":
 				set_modal_open(true)
@@ -1254,7 +1250,7 @@ func _update_look_ray() -> void:
 	# Dot 8: standing next to the chest is enough to learn the key, even
 	# without aiming the look ray exactly at it.
 	if current_prompt.is_empty() and near_station("chest"):
-		current_prompt = "[E] Mở Rương đồ — bấm món trong túi để cất, bấm món trong rương để lấy"
+		current_prompt = "[E] Mở Rương đồ — kéo đồ từ túi sang rương để cất"
 
 
 func _within_pickup_reach() -> bool:
@@ -1368,7 +1364,9 @@ func _get_waypoints() -> Array[Dictionary]:
 		markers.append({"name": "Chòi", "offset": home})
 	# Starter chest + O2 sources are always findable (Dot 7).
 	if bag.get_total_weight_kg() >= bag.max_weight_kg * 0.85 and not is_submerged:
-		markers.append({"name": "Rương đồ (cất đồ)", "offset": Vector2(-12.6, -1.0) - pos})
+		var chest_piece := nearest_chest_piece()
+		var chest_pos := Vector2(chest_piece.global_position.x, chest_piece.global_position.z) if chest_piece != null else Vector2(-12.6, -1.0)
+		markers.append({"name": "Rương đồ (cất đồ)", "offset": chest_pos - pos})
 	var o2_low := survival.get_total_o2_seconds() < survival.get_max_total_o2_seconds() * 0.45
 	if is_submerged or o2_low:
 		var vents: Array[Vector2] = [GameConfig.HOME_VENT_POS, Vector2(ExpeditionWorld.REEF_VENT.x, ExpeditionWorld.REEF_VENT.z)]
@@ -1495,6 +1493,15 @@ func deserialize_all(data: Dictionary) -> void:
 				int(pd.get("water_stored", 0)),
 				float(pd.get("water_prog", 0.0))
 			)
+		# Dot 10 migration: saves from before Dot 7 have no starter_chest
+		# piece, yet the compass waypoint pointed at its fixed spot, so
+		# standing 2 m away still left the chest panel locked "view only".
+		var has_any_chest := false
+		for piece in world_ref.placed_pieces:
+			if is_instance_valid(piece) and piece.piece_id in ["chest", "large_chest"]:
+				has_any_chest = true
+		if not has_any_chest:
+			world_ref.spawn_placed_piece("chest", Vector3(-12.6, world_ref.get_terrain_height(-12.6, -1.0), -1.0), 35.0, "starter_chest")
 		if has_station("large_chest"):
 			chest.expand_to(GameConfig.LARGE_CHEST_SLOT_COUNT)
 		if world_ref.wreck_hatch != null:
@@ -1528,6 +1535,42 @@ func _open_panel(id: String) -> void:
 	modal_requested.emit(id)
 
 
+func nearest_chest_piece() -> PlacedPiece:
+	if world_ref == null:
+		return null
+	var best: PlacedPiece = null
+	var best_dist := INF
+	for piece in world_ref.placed_pieces:
+		if not is_instance_valid(piece) or piece.piece_id not in ["chest", "large_chest"]:
+			continue
+		if not ExpeditionWorld.in_home_waters(piece.global_position):
+			continue
+		var dist := Vector2(global_position.x - piece.global_position.x, global_position.z - piece.global_position.z).length()
+		if dist < best_dist:
+			best_dist = dist
+			best = piece
+	return best
+
+
+func chest_distance_meters() -> float:
+	var piece := nearest_chest_piece()
+	if piece == null:
+		return INF
+	return Vector2(global_position.x - piece.global_position.x, global_position.z - piece.global_position.z).length()
+
+
+func open_chest_panel() -> bool:
+	if not near_station("chest"):
+		return false
+	set_modal_open(true)
+	sound_cue.emit("chest_open")
+	if not _chest_tutorial_shown:
+		_chest_tutorial_shown = true
+		status_toast.emit("Đây là Rương đồ: kéo món từ cột TÚI ĐỒ sang cột RƯƠNG ĐỒ để cất, kéo ngược lại để lấy. Bấm món cũng chuyển được, hoặc dùng Cất tất cả / Lấy tất cả.")
+	modal_requested.emit("chest")
+	return true
+
+
 func near_station(id: String) -> bool:
 	if id in ["bag", "journal"]:
 		return true
@@ -1538,18 +1581,23 @@ func near_station(id: String) -> bool:
 		return exp.raft_unlocked and (exp.piloting or global_position.distance_to(world_ref._dock_raft.position) < 3.5)
 	if id == "recovery":
 		return is_instance_valid(recovery_cache) and global_position.distance_to(recovery_cache.global_position) < GameConfig.CRAFT_REACH
+	if id == "chest":
+		var piece := nearest_chest_piece()
+		return piece != null and chest_distance_meters() <= CHEST_REACH_METERS and absf(global_position.y - piece.global_position.y) <= 2.5
 	for piece in world_ref.placed_pieces:
 		if not is_instance_valid(piece):
 			continue
-		var matches := piece.piece_id == id or (id == "chest" and piece.piece_id == "large_chest")
-		if id == "chest" and not ExpeditionWorld.in_home_waters(piece.global_position):
-			continue
-		if matches and global_position.distance_squared_to(piece.global_position) <= GameConfig.CRAFT_REACH * GameConfig.CRAFT_REACH:
+		if piece.piece_id == id and global_position.distance_squared_to(piece.global_position) <= GameConfig.CRAFT_REACH * GameConfig.CRAFT_REACH:
 			return true
 	return false
 
 
 func station_reason(id: String) -> String:
+	if id == "chest":
+		var dist := chest_distance_meters()
+		if is_inf(dist):
+			return "Chưa có Rương đồ cạnh chòi."
+		return "Rương đồ còn cách %.1f m — tới trong %.1f m rồi bấm [E] hoặc [Tab] để cất/lấy đồ." % [dist, CHEST_REACH_METERS]
 	if id == "raft":
 		return "Chế Bè buồm rồi tới gần bè hoặc lên lái để mở khoang hàng."
 	if id == "recovery":
