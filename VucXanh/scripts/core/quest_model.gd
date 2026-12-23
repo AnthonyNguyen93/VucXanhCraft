@@ -11,6 +11,55 @@ extends RefCounted
 var stage_id: String = "build_camp"
 var signal_repaired: bool = false
 var wreck_hatch_cut: bool = false
+var claimed_rewards: Dictionary = {}
+
+## Opening quest board (Dot 7): the whole route + reward per stage, shown
+## when a new game starts so the player knows the loop before playing.
+const STAGE_ORDER := ["build_camp", "salvage_rescue_boat", "build_workshop",
+	"craft_cutter", "cut_wreck_hatch", "claim_core", "repair_tower", "freeplay"]
+const BOARD_LINES := [
+	"1. Dựng trại: nền gỗ + bếp lửa (Rương đồ đã có sẵn ở chòi, túi đầy thì cất vào đó [E]).",
+	"2. Lặn xuồng cứu hộ (~4 m): lấy mô-đun cắt, đồng, cao su.",
+	"3. Dựng Bàn chế tạo + Trạm bơm khí tay, chế Máy cắt cầm tay [5].",
+	"4. Cắt khoang tàu đắm ven bờ, đóng bè, đi các đảo lấy bản vẽ.",
+	"5. Chế bình khí lớn, balo mở rộng (hiếm: bản vẽ Đảo Đá Nam), máy cắt nhiệt.",
+	"6. Tàu Hàng (33 m) lấy bản vẽ áp suất, chế Đồ chịu áp suất sâu.",
+	"7. Hang Ngầm (~55 m) lấy Lõi tín hiệu, về sửa trạm trên đồi Tây.",
+]
+const REWARDS := {
+	"build_camp": {"clean_water": 1, "coconut": 1},
+	"salvage_rescue_boat": {"plant_fiber": 2},
+	"build_workshop": {"driftwood": 2},
+	"craft_cutter": {"clean_water": 1},
+	"cut_wreck_hatch": {"coral_sample": 1},
+	"claim_core": {"clean_water": 1},
+	"repair_tower": {"coconut": 2},
+}
+const STAGE_TITLES := {
+	"build_camp": "Dựng trại", "salvage_rescue_boat": "Lặn xuồng cứu hộ",
+	"build_workshop": "Dựng xưởng + trạm bơm khí", "craft_cutter": "Chế Máy cắt",
+	"cut_wreck_hatch": "Cắt khoang tàu đắm", "claim_core": "Thu hồi Lõi tín hiệu",
+	"repair_tower": "Sửa trạm tín hiệu", "freeplay": "Chơi tự do",
+}
+
+
+static func board_text() -> String:
+	var lines: Array[String] = ["BẢNG NHIỆM VỤ — VỰC XANH", ""]
+	for line in BOARD_LINES:
+		lines.append(line)
+	lines.append("")
+	lines.append("Hoàn thành mỗi chặng được nhận thưởng vật phẩm vào túi (túi đầy thì vào rương).")
+	lines.append("O2: trồi lên chỉ hồi hơi; nạp bình tại Trạm bơm khí tay [E] hoặc cột bọt khí dưới nước (có mốc 'Bọt khí O2' trên la bàn khi khí thấp).")
+	lines.append("Sâu quá 42 m bị áp suất chặn lại — phải có Đồ chịu áp suất sâu mới xuống Hang Ngầm được.")
+	lines.append("Đi WASD · Nhìn chuột · [E] Tương tác · [Tab] Túi/chế tạo · [B] Xây · [M] Bản đồ · [J] Nhật ký")
+	return "\n".join(lines)
+
+
+static func reward_text(stage: String) -> String:
+	var parts: Array[String] = []
+	for item_id in REWARDS.get(stage, {}):
+		parts.append("+%d %s" % [int(REWARDS[stage][item_id]), String(GameConfig.ITEMS[item_id]["name"])])
+	return " · ".join(parts)
 
 
 func compute_objective(

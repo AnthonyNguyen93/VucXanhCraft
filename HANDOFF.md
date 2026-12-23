@@ -1,14 +1,3 @@
-# Cloud · VỰC XANH 3D · Sinh cảnh, săn bắt và đồ họa nhiệt đới
-
-- Nhánh `feat/vucxanh-visual-playtest` ở `AnthonyNguyen93/VucXanhCraft`, bắt đầu từ `862c3b3` sau `b0f52c1`. Dùng `VucXanh/`, Godot 4.7.2. Xem [báo cáo kiểm tra và lệnh chạy lại](AUDIT_REPORT.md).
-- Save v2 giữ vị trí thú đang đi tuần dù đầy máu. Kiểm tra hồi sinh ở nơi xuất hiện, chặn đòn xuyên tường, dùng chung độ sâu và sửa vị trí thú biển sống bị kẹt trong save cũ. Tầm HUD và thao tác dùng chung điều kiện. Khai thác 3 m đã có từ đợt 1. Kéo chuột phải hoạt động ngay khi mở bảng xây.
-- Nền menu và 10 icon thực phẩm do ImageGen tạo. Chỉnh màu, ánh sáng, sóng, bọt bờ, vân sáng trên cát, cọ, buồm, san hô, chuyển động của thú và HUD. Khi ở menu, game ngừng vẽ cảnh 3D phía sau.
-- Godot import và xuất Web thành công. XDG riêng, 234/234 ca headless gốc, 105/105 ca đợt 3–5, 51/51 ca wildlife_regression mới. X11 Compatibility Mesa llvmpipe 1280 × 720 đạt 17/17, kể cả cắt và bơi qua cửa khoang. Tổng 407/407. Chơi trực tiếp từ bờ xuống nước, lưu và tạm dừng. Chromium WebGL 2 cục bộ đã vào game và thử B, T, Tab, F5.
-- Bản Web tĩnh `gh-pages` tại `4876c04` giữ `audit-no-pointer-lock.html`, giấy phép và `.nojekyll`. [GitHub Actions #50320629240](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/50320629240) đã triển khai thành công. GitHub dùng [VucXanhCraft](https://anthonynguyen93.github.io/VucXanhCraft/) cho kho hiện tại. Proxy Cloud chặn kết nối trực tiếp đến tên miền Pages. Chưa xác nhận chuyển hướng từ đường dẫn cũ `/Game-Promts/`.
-- Tiếp theo nên chơi trọn tuyến trên máy có GPU, đo thời gian chèo hai đảo, kiểm tra nhịp săn và lượng khí khi rời hang. Các kịch bản tự động đã kiểm tra từng chặng riêng.
-
----
-
 # Cloud · Điều khiển xây, quần đảo và săn bắt (2026-12-04)
 
 - Tiếp tục nhánh `feat/vucxanh-visual-playtest` từ `987044521a66ee6488b930269cceda6b6e0e59a9`. Chỉ sửa `VucXanh/` và bàn giao này.
@@ -232,3 +221,11 @@ Good Version 2 directions to explore next:
 3. **More Underwater Variety**:
    - Add a **Spear-Net / Grappling Hook** or **Harpoon Gun Modes** (Rapid Bolt vs Heavy Piercing), **Underwater Submarine / Mini-Pod** for deep transport, and additional biomes (Volcanic Hydrothermal Rift, Sunken Temple with puzzle gates).
 4. **Audio Polish**: Add gentle procedural ambient ocean chiptune music toggle alongside the retro SFX.
+
+---
+
+## Vực Xanh (VucXanh/) — Đợt 7, 23/12/2026
+- Theo góp ý chơi thử của Nam: động tác vung tay rõ theo loại (rìu/cuốc/lao/dao), tiếng thở mọi trạng thái, bảng nhiệm vụ mở đầu + thưởng chặng, rương đồ có sẵn ở chòi, balo mở rộng hiếm (gỗ già), cổng áp suất chặn ở 42 m khi chưa có đồ chịu áp suất, mốc la bàn tới bọt khí/trạm bơm O2.
+- Nền: remote playtest `8119773` (fix 18/12 của Nam) — đã đồng bộ 11 file + wildlife shader, không đè.
+- Test headless Godot 4.7.2: batch7 26/26; batch3/4/5, expedition, balance, route, save, playtest, full_game, collision, wilderness đều PASS toàn bộ.
+- Cần chơi tay kiểm chứng cảm giác vung/thở và bảng nhiệm vụ trên web sau khi merge/publish.

@@ -85,6 +85,13 @@ var _look_drag := false
 var _look_grace_until_msec: int = 0
 var _catch_cooldown := 0.0
 var strike_time := 0.0
+var strike_duration := 0.42
+var strike_kind := "hand"  # axe/pick/spear/knife/hand: distinct swing arcs (Dot 7)
+var _depth_warned := false
+var _depth_gate_toast := 0.0
+var _o2_guide_toast := 0.0
+var _quest_check_timer := 0.0
+var _last_quest_stage := "build_camp"
 var recovery_cache: ExpeditionMarker
 var _sting_push := Vector3.ZERO
 var _step_distance := 0.0
@@ -885,7 +892,7 @@ func try_catch_fish() -> bool:
 		return false
 	_catch_cooldown = 0.55
 	vm_equip_drop = 0.55
-	strike_time = 0.30
+	_start_strike("spear" if equipped_slot == 8 else "hand")
 	_update_look_ray()
 	if not current_target is ReefFish or not _fish_in_reach():
 		sound_cue.emit("snap")
@@ -1064,8 +1071,33 @@ func _physics_process(delta: float) -> void:
 	var drink_n := bag.count_item("clean_water") + bag.count_item("coconut")
 	survival.step(delta, is_submerged, depth_m, drink_n, _air_multiplier(), not in_water and not on_raft)
 	_step_breathing(delta)
-	if depth_m > 42.0 and not unlocked_gear.has("deep_suit"):
-		survival.health = maxf(0.0, survival.health - (4.0 + (depth_m - 42.0) * 0.24) * delta)
+	_depth_gate_toast = maxf(0.0, _depth_gate_toast - delta)
+	_o2_guide_toast = maxf(0.0, _o2_guide_toast - delta)
+	if depth_m < 30.0:
+		_depth_warned = false
+	if not unlocked_gear.has("deep_suit"):
+		if depth_m > GameConfig.DEPTH_WARN_METERS and depth_m <= GameConfig.DEPTH_GATE_METERS and not _depth_warned:
+			_depth_warned = true
+			status_toast.emit("Áp suất tăng mạnh — vùng sâu quá 42 m bị chặn. Cần Đồ chịu áp suất sâu (bản vẽ trong Tàu Hàng) mới xuống tiếp được.")
+			sound_cue.emit("danger")
+		if depth_m > GameConfig.DEPTH_GATE_METERS:
+			# Pressure gate: damage + buoyant push back above 42 m, so the
+			# player cannot simply keep descending forever (Dot 7).
+			survival.health = maxf(0.0, survival.health - (4.0 + (depth_m - GameConfig.DEPTH_GATE_METERS) * 0.24) * delta)
+			var excess := depth_m - GameConfig.DEPTH_GATE_METERS
+			global_position.y += minf(excess, 2.2 * delta + 0.02)
+			velocity.y = maxf(velocity.y, 1.6)
+			if _depth_gate_toast <= 0.0:
+				_depth_gate_toast = 4.0
+				status_toast.emit("Bị áp suất chặn ở 42 m! Trồi lên — chế Đồ chịu áp suất sâu rồi mới xuống Hang Ngầm (~55 m).")
+				sound_cue.emit("danger")
+	if is_submerged and survival.get_total_o2_seconds() < survival.get_max_total_o2_seconds() * 0.30 and _o2_guide_toast <= 0.0:
+		_o2_guide_toast = 12.0
+		status_toast.emit("O2 thấp! [Space] trồi lên, hoặc tới cột bọt khí gần nhất (mốc 'Bọt khí O2' trên la bàn) để nạp thêm khí.")
+	_quest_check_timer -= delta
+	if _quest_check_timer <= 0.0:
+		_quest_check_timer = 0.5
+		_check_quest_rewards()
 	if survival.health <= 0.0:
 		_respawn_at_beach()
 
@@ -1249,7 +1281,10 @@ func get_hud_state() -> Dictionary:
 		"tool_icon": _tool_icon(),
 		"forged_tool": (equipped_slot == 6 and unlocked_gear.has("iron_axe")) or (equipped_slot == 7 and unlocked_gear.has("alloy_pick")),
 		"tool_gear": unlocked_gear,
-		"strike": sin(strike_time / 0.30 * PI),
+		"strike": clampf(1.0 - strike_time / maxf(strike_duration, 0.01), 0.0, 1.0) if strike_time > 0.0 else 0.0,
+		"strike_kind": strike_kind,
+		"depth_gate_m": GameConfig.DEPTH_GATE_METERS,
+		"has_deep_suit": unlocked_gear.has("deep_suit"),
 		"cut_fraction": _cut_hatch.cut_progress / LockedHatch.CUT_SECONDS if is_instance_valid(_cut_hatch) and current_target == _cut_hatch else 0.0,
 		"cut_active": _cut_active,
 		"piloting": world_ref != null and world_ref.expedition.piloting,
@@ -1289,6 +1324,22 @@ func _get_waypoints() -> Array[Dictionary]:
 	var home := Vector2(-8.8, -3.4) - pos
 	if is_submerged or home.length() >= 10.0:
 		markers.append({"name": "Chòi", "offset": home})
+	# Starter chest + O2 sources are always findable (Dot 7).
+	if bag.get_total_weight_kg() >= bag.max_weight_kg * 0.85 and not is_submerged:
+		markers.append({"name": "Rương đồ (cất đồ)", "offset": Vector2(-10.85, -2.35) - pos})
+	var o2_low := survival.get_total_o2_seconds() < survival.get_max_total_o2_seconds() * 0.45
+	if is_submerged or o2_low:
+		var vents: Array[Vector2] = [GameConfig.HOME_VENT_POS, Vector2(ExpeditionWorld.REEF_VENT.x, ExpeditionWorld.REEF_VENT.z)]
+		var nearest := vents[0]
+		for vent in vents:
+			if (vent - pos).length() < (nearest - pos).length():
+				nearest = vent
+		markers.append({"name": "Bọt khí O2", "offset": nearest - pos})
+	if not is_submerged and survival.tank_air_seconds < survival.max_tank_air_seconds * 0.45:
+		for piece in world_ref.placed_pieces if world_ref != null else []:
+			if is_instance_valid(piece) and piece.piece_id == "air_pump":
+				markers.append({"name": "Trạm bơm O2", "offset": Vector2(piece.global_position.x, piece.global_position.z) - pos})
+				break
 	var spring := Vector2(GameConfig.FRESHWATER_SPRING_POS.x, GameConfig.FRESHWATER_SPRING_POS.z) - pos
 	if not is_submerged and spring.length() < 36.0:
 		markers.append({"name": "Suối", "offset": spring})
@@ -1348,6 +1399,7 @@ func serialize_all() -> Dictionary:
 		"unlocked_gear": unlocked_gear.duplicate(),
 		"wreck_hatch_cut": quest.wreck_hatch_cut,
 		"signal_repaired": quest.signal_repaired,
+		"quest_rewards": quest.claimed_rewards.duplicate(),
 		"collected_uids": collected_arr,
 		"placed_pieces": pieces_arr,
 		"expedition_enabled": world_ref != null and not world_ref.legacy_route,
@@ -1380,6 +1432,8 @@ func deserialize_all(data: Dictionary) -> void:
 
 	quest.wreck_hatch_cut = bool(data.get("wreck_hatch_cut", false))
 	quest.signal_repaired = bool(data.get("signal_repaired", false))
+	quest.claimed_rewards = (data.get("quest_rewards", {}) as Dictionary).duplicate()
+	_sync_quest_stage()
 	collected_pickup_uids.clear()
 	for u in data.get("collected_uids", []):
 		collected_pickup_uids[String(u)] = true
@@ -1569,11 +1623,53 @@ func _harvest_power(node: HarvestNode) -> int:
 	return 2 if upgraded else 1
 
 
+func _start_strike(kind: String) -> void:
+	# Distinct swing per action (Dot 7): HUD reads kind + phase and plays
+	# windup -> chop/thrust -> recover, with the hit at ~55% of the arc.
+	strike_kind = kind
+	strike_duration = {"axe": 0.46, "pick": 0.50, "spear": 0.40, "knife": 0.32}.get(kind, 0.38)
+	strike_time = strike_duration
+
+
+func _sync_quest_stage() -> void:
+	# On load/new game: stages already passed count as claimed, no flood.
+	var placed: Array = world_ref.placed_pieces if world_ref != null else []
+	var stage := String(quest.compute_objective(placed, bag, chest, unlocked_gear).get("id", "build_camp"))
+	var idx := QuestModel.STAGE_ORDER.find(stage)
+	for i in maxi(idx, 0):
+		quest.claimed_rewards[QuestModel.STAGE_ORDER[i]] = true
+	_last_quest_stage = stage
+
+
+func _check_quest_rewards() -> void:
+	var placed: Array = world_ref.placed_pieces if world_ref != null else []
+	var stage := String(quest.compute_objective(placed, bag, chest, unlocked_gear).get("id", "build_camp"))
+	if stage == _last_quest_stage:
+		return
+	var from_idx := QuestModel.STAGE_ORDER.find(_last_quest_stage)
+	var to_idx := QuestModel.STAGE_ORDER.find(stage)
+	_last_quest_stage = stage
+	if from_idx < 0 or to_idx <= from_idx:
+		return
+	for i in range(from_idx, to_idx):
+		var done_stage: String = QuestModel.STAGE_ORDER[i]
+		if quest.claimed_rewards.has(done_stage) or not QuestModel.REWARDS.has(done_stage):
+			continue
+		quest.claimed_rewards[done_stage] = true
+		for item_id in QuestModel.REWARDS[done_stage]:
+			var qty := int(QuestModel.REWARDS[done_stage][item_id])
+			if not bool(bag.add_item(item_id, qty).get("ok", false)):
+				chest.add_item(item_id, qty)
+		status_toast.emit("Hoàn thành nhiệm vụ: %s · Thưởng %s" % [String(QuestModel.STAGE_TITLES.get(done_stage, done_stage)), QuestModel.reward_text(done_stage)])
+		sound_cue.emit("craft")
+	_emit_state()
+
+
 func try_harvest() -> bool:
 	if _catch_cooldown > 0.0:
 		return false
 	_catch_cooldown = 0.41
-	strike_time = 0.30
+	_start_strike({6: "axe", 7: "pick", 9: "knife"}.get(equipped_slot, "hand"))
 	_update_look_ray()
 	if current_target is ExpeditionMarker and equipped_slot == 9 and current_target.marker_id == "predator":
 		var predator := current_target as ExpeditionMarker
@@ -1770,14 +1866,27 @@ func _air_multiplier() -> float:
 
 
 func _step_breathing(delta: float) -> void:
-	if not is_submerged:
-		_breathing_timer = 0.0
-		return
+	# Breathing in every state (Dot 7): calm on land, rhythmic at the
+	# surface, fast when tired/sprinting, regulator + gasp underwater.
 	_breathing_timer -= delta
-	if _breathing_timer <= 0.0:
-		var low := survival.get_total_o2_seconds() < survival.get_max_total_o2_seconds() * 0.25
-		_breathing_timer = 2.1 if low else 4.2
-		sound_cue.emit("regulator_quick" if low else "regulator")
+	if _breathing_timer > 0.0:
+		return
+	var low_o2 := survival.get_total_o2_seconds() < survival.get_max_total_o2_seconds() * 0.25
+	if is_submerged:
+		_breathing_timer = 2.0 if low_o2 else 3.6
+		sound_cue.emit("breath_gasp" if low_o2 else "regulator")
+	elif fast_active or survival.sprint_exhausted or survival.stamina < 30.0:
+		_breathing_timer = 1.5
+		sound_cue.emit("breath_tired")
+	elif is_in_water_body:
+		_breathing_timer = 2.6
+		sound_cue.emit("breath_swim")
+	elif Vector2(velocity.x, velocity.z).length() > 0.6:
+		_breathing_timer = 3.4
+		sound_cue.emit("breath_calm")
+	else:
+		_breathing_timer = 5.0
+		sound_cue.emit("breath_calm")
 
 
 func consume_quick_heal() -> Dictionary:
@@ -1926,7 +2035,7 @@ func _try_hunt_targeted() -> bool:
 	elif equipped_slot == 6 and unlocked_gear.has("iron_axe"):
 		damage = 2
 	_catch_cooldown = 0.45
-	strike_time = 0.30
+	_start_strike("spear" if equipped_slot == 8 else ("axe" if equipped_slot == 6 else "knife"))
 	if animal.strike(damage, animal.position - global_position):
 		sound_cue.emit("snap")
 		if animal.health == 0:

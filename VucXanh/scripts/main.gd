@@ -54,6 +54,9 @@ func start_new_game() -> void:
 	hud.hide_title_screen()
 	diver.set_modal_open(false)
 	world.clear_placed_pieces()
+	# Starter chest (Dot 7): ready at the shelter so a full bag can be
+	# emptied from minute one; quest camp step then only needs deck+fire.
+	world.spawn_placed_piece("chest", Vector3(-12.6, world.get_terrain_height(-12.6, -1.0), -1.0), 35.0, "starter_chest")
 	world.legacy_route = false
 	world.expedition.reset()
 	world.expedition.set_coastal_markers(true, false)
@@ -78,7 +81,9 @@ func start_new_game() -> void:
 	diver.arm_look_grace()
 	diver.sync_dive_state()
 	diver.select_empty_hand()
-	hud.show_toast("[E] Tương tác · [Tab] Túi đồ · [B] Xây dựng · Đi bằng WASD, phím mũi tên chỉ xoay camera", 6.0)
+	diver._sync_quest_stage()
+	hud.show_quest_board()
+	hud.show_toast("Rương đồ có sẵn cạnh chòi — túi đầy thì cất vào đó [E]. [Tab] Túi đồ · [B] Xây dựng · WASD di chuyển", 6.0)
 	_on_diver_state_changed(diver.get_hud_state())
 
 
