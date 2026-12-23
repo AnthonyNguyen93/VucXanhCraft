@@ -95,6 +95,9 @@ var _last_quest_stage := "build_camp"
 var recovery_cache: ExpeditionMarker
 var _sting_push := Vector3.ZERO
 var _step_distance := 0.0
+var _chest_tutorial_shown := false
+var _bag_full_toast_shown := false
+var _step_side := 1.0
 var _ghost_mat: StandardMaterial3D
 
 var current_target: Node = null
@@ -818,6 +821,10 @@ func try_interact_targeted() -> bool:
 					status_toast.emit(ExpeditionWorld.HOME_CHEST_REASON)
 					return false
 				set_modal_open(true)
+				sound_cue.emit("chest_open")
+				if not _chest_tutorial_shown:
+					_chest_tutorial_shown = true
+					status_toast.emit("Đây là Rương đồ: bấm món ở cột TÚI ĐỒ để cất sang rương, bấm món ở cột RƯƠNG ĐỒ để lấy lại. Có nút Cất tất cả / Lấy tất cả ở trên cùng.")
 				modal_requested.emit("chest")
 				return true
 			"campfire":
@@ -1098,6 +1105,12 @@ func _physics_process(delta: float) -> void:
 	if _quest_check_timer <= 0.0:
 		_quest_check_timer = 0.5
 		_check_quest_rewards()
+		var bag_ratio := bag.get_total_weight_kg() / maxf(bag.max_weight_kg, 0.01)
+		if bag_ratio >= 0.85 and not _bag_full_toast_shown and not is_submerged:
+			_bag_full_toast_shown = true
+			status_toast.emit("Túi sắp đầy! Đi theo mốc 'Rương đồ (cất đồ)' trên la bàn về chòi, tới gần rương bấm [E], rồi bấm món trong túi để cất sang rương.")
+		elif bag_ratio < 0.65:
+			_bag_full_toast_shown = false
 	if survival.health <= 0.0:
 		_respawn_at_beach()
 
@@ -1121,15 +1134,40 @@ func _physics_process(delta: float) -> void:
 	_emit_state()
 
 
+# Surface under the feet (Dot 8): matches _terrain_color bands so what the
+# player sees is what they hear. Static + pure for headless tests.
+static func surface_cue(pos: Vector3, ground_y: float, slope: float, submerged: bool) -> String:
+	if submerged:
+		return ""
+	if ground_y < 0.12 and pos.y < 0.35:
+		return "step_shallow"
+	if pos.y > ground_y + 0.15:
+		return "step_wood"
+	if slope > 0.55:
+		return "step_stone"
+	if ground_y >= 1.38:
+		return "step_grass"
+	return "step_sand"
+
+
 func _step_sound(in_water: bool, speed: float, delta: float) -> void:
-	if in_water or not is_on_floor() or speed < 0.7 or world_ref == null:
+	# Shallow wading still steps (splashy), deep swimming does not.
+	var ground := world_ref.get_terrain_height(global_position.x, global_position.z) if world_ref != null else 0.0
+	var wading := in_water and not is_submerged and ground > -0.75
+	if (in_water and not wading) or not is_on_floor() or speed < 0.7 or world_ref == null:
 		_step_distance = 0.0
 		return
 	_step_distance += speed * delta
-	if _step_distance >= 1.65:
+	var stride := 2.05 if speed > 6.5 else 1.55
+	if _step_distance >= stride:
 		_step_distance = 0.0
-		var ground := world_ref.get_terrain_height(global_position.x, global_position.z)
-		sound_cue.emit("wood" if global_position.y > ground + 0.15 else "sand")
+		_step_side = -_step_side
+		var slope := maxf(
+			absf(world_ref.get_terrain_height(global_position.x + 0.8, global_position.z) - ground),
+			absf(world_ref.get_terrain_height(global_position.x, global_position.z + 0.8) - ground)) / 0.8
+		var cue := surface_cue(global_position, ground, slope, is_submerged)
+		if not cue.is_empty():
+			sound_cue.emit(cue)
 
 
 func _process_walk(delta: float, input_vec: Vector2, fast: bool) -> void:
@@ -1213,6 +1251,10 @@ func _update_look_ray() -> void:
 		current_target = col
 		var hatch := col as LockedHatch
 		current_prompt = hatch.get_prompt_text(unlocked_gear.has(hatch.required_gear), equipped_slot == 4)
+	# Dot 8: standing next to the chest is enough to learn the key, even
+	# without aiming the look ray exactly at it.
+	if current_prompt.is_empty() and near_station("chest"):
+		current_prompt = "[E] Mở Rương đồ — bấm món trong túi để cất, bấm món trong rương để lấy"
 
 
 func _within_pickup_reach() -> bool:
@@ -1326,7 +1368,7 @@ func _get_waypoints() -> Array[Dictionary]:
 		markers.append({"name": "Chòi", "offset": home})
 	# Starter chest + O2 sources are always findable (Dot 7).
 	if bag.get_total_weight_kg() >= bag.max_weight_kg * 0.85 and not is_submerged:
-		markers.append({"name": "Rương đồ (cất đồ)", "offset": Vector2(-10.85, -2.35) - pos})
+		markers.append({"name": "Rương đồ (cất đồ)", "offset": Vector2(-12.6, -1.0) - pos})
 	var o2_low := survival.get_total_o2_seconds() < survival.get_max_total_o2_seconds() * 0.45
 	if is_submerged or o2_low:
 		var vents: Array[Vector2] = [GameConfig.HOME_VENT_POS, Vector2(ExpeditionWorld.REEF_VENT.x, ExpeditionWorld.REEF_VENT.z)]
@@ -1563,9 +1605,33 @@ func transfer_storage(id: String, withdrawing: bool, slot: int, quantity: int) -
 	var storage := storage_for(id)
 	var result := InventoryContainer.transfer_slot(storage if withdrawing else bag, slot, bag if withdrawing else storage, quantity)
 	if result["ok"]:
-		sound_cue.emit("pickup")
+		sound_cue.emit("chest_take" if withdrawing else "chest_store")
 		_emit_state()
 	return result
+
+
+# Dot 8: one-button store/take everything (quick_transfer only moved raw
+# resources and was labelled so vaguely the player never found it).
+func transfer_all(id: String, withdraw: bool = false) -> Dictionary:
+	if not near_station(id) or (id == "recovery" and not withdraw):
+		return {"ok": false, "reason": station_reason(id)}
+	var storage := storage_for(id)
+	var source := storage if withdraw else bag
+	var destination := bag if withdraw else storage
+	var moved := 0
+	for i in source.slots.size():
+		var entry: Dictionary = source.slots[i]
+		if entry.is_empty():
+			continue
+		if id == "raft" and not withdraw and entry.get("item_id") == "signal_core":
+			continue
+		if InventoryContainer.transfer_slot(source, i, destination)["ok"]:
+			moved += 1
+	if moved > 0:
+		sound_cue.emit("chest_take" if withdraw else "chest_store")
+		_emit_state()
+		return {"ok": true, "moved": moved}
+	return {"ok": false, "reason": "Không còn món nào chuyển được (túi/rương đã đầy hoặc đã trống)."}
 
 
 func quick_transfer(id: String, withdraw: bool = false) -> Dictionary:
