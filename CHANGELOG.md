@@ -4,6 +4,8 @@
 
 ## 23/12/2026 · Sửa lỗi sau đợt 10
 
+Đã hợp nhất [PR #11](https://github.com/AnthonyNguyen93/VucXanhCraft/pull/11) vào `main` tại `c16082e`. [Bản Web b52e353](https://anthonynguyen93.github.io/VucXanhCraft/) đã qua [kiểm tra trực tiếp bằng Chrome](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/51310016989/job/158506898495).
+
 ### Lặn và nhặt vật tư
 
 - Có thể nhặt mô-đun cắt từ phía cầu tàu mà không bị thân thuyền cứu hộ chắn. Tìm hộp có nẹp cam trên cát, rồi bơi dọc thuyền lấy đồng và cao su. Hai cụm thạch anh và đồng ở vòm đá nằm trong luồng bơi.

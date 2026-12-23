@@ -2,6 +2,19 @@
 
 [Chơi trên GitHub Pages](https://anthonynguyen93.github.io/VucXanhCraft/) · [Hướng dẫn chơi và xuất bản](VucXanh/README.md) · [Báo cáo và lệnh kiểm thử](AUDIT_REPORT.md) · [Nhật ký thay đổi](CHANGELOG.md)
 
+## Đã tích hợp và phát hành
+
+[PR #11](https://github.com/AnthonyNguyen93/VucXanhCraft/pull/11) đã hợp nhất vào [main tại c16082e](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/c16082ed495debc6db501515abe574a65a180786). Cây tệp tại lần hợp nhất trùng với nhánh đã thử `68df191`. Đây là mốc xuất phát để phát triển tiếp từ `main`.
+
+| Mốc | Kết quả |
+| --- | --- |
+| `bddbd42` | Bản sửa game, kịch bản thử, ảnh và tài liệu |
+| `68df191` | Thêm bước `verify-live` sau khi xuất Web. Chỉ bước xuất và đẩy bản phát hành cần quyền ghi. |
+| [gh-pages tại b52e353](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/b52e3533f23c83d432c94d7b8fd434eaff908e8e) | [Pages triển khai thành công](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/51310139292) |
+| [Thử trực tiếp bằng Chrome](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/51310016989/job/158506898495) | Bốn tệp HTTP 200 khớp bản phát hành. Ván mới di chuyển và ghi v2 bằng F5, không có lỗi trình duyệt. |
+
+Lần ghi nhận kết quả sau hợp nhất chỉ cập nhật tài liệu. Không cần xuất lại game cho lần ghi này.
+
 ## Điểm bắt đầu
 
 GitHub nhận cả tên cũ `AnthonyNguyen93/Game-Promts` và tên hiện tại [AnthonyNguyen93/VucXanhCraft](https://github.com/AnthonyNguyen93/VucXanhCraft) cho cùng kho. Dùng đường dẫn Pages ở đầu trang. Các ghi chú cũ bên dưới có địa chỉ và số liệu của lần phát hành trước.
@@ -26,7 +39,7 @@ Save chính ở `user://vuc_xanh_v2_save.json`, sao lưu ở `user://vuc_xanh_v2
 ## Kiểm thử và phát hành
 
 - Headless 548/548 trong 18 bộ. Bài lặn mới đạt 18/18 so với 9/18 trên mã gốc. Hồi quy mới 37/37. Bộ chạy có cửa sổ 17/17 ở 1280 × 720, X11, Mesa llvmpipe. `game3d` 4/4 và `npm test` 6/6. [Chi tiết từng bộ, ảnh và các lệnh chạy lại](AUDIT_REPORT.md).
-- Đã chơi thử bằng Chromium với WebGL 2, kiểm tra điều khiển, bảng nhiệm vụ, bản đồ, nhật ký, di chuyển, chuyển hàng bằng chuột và lưu. Ca rương dùng ván bố trí riêng. Bài đi từ bãi đến vòm không dịch chuyển hoặc cấp sẵn vật tư. Giữa và cuối game dùng các tình huống riêng.
+- Đã chơi thử bằng Chromium với WebGL 2, kiểm tra điều khiển, bảng nhiệm vụ, bản đồ, nhật ký, di chuyển, chuyển hàng bằng chuột và lưu. Ca rương dùng ván bố trí riêng. Trên gói Pages chạy cục bộ trong iframe chặn khóa chuột, B và kéo chuột phải đổi hướng 72° thành 101°, F5 giữ đúng góc nhìn. Bài đi từ bãi đến vòm không dịch chuyển hoặc cấp sẵn vật tư. Giữa và cuối game dùng các tình huống riêng.
 - Xuất bằng `node VucXanh/tools/export-web.mjs VucXanh/build/web-local` với thư mục đích chưa tồn tại, Node.js 20 trở lên và mẫu Web 4.7.2. Script chuẩn bị bản sao tạm và tạo loader cho `index.wasm-gzip.bin`. Cần phục vụ bằng HTTP. Giữ `.nojekyll`, giấy phép và [trang thử iframe](https://anthonynguyen93.github.io/VucXanhCraft/audit-no-pointer-lock.html).
 - [Workflow phát hành](.github/workflows/deploy-web.yml) chạy khi đẩy lên `feat/vucxanh-visual-playtest` hoặc gọi thủ công. Kiểm tra trước khi đẩy vì thao tác này cập nhật `gh-pages`. Chỉ đẩy lên `main` sẽ không tự xuất game. Khi kiểm tra bản online, trỏ `check-web.cjs` vào checkout `gh-pages` tương ứng với bản định thử.
 - Nếu cần quay lại bản trước, xác định lần xuất tốt gần nhất trong lịch sử `gh-pages`, so sánh toàn bộ tệp và tạo commit hoàn tác có kiểm soát trên nhánh phát hành. Kiểm tra lại Pages và sửa mã nguồn trước lần xuất tiếp theo. Tránh ghi đè lịch sử hoặc xóa dữ liệu trình duyệt.

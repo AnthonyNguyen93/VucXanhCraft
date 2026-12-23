@@ -104,6 +104,25 @@ node VucXanh/tools/check-web.cjs VucXanh/build/web-audit http://127.0.0.1:4177/
 
 ## Bản Web và giới hạn
 
-Bản xuất Linux dùng Node.js 24.22.3 và Web không luồng. SHA-256 cục bộ của `index.pck` là `11c0858e854d313487737e7f46ae1388605dbc390f92d957da11f30cae1d63bc`. Đối chiếu bản công khai theo chính tệp do GitHub Actions phát hành, vì lần xuất khác có thể thay đổi dữ liệu đóng gói.
+### Xác nhận trực tiếp trên GitHub Pages
+
+[Quy trình xuất và thử Chrome](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/51310016989) dùng mã `68df191`. [Pages](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/51310139292) báo thành công lúc 10:32:01 UTC ngày 23/12/2026 với gói [b52e353](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/b52e3533f23c83d432c94d7b8fd434eaff908e8e). Môi trường Cloud không truy cập được tên miền Pages qua proxy. Vì vậy, [Chrome trên GitHub Actions](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/51310016989/job/158506898495) thực hiện phép thử trực tiếp tại [URL công khai](https://anthonynguyen93.github.io/VucXanhCraft/) trong một job riêng có quyền đọc.
+
+| Tệp thực tải | HTTP | SHA-256 khớp `gh-pages` |
+| --- | ---: | --- |
+| index.html | 200 | `15593f975645c01a1b8a36cc67120b424d6d1fb35d52584a2f5428d1f607d26a` |
+| index.js | 200 | `ccfa65f05509599b5aabf7e0ba6debd0a367576125d6cb83d0d089426a3b3972` |
+| index.pck | 200 | `8ac64c3bb5e9095774c9dd70415f524b7b4178abc803ef5549aae0e94f383423` |
+| index.wasm-gzip.bin | 200 | `40bf0caf55796cf82c9e68b92c8286b5e6495ebb31d4bd09b1f6b07dc99cfc95` |
+
+Kết quả `WEB PASS` lúc 10:33:47 UTC. Chrome mở ván mới, xác nhận bảng nhiệm vụ không khóa con trỏ, bấm bắt đầu, giữ W rồi nhấn F5. Đọc lại IndexedDB thấy phiên bản 2, rương `starter_chest` và tọa độ x từ −15,40 tới −6,26 m. Không ghi nhận sự kiện lỗi trang hay lỗi console. Cùng bài thử cũng đạt trên máy chủ cục bộ dùng chính checkout của `gh-pages`.
+
+**Iframe chặn Pointer Lock.** Với chính gói `b52e353` chạy qua HTTP cục bộ, mở `audit-no-pointer-lock.html`, xác nhận không có phần tử khóa con trỏ rồi bấm B. [Kéo chuột phải](docs/audit-20261223/iframe-drag.png) đổi hướng từ 72° tới 101° trong khi bảng xây còn mở. Đóng bằng B rồi nhấn F5. Giá trị `yaw` đọc từ IndexedDB chuyển từ −1,257 sang −1,755 radian. Không ghi nhận lỗi trang hoặc console trong lượt thử này.
+
+Sau khi hai quy trình thành công, [PR #11](https://github.com/AnthonyNguyen93/VucXanhCraft/pull/11) đã hợp nhất tại `c16082e`. Cây tệp Git tại commit hợp nhất và `68df191` có cùng mã `2c3b12a95d73ecf5b21eda8bdfde2faf7ae7aa93`.
+
+### Đối chiếu hai lần xuất
+
+Bản xuất Linux dùng Node.js 24.22.3 và Web không luồng. SHA-256 cục bộ của `index.pck` là `11c0858e854d313487737e7f46ae1388605dbc390f92d957da11f30cae1d63bc`. Đối chiếu bản công khai theo chính tệp do GitHub Actions phát hành, vì lần xuất khác có thể thay đổi dữ liệu đóng gói. Hai gói có cùng 316 đường dẫn nội bộ. Cả 24 script đã biên dịch đều giống từng byte. Chênh lệch duy nhất trong nội dung tài nguyên nằm ở 4 byte `node_ids` của `main.scn`. Tất cả tệp ngoài PCK trong thư mục xuất cục bộ khớp bản phát hành.
 
 Các bài thử không đo FPS trên Windows hoặc GPU rời, không đánh giá chất lượng âm thanh bằng tai và chưa đo một lượt chơi tay liên tục 2–3 giờ. Mốc thời lượng vẫn là mục tiêu thiết kế.
