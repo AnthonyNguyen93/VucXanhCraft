@@ -59,7 +59,7 @@ func _run() -> void:
 	_texts(main.hud.craft_panel, texts)
 	var joined := "\n".join(texts)
 	_check(joined.contains("TÚI ĐỒ") and joined.contains("RƯƠNG ĐỒ"), "Chest panel shows Bag and Chest columns")
-	_check(joined.contains("Bấm vào một món"), "Chest panel explains click-to-move on the panel")
+	_check(joined.contains("KÉO một món"), "Chest panel explains drag-to-move on the panel")
 	_check(joined.contains("Cất tất cả") and joined.contains("Lấy tất cả"), "Chest panel has Store all / Take all buttons")
 	_check(joined.contains("Cách cất đồ"), "Chest panel detail explains how to store items")
 
