@@ -1,38 +1,3 @@
-# BẢN SAO LƯU — file workflow thật phải nằm ở .github/workflows/deploy-web.yml
-# Ngày 14/12/2026, đẩy thẳng vào .github/workflows/ từ VM bị GitHub trả
-# 403 "Resource not accessible by integration" (GitHub App không có
-# quyền workflows). Nội dung dưới đây được lưu ở docs/ để không mất;
-# Nam chuyển file này thành .github/workflows/deploy-web.yml trên
-# máy Windows / github.com, hoặc cấp quyền workflows cho app rồi đẩy lại.
-#
-# Tự export web Vực Xanh và đẩy lên GitHub Pages.
-#
-# Mỗi lần push lên nhánh feat/vucxanh-visual-playtest (nơi code game
-# đang sống; PR #1-#5 Đợt 1-5 đều merge vào nhánh này, merge cuối
-# cda80b0a — main chỉ có P0/P1 + Abyss Haven), workflow sẽ export
-# Godot 4.7.2 từ thư mục VucXanh/ rồi đẩy kết quả lên nhánh gh-pages.
-# Link chơi https://anthonynguyen93.github.io/VucXanhCraft/ sẽ tự
-# cập nhật, không cần export tay từ máy Windows nữa.
-#
-# Căn cứ đã kiểm chứng:
-# - VucXanh/export_presets.cfg có preset [preset.1] name="Web",
-#   platform="Web", thread_support=false (chạy được trên Pages tĩnh).
-# - Export phải đi qua VucXanh/tools/export-web.mjs (script đã dùng
-#   cho bản export 10/12): nó chuyển renderer sang GL Compatibility,
-#   nén wasm thành index.wasm-gzip.bin và vá index.html/index.js.
-#   Export thẳng bằng godot --export-release sẽ thiếu các bước này.
-# - Nhánh gh-pages đang phục vụ web export từ gốc (index.html,
-#   index.pck, index.wasm-gzip.bin...), nên publish_dir là thư mục
-#   export. keep_files: true giữ lại các file sẵn có trên gh-pages
-#   (vd. audit-no-pointer-lock.html, .nojekyll) thay vì xóa sạch.
-# - chickensoft-games/setup-godot@v2 (version 4.7.2,
-#   include-templates: true) cài Godot + export templates trên
-#   runner Ubuntu và đưa lệnh `godot` vào PATH; export-web.mjs
-#   tìm `godot` trong PATH (hoặc biến GODOT_BIN).
-#
-# Lần chạy đầu nên bấm workflow_dispatch tay để xem log export,
-# rồi mới tin tưởng chạy tự động theo push.
-
 name: Deploy Vuc Xanh web to GitHub Pages
 
 on:
@@ -41,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: pages-deploy
@@ -49,6 +14,8 @@ concurrency:
 
 jobs:
   export-and-deploy:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -73,3 +40,26 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./VucXanh/build/web
           keep_files: true
+
+  verify-live:
+    needs: export-and-deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: published
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check published files and play a new game in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          export CHROME_BIN="$(command -v google-chrome)"
+          node VucXanh/tools/check-web.cjs published https://anthonynguyen93.github.io/VucXanhCraft/
