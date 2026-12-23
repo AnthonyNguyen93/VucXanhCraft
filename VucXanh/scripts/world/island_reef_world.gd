@@ -44,6 +44,7 @@ func _ready() -> void:
 	_build_horizon_islands_and_clouds()
 	_build_island_shelter_and_framing()
 	_build_pier_and_sailboat()
+	_build_cover_landmarks()
 	_build_water_surface_and_volume()
 	_build_marine_snow()
 	_build_underwater_reef_and_wreck()
@@ -144,9 +145,9 @@ func update_atmosphere(submerged: bool, depth_m: float, eye: Vector3) -> void:
 		_env.fog_light_color = Color("#27405B").lerp(Color("#BDDCE5"), daylight).lerp(Color("#F6BE99"), twilight)
 		_env.fog_density = 0.0018
 		_env.ambient_light_color = Color("#B8D1D8")
-		_env.ambient_light_energy = lerpf(0.11, 0.30, daylight)
+		_env.ambient_light_energy = lerpf(0.11, 0.38, daylight)
 		if _sun_light != null:
-			_sun_light.light_energy = lerpf(0.06, 0.54, daylight)
+			_sun_light.light_energy = lerpf(0.06, 0.78, daylight)
 
 
 func reset_route_triggers() -> void:
@@ -225,8 +226,8 @@ func _setup_sky_and_sun() -> void:
 	_env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color("#227EC7")
-	sky_mat.sky_horizon_color = Color("#A7E2F1")
+	sky_mat.sky_top_color = Color("#1668C4")
+	sky_mat.sky_horizon_color = Color("#C4F0FF")
 	sky_mat.sky_curve = 0.11
 	sky_mat.ground_bottom_color = Color("#134B5E")
 	sky_mat.ground_horizon_color = Color("#6DC0C9")
@@ -606,6 +607,115 @@ func _build_pier_and_sailboat() -> void:
 	_dock_raft.add_child(sail)
 
 
+func _build_cover_landmarks() -> void:
+	# Dot 9: make the opening view read like the cover art - rocky hill
+	# under the lighthouse, thatched hut roof, extra framing palms and
+	# puffy white clouds over the bay. Visual only; no gameplay change.
+	var props := Node3D.new()
+	props.name = "CoverLandmarks"
+	add_child(props)
+	var mat_stone := load("res://assets/materials/mat_coastal_stone.tres")
+	var boulder_a := load("res://assets/models/boulder_a.tres")
+	var boulder_b := load("res://assets/models/boulder_b.tres")
+	var tower_pos := GameConfig.SIGNAL_TOWER_POS
+	var rock_index := 0
+	for rock in [
+		[Vector3(tower_pos.x - 2.6, 0.0, tower_pos.z - 2.2), Vector3(3.4, 2.6, 3.0), true],
+		[Vector3(tower_pos.x + 2.4, 0.0, tower_pos.z + 2.6), Vector3(3.0, 2.2, 2.8), false],
+		[Vector3(tower_pos.x - 1.2, 0.0, tower_pos.z + 3.4), Vector3(2.6, 1.9, 2.4), true],
+		[Vector3(tower_pos.x + 3.2, 0.0, tower_pos.z - 1.8), Vector3(2.4, 1.7, 2.2), false],
+		[Vector3(tower_pos.x - 4.4, 0.0, tower_pos.z + 0.6), Vector3(2.2, 1.5, 2.0), false],
+	]:
+		var rp: Vector3 = rock[0]
+		var hill_rock := MeshInstance3D.new()
+		hill_rock.name = "LighthouseRockHill%d" % rock_index
+		rock_index += 1
+		hill_rock.mesh = boulder_a if bool(rock[2]) else boulder_b
+		hill_rock.position = Vector3(rp.x, get_terrain_height(rp.x, rp.z) + 0.25, rp.z)
+		hill_rock.scale = rock[1]
+		hill_rock.material_override = mat_stone
+		props.add_child(hill_rock)
+
+	# Thatched gable roof over the beach shelter, like the cover hut.
+	var mat_thatch := StandardMaterial3D.new()
+	mat_thatch.albedo_color = Color("#9A6B3F")
+	mat_thatch.roughness = 0.95
+	for roof_index in 2:
+		var side := -1.0 if roof_index == 0 else 1.0
+		var roof_panel := MeshInstance3D.new()
+		roof_panel.name = "ShelterThatchedRoof%d" % roof_index
+		var roof_mesh := BoxMesh.new()
+		roof_mesh.size = Vector3(6.6, 0.16, 2.85)
+		roof_panel.mesh = roof_mesh
+		roof_panel.position = Vector3(-8.8, 3.95, -3.4 + side * 1.12)
+		roof_panel.rotation_degrees = Vector3(side * 31.0, 0.0, 0.0)
+		roof_panel.material_override = mat_thatch
+		props.add_child(roof_panel)
+	var ridge := MeshInstance3D.new()
+	ridge.name = "ShelterRoofRidge"
+	var ridge_mesh := CylinderMesh.new()
+	ridge_mesh.top_radius = 0.14
+	ridge_mesh.bottom_radius = 0.14
+	ridge_mesh.height = 6.7
+	ridge.mesh = ridge_mesh
+	ridge.position = Vector3(-8.8, 4.68, -3.4)
+	ridge.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+	ridge.material_override = mat_thatch
+	props.add_child(ridge)
+
+	# Extra framing palms around spawn/shelter/pier, cover composition.
+	var cover_palm_index := 0
+	for palm_spec in [
+		[Vector2(-13.6, 6.8), 1.22, 40.0],
+		[Vector2(-6.2, -7.6), 1.30, 165.0],
+		[Vector2(-2.6, 5.4), 1.05, 285.0],
+		[Vector2(-18.6, -4.6), 1.18, 95.0],
+	]:
+		var pp: Vector2 = palm_spec[0]
+		var cover_palm := _make_palm_node()
+		cover_palm.name = "CoverPalm%d" % cover_palm_index
+		cover_palm_index += 1
+		cover_palm.position = Vector3(pp.x, get_terrain_height(pp.x, pp.y) - 0.14, pp.y)
+		cover_palm.rotation_degrees = Vector3(0.0, float(palm_spec[2]), 0.0)
+		var palm_scale := float(palm_spec[1])
+		cover_palm.scale = Vector3.ONE * palm_scale
+		props.add_child(cover_palm)
+		_add_contact_shadow(props, Vector3(pp.x, get_terrain_height(pp.x, pp.y) + 0.02, pp.y), 0.85, 0.85)
+
+	# Puffy white cover clouds over the bay and behind the lighthouse.
+	var mat_cloud := StandardMaterial3D.new()
+	mat_cloud.albedo_color = Color("#FFFFFF")
+	mat_cloud.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var cover_cloud_index := 0
+	for cloud_spec in [
+		[Vector3(38.0, 24.0, -30.0), 7.0],
+		[Vector3(55.0, 29.0, 14.0), 9.0],
+		[Vector3(-48.0, 26.0, -24.0), 8.0],
+		[Vector3(12.0, 27.0, 42.0), 6.5],
+	]:
+		var cloud := Node3D.new()
+		cloud.name = "CoverCloud%d" % cover_cloud_index
+		cover_cloud_index += 1
+		cloud.position = cloud_spec[0]
+		props.add_child(cloud)
+		var cloud_scale := float(cloud_spec[1])
+		for puff in 5:
+			var puff_node := MeshInstance3D.new()
+			var puff_mesh := SphereMesh.new()
+			puff_mesh.radius = 1.0
+			puff_mesh.height = 2.0
+			puff_mesh.radial_segments = 12
+			puff_mesh.rings = 7
+			puff_node.mesh = puff_mesh
+			puff_node.position = Vector3((float(puff) - 2.0) * cloud_scale * 0.42,
+				sin(float(puff) * 1.7) * cloud_scale * 0.10, cos(float(puff) * 2.1) * cloud_scale * 0.14)
+			puff_node.scale = Vector3(cloud_scale * (0.55 - absf(float(puff) - 2.0) * 0.09),
+				cloud_scale * 0.30, cloud_scale * 0.42)
+			puff_node.material_override = mat_cloud
+			puff_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			cloud.add_child(puff_node)
+
+
 func _build_water_surface_and_volume() -> void:
 	var surf := MeshInstance3D.new()
 	surf.name = "WaterSurface"
@@ -687,10 +797,14 @@ func _build_underwater_reef_and_wreck() -> void:
 	_sun_beams.visible = false
 	uw.add_child(_sun_beams)
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(4.4, 24.0)
-	for bp in [Vector3(23.0, -4.5, -2.5), Vector3(31.5, -5.5, 1.5), Vector3(41.5, -6.5, 4.5)]:
+	pm.size = Vector2(5.2, 26.0)
+	var beam_index := 0
+	for bp in [Vector3(19.0, -4.0, -4.0), Vector3(23.0, -4.5, -2.5), Vector3(27.0, -5.0, 3.0), Vector3(31.5, -5.5, 1.5), Vector3(36.0, -6.0, -3.5), Vector3(41.5, -6.5, 4.5)]:
 		for ry in [-23.0]:
 			var bm := MeshInstance3D.new()
+			bm.name = "SunBeam%d" % beam_index
+			beam_index += 1
+			bm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			bm.mesh = pm
 			bm.position = bp
 			bm.rotation_degrees = Vector3(82.0, float(ry), -24.0)
@@ -770,6 +884,34 @@ func _build_underwater_reef_and_wreck() -> void:
 		shelf.rotation.y = cp.x
 		shelf.material_override = gold if bool(cg[2]) else coral_b
 		uw.add_child(shelf)
+
+	# Dot 9: cover-art coral colours (hot pink / purple / orange) in the
+	# shallow swim lane, with a slight emissive so they read through fog.
+	var vivid_index := 0
+	for vivid in [
+		[Vector2(18.6, -3.6), "#FF5E8A", "CoverCoralPink"],
+		[Vector2(19.8, 4.2), "#B45CFF", "CoverCoralPurple"],
+		[Vector2(24.6, -5.2), "#FF7A2F", "CoverCoralOrange"],
+		[Vector2(25.8, 5.6), "#FF5E8A", "CoverCoralPink"],
+		[Vector2(34.5, -6.2), "#B45CFF", "CoverCoralPurple"],
+		[Vector2(37.5, 6.8), "#FF8A3D", "CoverCoralOrange"],
+	]:
+		var vp: Vector2 = vivid[0]
+		var vivid_mat := StandardMaterial3D.new()
+		vivid_mat.albedo_color = Color(String(vivid[1]))
+		vivid_mat.emission_enabled = true
+		vivid_mat.emission = Color(String(vivid[1]))
+		vivid_mat.emission_energy_multiplier = 0.28
+		vivid_mat.roughness = 0.65
+		var vivid_node := MeshInstance3D.new()
+		vivid_node.name = "%s%d" % [String(vivid[2]), vivid_index]
+		vivid_index += 1
+		vivid_node.mesh = coral_cluster
+		vivid_node.position = Vector3(vp.x, get_terrain_height(vp.x, vp.y) - 0.04, vp.y)
+		vivid_node.scale = Vector3.ONE * 2.15
+		vivid_node.rotation_degrees = Vector3(0.0, vp.x * 17.0, 0.0)
+		vivid_node.material_override = vivid_mat
+		uw.add_child(vivid_node)
 
 	for kp in [Vector2(20.0, -5.8), Vector2(23.0, 6.2), Vector2(25.0, -4.8), Vector2(27.8, -3.4), Vector2(28.0, 5.2), Vector2(33.5, 8.6), Vector2(38.0, -6.8), Vector2(41.5, 8.5)]:
 		var ky := get_terrain_height(kp.x, kp.y)
@@ -901,6 +1043,30 @@ func _build_shipwreck_structure(wreck: Node3D) -> void:
 	_add_solid_cyl(wreck, Vector3(4.2, 3.95, 0.0), 0.36, 1.5, mat_trim)
 	_add_solid_cyl(wreck, Vector3(-3.3, 3.35, 0.0), 0.13, 4.7, mat_trim)
 	_add_solid_box(wreck, "BrokenYardarm", Vector3(-3.3, 4.60, 0.0), Vector3(0.16, 0.16, 2.9), mat_trim)
+	# Dot 9: cover-art wreck silhouette - tall mast with a torn pale sail.
+	var wreck_mast := MeshInstance3D.new()
+	wreck_mast.name = "WreckMast"
+	var wreck_mast_mesh := CylinderMesh.new()
+	wreck_mast_mesh.top_radius = 0.07
+	wreck_mast_mesh.bottom_radius = 0.15
+	wreck_mast_mesh.height = 6.4
+	wreck_mast.mesh = wreck_mast_mesh
+	wreck_mast.position = Vector3(-3.3, 4.55, 0.0)
+	wreck_mast.rotation_degrees = Vector3(0.0, 0.0, 7.0)
+	wreck_mast.material_override = mat_trim
+	wreck.add_child(wreck_mast)
+	var torn_sail := MeshInstance3D.new()
+	torn_sail.name = "WreckTornSail"
+	torn_sail.mesh = GouacheMeshes.lateen_sail()
+	torn_sail.position = Vector3(-3.15, 1.15, 0.0)
+	torn_sail.rotation_degrees = Vector3(0.0, 90.0, 9.0)
+	torn_sail.scale = Vector3(1.15, 1.55, 1.15)
+	var torn_mat := StandardMaterial3D.new()
+	torn_mat.albedo_color = Color("#D8CDB4")
+	torn_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	torn_mat.roughness = 0.95
+	torn_sail.material_override = torn_mat
+	wreck.add_child(torn_sail)
 	for rail_z in [-1.32, 1.32]:
 		for rail_x in [1.25, 2.2, 3.15, 4.1]:
 			_add_visual_wreck_rail(wreck, Vector3(rail_x, 1.17, rail_z), Vector3(0.10, 0.92, 0.10), mat_trim)
@@ -1224,8 +1390,8 @@ func _make_palm_node() -> Node3D:
 		cm.height = 0.72
 		cm.radial_segments = 10
 		seg.mesh = cm
-		seg.position = Vector3(sin(t * 1.1) * 0.56, 0.35 + float(i) * 0.66, 0.0)
-		seg.rotation_degrees = Vector3(0.0, 0.0, -t * 14.0)
+		seg.position = Vector3(sin(t * 1.35) * 0.88, 0.35 + float(i) * 0.66, 0.0)
+		seg.rotation_degrees = Vector3(0.0, 0.0, -t * 19.0)
 		seg.material_override = mat_trunk
 		root_n.add_child(seg)
 
@@ -1242,26 +1408,36 @@ func _make_palm_node() -> Node3D:
 		root_n.add_child(ring)
 
 	var crown := Node3D.new()
-	crown.position = Vector3(0.56, 4.75, 0.0)
+	crown.name = "PalmCrown"
+	crown.position = Vector3(0.86, 4.75, 0.0)
 	_plant_sways.append({"node": crown, "phase": float(_plant_sways.size()), "amplitude": 0.28})
 	root_n.add_child(crown)
 	var coconuts := SurfaceTool.new()
 	coconuts.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 4:
-		var offset := Vector3(0.22, -0.21 - 0.07 * (i % 2), 0.0).rotated(Vector3.UP, i * PI / 2.0)
-		GouacheMeshes._append_ellipsoid(coconuts, offset, Vector3(0.16, 0.21, 0.16), 7, 4)
+	for i in 6:
+		var offset := Vector3(0.26, -0.24 - 0.08 * (i % 2), 0.0).rotated(Vector3.UP, i * TAU / 6.0)
+		GouacheMeshes._append_ellipsoid(coconuts, offset, Vector3(0.19, 0.24, 0.19), 7, 4)
 	coconuts.generate_normals()
 	var fruit := MeshInstance3D.new()
 	fruit.mesh = coconuts.commit()
 	fruit.visibility_range_end = 56.0
-	fruit.material_override = mat_trunk
+	fruit.name = "PalmCoconuts"
+	var mat_coconut := StandardMaterial3D.new()
+	mat_coconut.albedo_color = Color("#7A5A2E")
+	mat_coconut.roughness = 0.9
+	fruit.material_override = mat_coconut
 	crown.add_child(fruit)
-	for f in 11:
+	# Dot 9: two frond tiers - upright upper crown + drooping lower skirt,
+	# like the cover palms, instead of one flat ring.
+	for f in 15:
 		var frond := MeshInstance3D.new()
+		frond.name = "PalmFrond%d" % f
 		frond.mesh = frond_m
 		frond.visibility_range_end = 220.0
-		frond.rotation_degrees = Vector3(0.0, float(f) * 137.5, float(f % 3) * 12.0 - 15.0)
-		frond.scale = Vector3.ONE * (0.82 + float(f % 4) * 0.10)
+		var lower_tier := f >= 8
+		frond.rotation_degrees = Vector3(0.0, float(f) * 137.5,
+			(16.0 + float(f % 3) * 7.0) if lower_tier else (-22.0 + float(f % 3) * 8.0))
+		frond.scale = Vector3.ONE * ((0.92 + float(f % 4) * 0.10) if lower_tier else (0.78 + float(f % 4) * 0.09))
 		frond.material_override = mat_leaf_light if f % 3 == 0 else mat_leaf
 		crown.add_child(frond)
 	return root_n
