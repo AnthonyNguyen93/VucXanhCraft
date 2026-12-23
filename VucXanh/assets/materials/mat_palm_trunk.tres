@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/gouache_surface.gdshader" id="1_lktml"]
+[ext_resource type="Texture2D" path="res://assets/textures/painterly_grain.png" id="2_8afei"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_lktml")
+shader_parameter/lit_color = Color(0.59607846, 0.41960785, 0.28627452, 1)
+shader_parameter/shadow_color = Color(0.36862746, 0.25490198, 0.1764706, 1)
+shader_parameter/use_albedo_tex = false
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/grain_tex = ExtResource("2_8afei")
+shader_parameter/grain_strength = 0.045
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/emission_strength = 0.0

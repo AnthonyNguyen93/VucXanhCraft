@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/gouache_surface.gdshader" id="1_0ciuh"]
+[ext_resource type="Texture2D" path="res://assets/textures/painterly_grain.png" id="2_8kmfg"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_0ciuh")
+shader_parameter/lit_color = Color(0.91764706, 0.41960785, 0.3372549, 1)
+shader_parameter/shadow_color = Color(0.6, 0.24313726, 0.23137255, 1)
+shader_parameter/use_albedo_tex = false
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/grain_tex = ExtResource("2_8kmfg")
+shader_parameter/grain_strength = 0.045
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/emission_strength = 0.0

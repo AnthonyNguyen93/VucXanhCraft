@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/gouache_surface.gdshader" id="1_8knxl"]
+[ext_resource type="Texture2D" path="res://assets/art/wreck_timber.webp" id="2_csgf1"]
+[ext_resource type="Texture2D" path="res://assets/textures/painterly_grain.png" id="3_cnrto"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_8knxl")
+shader_parameter/lit_color = Color(1, 1, 1, 1)
+shader_parameter/shadow_color = Color(0.57, 0.74, 0.79, 1)
+shader_parameter/albedo_tex = ExtResource("2_csgf1")
+shader_parameter/use_albedo_tex = true
+shader_parameter/uv_scale = Vector2(2.6, 2)
+shader_parameter/grain_tex = ExtResource("3_cnrto")
+shader_parameter/grain_strength = 0.045
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/emission_strength = 0.0

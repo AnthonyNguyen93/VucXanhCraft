@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/gouache_surface.gdshader" id="1_c6yct"]
+[ext_resource type="Texture2D" path="res://assets/textures/sail_emblem.png" id="2_an3qn"]
+[ext_resource type="Texture2D" path="res://assets/textures/painterly_grain.png" id="3_4detx"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_c6yct")
+shader_parameter/lit_color = Color(1, 1, 1, 1)
+shader_parameter/shadow_color = Color(0.7764706, 0.73333335, 0.654902, 1)
+shader_parameter/albedo_tex = ExtResource("2_an3qn")
+shader_parameter/use_albedo_tex = true
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/grain_tex = ExtResource("3_4detx")
+shader_parameter/grain_strength = 0.045
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/emission_strength = 0.0

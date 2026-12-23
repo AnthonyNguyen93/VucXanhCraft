@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/gouache_surface.gdshader" id="1_rulrb"]
+[ext_resource type="Texture2D" path="res://assets/textures/painterly_grain.png" id="2_r54pu"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_rulrb")
+shader_parameter/lit_color = Color(0.98039216, 0.94509804, 0.9098039, 1)
+shader_parameter/shadow_color = Color(0.87058824, 0.7764706, 0.74509805, 1)
+shader_parameter/use_albedo_tex = false
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/grain_tex = ExtResource("2_r54pu")
+shader_parameter/grain_strength = 0.045
+shader_parameter/emission_color = Color(0.98039216, 0.94509804, 0.9098039, 1)
+shader_parameter/emission_strength = 0.14

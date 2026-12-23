@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/underwater_beam.gdshader" id="1_5bpdp"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_5bpdp")
+shader_parameter/beam_color = Color(0.48, 0.89, 0.9, 1)
+shader_parameter/intensity = 0.12
