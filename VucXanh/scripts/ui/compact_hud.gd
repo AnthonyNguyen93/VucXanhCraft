@@ -81,6 +81,7 @@ var _title_error: Label
 var _new_btn: Button
 var _continue_btn: Button
 var _victory_backdrop: ColorRect
+var _quest_board_backdrop: ColorRect
 var craft_panel: InventoryCraftPanel
 var map_panel: ExpeditionMap
 
@@ -241,14 +242,43 @@ func apply_state(st: Dictionary) -> void:
 		vp.x - sp_size.x + (24.0 + sway.x * 0.55) * sc,
 		vp.y - sp_size.y + (49.0 + bob_y * 0.65) * sc + sway.y * 0.55 * sc + drop_y
 	)
-	var strike := float(st.get("strike", 0.0))
+	# Swing arcs (Dot 7): phase 0..1 = windup -> hit (~55%) -> recover.
+	# Each action reads differently: axe chops diagonally, pick drops
+	# vertically, spear thrusts forward, knife slashes, hand grabs.
+	var phase := float(st.get("strike", 0.0))
+	var kind := String(st.get("strike_kind", "hand"))
+	var wind := sin(clampf(phase / 0.38, 0.0, 1.0) * PI * 0.5) if phase < 0.38 else 1.0
+	var chop := sin(clampf((phase - 0.38) / 0.30, 0.0, 1.0) * PI * 0.5) if phase >= 0.38 else 0.0
+	var recover := clampf((phase - 0.68) / 0.32, 0.0, 1.0)
+	var arc := Vector2.ZERO
+	var arc_rot := 0.0
+	match kind:
+		"axe":
+			arc = Vector2(70.0, -95.0) * wind + Vector2(-230.0, 190.0) * chop
+			arc_rot = 0.62 * wind - 1.25 * chop
+		"pick":
+			arc = Vector2(25.0, -130.0) * wind + Vector2(-70.0, 235.0) * chop
+			arc_rot = 0.35 * wind - 0.95 * chop
+		"spear":
+			arc = Vector2(85.0, 35.0) * wind + Vector2(-265.0, -95.0) * chop
+			arc_rot = 0.18 * wind - 0.30 * chop
+		"knife":
+			arc = Vector2(55.0, -60.0) * wind + Vector2(-190.0, 130.0) * chop
+			arc_rot = 0.45 * wind - 0.90 * chop
+		_:
+			arc = Vector2(30.0, -45.0) * wind + Vector2(-150.0, 80.0) * chop
+			arc_rot = 0.30 * wind - 0.60 * chop
+	arc = arc.lerp(Vector2.ZERO, recover * recover)
+	arc_rot = lerpf(arc_rot, 0.0, recover * recover)
+	if phase > 0.55 and phase < 0.72:
+		arc += Vector2(sin(phase * 220.0), cos(phase * 190.0)) * 5.0  # impact judder
 	if st.get("cut_active", false):
 		var cutting_time := float(st.get("cut_fraction", 0.0)) * LockedHatch.CUT_SECONDS
-		pos += Vector2(sin(cutting_time * 68.0), cos(cutting_time * 51.0)) * 2.0 * sc
-	pos += Vector2(-84.0, 47.0) * strike * sc
+		pos += Vector2(sin(cutting_time * 68.0), cos(cutting_time * 51.0)) * 3.5 * sc
+	pos += arc * sc
 	_vm_sprite.position = pos
 	_vm_sprite.size = sp_size
-	_vm_sprite.rotation = sway.x * 0.003 - strike * 0.36
+	_vm_sprite.rotation = sway.x * 0.003 + arc_rot
 	var tool_id := String(st.get("tool_icon", ""))
 	if _stone_tool_poses.has(tool_id):
 		var poses := _forged_tool_poses if st.get("forged_tool", false) and not _forged_tool_poses.is_empty() else _stone_tool_poses
@@ -375,7 +405,13 @@ func apply_state(st: Dictionary) -> void:
 	_well_fed_label.visible = fed or buff > 0.0
 	var buff_text := "Sức bền cá hun khói · %d s" % ceili(buff) if buff > 0.0 else ""
 	_well_fed_label.text = "Đủ sức · %s" % buff_text if fed and buff > 0.0 else ("Đủ sức" if fed else buff_text)
-	_weight_label.text = "Túi %.1f/%.1f kg" % [float(st.get("bag_weight", 0.0)), float(st.get("bag_max_weight", 20.0))]
+	var bag_w := float(st.get("bag_weight", 0.0))
+	var bag_max := float(st.get("bag_max_weight", 20.0))
+	_weight_label.text = "Túi %.1f/%.1f kg" % [bag_w, bag_max]
+	if bag_w >= bag_max * 0.95:
+		_weight_label.text += " · TÚI ĐẦY — cất vào Rương đồ ở chòi [E]"
+	elif bag_w >= bag_max * 0.85:
+		_weight_label.text += " · sắp đầy, ghé Rương đồ ở chòi"
 	_hp_label.modulate.a = 1.0 if hp < 65.0 else 0.78
 	_thirst_label.modulate.a = 1.0 if th < 35.0 else 0.78
 	_hunger_label.modulate.a = 1.0 if hu < 35.0 else 0.78
@@ -389,10 +425,13 @@ func apply_state(st: Dictionary) -> void:
 	_danger_level = 1.0 if critical_air or critical_vitals else 0.0
 	if bool(st.get("pressure_risk", false)):
 		_alert_panel.visible = true
-		_alert_label.text = "▲ ÁP SUẤT · Trồi lên trên 42 m. Cần Đồ chịu áp suất sâu."
+		_alert_label.text = "▲ ÁP SUẤT CHẶN Ở 42 m · Trồi lên. Cần Đồ chịu áp suất sâu mới xuống tiếp."
+	elif submerged and depth > GameConfig.DEPTH_WARN_METERS and not bool(st.get("has_deep_suit", false)):
+		_alert_panel.visible = true
+		_alert_label.text = "▲ Sắp tới vùng chặn 42 m · Chưa có Đồ chịu áp suất sâu thì không xuống sâu hơn được."
 	elif submerged and (critical_air or time_at_depth <= maxf(22.0, time_to_surface + 12.0)):
 		_alert_panel.visible = true
-		_alert_label.text = "▲ KHÍ THẤP  ·  [Space] Bơi lên. Ra khỏi khoang trước khi trồi lên."
+		_alert_label.text = "▲ O2 THẤP · [Space] Trồi lên hoặc tới mốc Bọt khí O2 trên la bàn. Ra khỏi khoang trước khi trồi."
 	elif hp <= 25.0 or hu <= 15.0 or (th <= 15.0 and not low_w):
 		_alert_panel.visible = true
 		if hp <= 25.0:
@@ -406,7 +445,7 @@ func apply_state(st: Dictionary) -> void:
 		_alert_label.text = "▲ Khát nước & hết nước trong túi — Tìm Suối nước ngọt (Tây Bắc đảo) hoặc Dừa!"
 	elif not submerged and tank < float(st.get("max_tank_seconds", 120.0)) * 0.30:
 		_alert_panel.visible = true
-		_alert_label.text = "▲ Trồi lên chỉ hồi hơi. Nạp đầy bình O2 tại Trạm bơm khí tay [B / E]."
+		_alert_label.text = "▲ Bình O2 thấp · Trồi lên chỉ hồi hơi. Nạp bình tại Trạm bơm khí tay (dựng [B], dùng [E]) hoặc cột bọt khí dưới nước."
 	else:
 		_alert_panel.visible = false
 	_toast_panel.visible = _toast_timer > 0.0
@@ -794,6 +833,7 @@ func _build_compact_hud() -> void:
 	_build_pause_overlay(root)
 	_build_title_overlay(root)
 	_build_victory_overlay(root)
+	_build_quest_board_overlay(root)
 	root.move_child(_notices, -1)
 
 
@@ -959,6 +999,51 @@ func _build_victory_overlay(root: Control) -> void:
 		_victory_backdrop.visible = false
 		if _diver != null:
 			_diver.set_modal_open(false)
+	)
+	col.add_child(cb)
+
+
+func show_quest_board() -> void:
+	# Non-modal on purpose: the world keeps running behind the board and
+	# the first key/click dismisses it, so pointer-lock flow is untouched.
+	_quest_board_backdrop.visible = true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _quest_board_backdrop != null and _quest_board_backdrop.visible:
+		if event is InputEventMouseButton and event.pressed:
+			_quest_board_backdrop.visible = false
+			get_viewport().set_input_as_handled()
+		elif event is InputEventKey and event.pressed:
+			_quest_board_backdrop.visible = false
+			# Only movement keys are swallowed; J/Tab/B/Esc still reach the game.
+			if event.keycode in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
+				get_viewport().set_input_as_handled()
+
+
+func _build_quest_board_overlay(root: Control) -> void:
+	_quest_board_backdrop = ColorRect.new()
+	_quest_board_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_quest_board_backdrop.color = Color(0.04, 0.14, 0.21, 0.66)
+	_quest_board_backdrop.visible = false
+	root.add_child(_quest_board_backdrop)
+	var cc := CenterContainer.new()
+	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_quest_board_backdrop.add_child(cc)
+	var card := _make_panel(Color("#102C3A"), Color("#FFE39F"), 0.97)
+	card.custom_minimum_size = Vector2(620, 0)
+	cc.add_child(card)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	card.add_child(col)
+	var msg := _make_label(QuestModel.board_text(), 14, Color("#F8F2E4"), false)
+	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(msg)
+	var cb := DiveTheme.button("Đã rõ — bắt đầu dựng trại", true)
+	cb.pressed.connect(func():
+		_quest_board_backdrop.visible = false
+		if _diver != null:
+			_diver.arm_look_grace()
 	)
 	col.add_child(cb)
 

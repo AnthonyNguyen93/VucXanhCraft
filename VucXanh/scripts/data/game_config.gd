@@ -56,6 +56,9 @@ const BREATH_REFILL_RATE_MPS := 18.0
 const COLLECTOR_BOTTLE_INTERVAL_SECONDS := 55.0
 const COLLECTOR_MAX_BOTTLES := 3
 const AUTOSAVE_INTERVAL_SECONDS := 90.0
+const DEPTH_WARN_METERS := 36.0  # warn before the pressure gate
+const DEPTH_GATE_METERS := 42.0  # hard gate without deep_suit (Dot 7)
+const HOME_VENT_POS := Vector2(36.2, -1.4)  # bubble column near hero wreck
 
 const WATER_SURFACE_Y := 0.0
 const FRESHWATER_SPRING_POS := Vector3(-20.5, 1.3, -9.5)
@@ -142,7 +145,7 @@ const RECIPES := {
 	"craft_iron_axe": {"name": "Rìu sắt", "station": "workbench", "kind": "gear", "gear_id": "iron_axe", "ingredients": {"hardwood": 2, "iron_scrap": 2, "resin": 1}, "icon": "icon_axe", "tier": 3, "requires_gear": "stone_axe", "benefit": "Tự thay rìu đá ở ô [7]. Gõ mạnh hơn và khai thác gỗ già."},
 	"craft_alloy_pick": {"name": "Cuốc hợp kim", "station": "workbench", "kind": "gear", "gear_id": "alloy_pick", "ingredients": {"hardwood": 2, "iron_scrap": 2, "quartz_crystal": 1}, "icon": "icon_pick", "tier": 3, "requires_gear": "stone_pick", "benefit": "Tự thay cuốc đá ở ô [8]. Khai thác quặng Titan."},
 	"craft_thermal_cutter": {"name": "Máy cắt nhiệt", "station": "workbench", "kind": "gear", "gear_id": "thermal_cutter", "ingredients": {"iron_scrap": 2, "copper_scrap": 2, "quartz_crystal": 1}, "icon": "icon_cutter", "tier": 3, "requires_gear": "dive_cutter", "benefit": "Nâng máy cắt [5] để mở được khoang tàu hàng ngoài rạn."},
-	"craft_deep_suit": {"name": "Đồ chịu áp suất sâu", "station": "research", "kind": "gear", "gear_id": "deep_suit", "ingredients": {"components": 2, "battery": 1, "rubber": 2}, "icon": "icon_o2", "tier": 4, "blueprint": "pressure_blueprint", "benefit": "Vô hiệu hóa sát thương áp suất dưới 42 m."},
+	"craft_deep_suit": {"name": "Đồ chịu áp suất sâu", "station": "research", "kind": "gear", "gear_id": "deep_suit", "ingredients": {"components": 2, "battery": 1, "rubber": 2}, "icon": "icon_o2", "tier": 4, "blueprint": "pressure_blueprint", "benefit": "Mở vùng sâu quá 42 m (Hang Ngầm ~55 m). Chưa có đồ này, áp suất sẽ chặn và đẩy bạn trồi lên ở 42 m."},
 	"craft_buoy": {"name": "Phao dẫn đường ×2", "station": "bag", "kind": "item", "out_id": "nav_buoy", "out_qty": 2, "ingredients": {"rubber": 1, "plant_fiber": 1}, "icon": "icon_rubber", "tier": 4, "benefit": "[G] đặt phao tại chỗ. Xem phao trên bản đồ [M]."},
 	"roast_coconut": {"name": "Dừa nướng", "station": "campfire", "kind": "item", "out_id": "roast_coconut", "out_qty": 1, "ingredients": {"coconut": 1, "driftwood": 1}, "icon": "icon_coconut", "tier": 1, "benefit": "Một phần thức ăn dùng nút [3]."},
 	"craft_trim_ballast": {"name": "Đai lặn ổn định", "station": "research", "kind": "gear", "gear_id": "trim_ballast", "ingredients": {"titanium": 2, "resin": 1, "deep_crystal": 1}, "icon": "icon_fins", "tier": 4, "benefit": "Giảm 15% mức tiêu thụ khí khi lặn."},
@@ -167,8 +170,9 @@ const RECIPES := {
 		"ingredients": {"rubber": 2, "plant_fiber": 3}, "icon": "icon_fins",
 	},
 	"craft_cargo_pack": {
-		"name": "Balo mở rộng (+12 kg)", "station": "workbench", "kind": "gear", "gear_id": "cargo_pack", "tier": 3, "blueprint": "observatory_blueprint",
-		"ingredients": {"plant_fiber": 4, "rubber": 2}, "icon": "icon_bag",
+		"name": "Balo mở rộng hiếm (+12 kg)", "station": "workbench", "kind": "gear", "gear_id": "cargo_pack", "tier": 3, "blueprint": "observatory_blueprint",
+		"ingredients": {"plant_fiber": 6, "rubber": 2, "hardwood": 2}, "icon": "icon_bag",
+		"benefit": "Vật phẩm hiếm: chỉ chế được sau khi đọc bản vẽ trên Đảo Đá Nam, cần gỗ già từ Đảo Đông Bắc. Túi 20 kg -> 32 kg. Túi đầy tạm thời thì cất vào Rương đồ ở chòi [E] hoặc khoang bè [K].",
 	},
 	"craft_torch_mk2": {
 		"name": "Đèn lặn sáng mạnh", "station": "workbench", "kind": "gear", "gear_id": "dive_torch_mk2",
