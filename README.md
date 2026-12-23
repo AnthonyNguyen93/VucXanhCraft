@@ -1,3 +1,15 @@
+# Vực Xanh 3D
+
+[**Chơi ngay trên GitHub Pages**](https://anthonynguyen93.github.io/VucXanhCraft/) · [Hướng dẫn tiếng Việt](VucXanh/README.md) · [Nhật ký](CHANGELOG.md) · [Kiểm thử](AUDIT_REPORT.md) · [Bàn giao](HANDOFF.md)
+
+Dự án hiện tại nằm trong [VucXanh/](VucXanh/) và dùng Godot 4.7.2. Sinh tồn trên đảo, dựng căn cứ, lặn lấy mô-đun cắt, đóng bè và mang Lõi tín hiệu về sửa tháp. Mở **Chơi mới**, đọc bảng nhiệm vụ rồi nhấn Enter. Dùng WASD để đi, E để nhặt, B để xây, Tab để mở túi và J để xem lại mục tiêu.
+
+Từ thư mục gốc chạy `godot --path VucXanh`. Xem [cách xuất Web và Windows](VucXanh/README.md) để đóng gói. GitHub hiện dùng tên kho `AnthonyNguyen93/VucXanhCraft` cho dự án trước đây ở `AnthonyNguyen93/Game-Promts`.
+
+Thư mục `game3d/` chứa bản thử nghiệm 3D trước đây. Phần dưới hướng dẫn chạy trò chơi 2D độc lập ở thư mục gốc.
+
+---
+
 # Abyss Haven — Pixel Ocean Dive & Base Builder (Version 1)
 
 A crisp 16-bit pixel-art ocean exploration, treasure-hunting, monster-battling, and surface base-building game inspired by the core loops of **Dave the Diver** and **Subnautica**.

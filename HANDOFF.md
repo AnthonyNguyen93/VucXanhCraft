@@ -1,3 +1,47 @@
+# Bàn giao Vực Xanh 3D · 23/12/2026
+
+[Chơi trên GitHub Pages](https://anthonynguyen93.github.io/VucXanhCraft/) · [Hướng dẫn chơi và xuất bản](VucXanh/README.md) · [Báo cáo và lệnh kiểm thử](AUDIT_REPORT.md) · [Nhật ký thay đổi](CHANGELOG.md)
+
+## Điểm bắt đầu
+
+GitHub nhận cả tên cũ `AnthonyNguyen93/Game-Promts` và tên hiện tại [AnthonyNguyen93/VucXanhCraft](https://github.com/AnthonyNguyen93/VucXanhCraft) cho cùng kho. Dùng đường dẫn Pages ở đầu trang. Các ghi chú cũ bên dưới có địa chỉ và số liệu của lần phát hành trước.
+
+- Mã đang phát triển ở `VucXanh/`, Godot `4.7.2.stable.official.ed1daf0bf`, GDScript, desktop Forward Plus, Web GL Compatibility không luồng. `game3d/` và bản 2D ở gốc là hai dự án riêng.
+- Đợt này checkout `feat/vucxanh-visual-playtest` tại `ef9b5f1` sau PR số 10. `main` ban đầu là `369df27`, tổ tiên của nhánh tính năng. Bản Pages trước đợt này ở `dba7732`.
+- Chạy nhanh từ thư mục gốc bằng `godot --path VucXanh`. Nhấn Enter ở bảng nhiệm vụ. Nhặt gỗ, đá, sợi bằng E, đặt nền và bếp bằng B. Bơi từ cầu tàu đến hộp nẹp cam trên cát cạnh thuyền cứu hộ, lấy đồng và cao su, đi tiếp tới hai cụm thạch anh. Nhật ký J hiển thị mục tiêu.
+- Tuyến quần đảo tiếp tục qua trạm bơm và bàn chế tạo, khoang ven bờ, hải đồ, bè, hai đảo ngoài, bản vẽ, Tàu Hàng, đồ chịu áp suất, Hang Ngầm và tháp. Save v2 đời đầu giữ tuyến ven bờ.
+
+## Phần vừa sửa và điều cần giữ
+
+| Khu vực | Mã và hành vi cần giữ |
+| --- | --- |
+| Nhặt và lặn | `world/island_reef_world.gd` đặt vật tư theo nền biển ngoài va chạm thân thuyền và đá. `pickup_item.gd` dựng hình cho pin, linh kiện, nước, tinh thể. `expedition_world.gd` tách tinh thể rời khỏi Titan. Giữ ID cũ để tránh nhân vật phẩm. |
+| Mở ván và HUD | `main.gd` và `ui/compact_hud.gd` mở bảng nhiệm vụ trước khi ẩn tiêu đề. Chỉ khóa chuột sau khi đóng. Khi viết bài thử mới, đóng bảng bằng Enter hoặc `hud.dismiss_quest_board()` trước khi di chuyển. Giữ chỗ trên la bàn cho hướng O2. |
+| Rương và phao | `ui/inventory_craft_panel.gd` và `player/first_person_diver.gd` kiểm tra nguồn kéo, kho đích, sức chứa và báo chuyển thiếu. Bấm hoặc kéo cả chồng, Shift + bấm chuyển một. Chỉ rương có UID `starter_chest` bị khóa X, vẫn dùng V được. Túi thu hồi chỉ cho rút. Khi đã rỗng, đóng để dọn phao. |
+| Lưu và nhiệm vụ | `first_person_diver.gd` đồng bộ mốc sau khi khôi phục thế giới. Trong `quest_rewards`, `false` là đã đạt nhưng đang chờ chỗ, `true` là đã nhận. Chỉ trao khi chứa đủ cả gói. Xét trước F5 và lưu khi thắng. `core/save_manager.gd` kiểm tra kiểu, chấp nhận ván cũ thiếu trường này. |
+| Phiên chơi | Đặt lại bộ đếm tự lưu, đòn đánh và trạng thái di dời khi bắt đầu ván hoặc tải lại. Giữ đèn vai khi dùng công cụ. Dịch các phao chồng nhau cả lúc rơi lẫn lúc nạp ván cũ. |
+
+Save chính ở `user://vuc_xanh_v2_save.json`, sao lưu ở `user://vuc_xanh_v2_save.bak.json`. Web lưu trong IndexedDB theo nguồn trang và hồ sơ trình duyệt. Luôn thử với dữ liệu riêng. Không có bước nâng phiên bản tệp hoặc xóa ván người chơi.
+
+## Kiểm thử và phát hành
+
+- Headless 548/548 trong 18 bộ. Bài lặn mới đạt 18/18 so với 9/18 trên mã gốc. Hồi quy mới 37/37. Bộ chạy có cửa sổ 17/17 ở 1280 × 720, X11, Mesa llvmpipe. `game3d` 4/4 và `npm test` 6/6. [Chi tiết từng bộ, ảnh và các lệnh chạy lại](AUDIT_REPORT.md).
+- Đã chơi thử bằng Chromium với WebGL 2, kiểm tra điều khiển, bảng nhiệm vụ, bản đồ, nhật ký, di chuyển, chuyển hàng bằng chuột và lưu. Ca rương dùng ván bố trí riêng. Bài đi từ bãi đến vòm không dịch chuyển hoặc cấp sẵn vật tư. Giữa và cuối game dùng các tình huống riêng.
+- Xuất bằng `node VucXanh/tools/export-web.mjs VucXanh/build/web-local` với thư mục đích chưa tồn tại, Node.js 20 trở lên và mẫu Web 4.7.2. Script chuẩn bị bản sao tạm và tạo loader cho `index.wasm-gzip.bin`. Cần phục vụ bằng HTTP. Giữ `.nojekyll`, giấy phép và [trang thử iframe](https://anthonynguyen93.github.io/VucXanhCraft/audit-no-pointer-lock.html).
+- [Workflow phát hành](.github/workflows/deploy-web.yml) chạy khi đẩy lên `feat/vucxanh-visual-playtest` hoặc gọi thủ công. Kiểm tra trước khi đẩy vì thao tác này cập nhật `gh-pages`. Chỉ đẩy lên `main` sẽ không tự xuất game. Khi kiểm tra bản online, trỏ `check-web.cjs` vào checkout `gh-pages` tương ứng với bản định thử.
+- Nếu cần quay lại bản trước, xác định lần xuất tốt gần nhất trong lịch sử `gh-pages`, so sánh toàn bộ tệp và tạo commit hoàn tác có kiểm soát trên nhánh phát hành. Kiểm tra lại Pages và sửa mã nguồn trước lần xuất tiếp theo. Tránh ghi đè lịch sử hoặc xóa dữ liệu trình duyệt.
+
+## Việc nên thử tiếp
+
+1. Đo một lượt liên tục 2–3 giờ từ bãi biển tới tháp, ghi thời gian tìm mô-đun, khí lúc quay về, sức chứa khi lấy bản vẽ và số lần phải quay lại đảo. Hiện chưa có phép đo thời lượng cả ván bằng người chơi.
+2. Đo tốc độ khung hình và thời gian nạp trên Windows với GPU rời, kiểm tra âm thanh và trình duyệt khác. Các phép thử dựng hình lần này dùng phần mềm.
+3. Mở rộng kịch bản chơi liền mạch từ vòm tới bàn chế tạo, bơm khí và cắt cửa. Duy trì kiểm tra bằng tia ngắm khi thay hình học hoặc vị trí vật phẩm.
+
+---
+
+<details>
+<summary>Lịch sử bàn giao trước đợt kiểm thử 23/12/2026</summary>
+
 # Cloud · Điều khiển xây, quần đảo và săn bắt (2026-12-04)
 
 - Tiếp tục nhánh `feat/vucxanh-visual-playtest` từ `987044521a66ee6488b930269cceda6b6e0e59a9`. Chỉ sửa `VucXanh/` và bàn giao này.
@@ -229,3 +273,5 @@ Good Version 2 directions to explore next:
 - Nền: remote playtest `8119773` (fix 18/12 của Nam) — đã đồng bộ 11 file + wildlife shader, không đè.
 - Test headless Godot 4.7.2: batch7 26/26; batch3/4/5, expedition, balance, route, save, playtest, full_game, collision, wilderness đều PASS toàn bộ.
 - Cần chơi tay kiểm chứng cảm giác vung/thở và bảng nhiệm vụ trên web sau khi merge/publish.
+
+</details>

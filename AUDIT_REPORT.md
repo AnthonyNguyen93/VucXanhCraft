@@ -1,68 +1,109 @@
-# VỰC XANH 3D · Kiểm tra gameplay và bản Web
+# Vực Xanh 3D · Báo cáo kiểm thử ngày 23/12/2026
 
-Đợt này bắt đầu từ `862c3b3` trên `feat/vucxanh-visual-playtest`. Git xác nhận đây là hậu duệ của `b0f52c1`. Phạm vi mã nguồn là `VucXanh/`. Dùng Godot 4.7.2.stable.official.ed1daf0bf và dữ liệu XDG riêng. Giữ định dạng lưu v2.
+[Chơi trên Web](https://anthonynguyen93.github.io/VucXanhCraft/) · [Hướng dẫn](VucXanh/README.md) · [Thay đổi](CHANGELOG.md) · [Bàn giao](HANDOFF.md) · [Báo cáo trước](https://github.com/AnthonyNguyen93/VucXanhCraft/blob/ef9b5f14c526dd23d3278c73fecd0aedffac6eb8/AUDIT_REPORT.md)
 
-## Năm nghi vấn
+## Kết luận
 
-Bộ thử mới chạy trên mã gốc ghi nhận 17 lần đạt và 12 lần trượt. Một lỗi có thể làm trượt cả kiểm tra đối chứng kế tiếp. Số ca tăng sau khi sửa vì các nhóm bị bỏ qua đã xuất hiện và có thêm kiểm tra giao diện.
+Lỗi nghiêm trọng nhất nằm ở chuyến lặn đầu. Thân thuyền cứu hộ chặn tia ngắm mô-đun cắt, khiến người chơi có thể kẹt trước cửa khoang ven bờ. Sau khi dời vật tư ra nền cát, một ván mới đã đi từ bãi đến vòm đá, nhặt đủ vật tư, nổi lên, lưu và tải lại với đúng một mô-đun. Các ca khác kiểm tra việc dùng máy cắt, mở bản đồ quần đảo, lấy lõi và sửa tháp.
 
-| Tình huống | Quan sát trên mã gốc | Sửa và cách kiểm tra |
+Phạm vi là dự án Godot [VucXanh/](VucXanh/) trên nhánh `feat/vucxanh-visual-playtest`, bắt đầu từ [ef9b5f1](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/ef9b5f14c526dd23d3278c73fecd0aedffac6eb8) sau đợt 10. Mốc `main` trước khi tích hợp là `369df27`. Đã rà soát mã, kịch bản thử, cấu hình xuất, dữ liệu lưu và quy trình phát hành. Dữ liệu thử dùng thư mục XDG riêng hoặc hồ sơ Chromium trống.
+
+## Cách tái hiện và kết quả sửa
+
+| Mức ảnh hưởng | Tình huống trước khi sửa | Thay đổi và bằng chứng |
 | --- | --- | --- |
-| Vị trí cá mập | Cá mập đủ máu di chuyển 1 m rồi lưu ra đĩa. Tải lại đưa nó về nhà. | Bản ghi chỉ được lược bỏ khi thú đủ máu ở đúng điểm gốc. Đọc lại từ tệp sau khi reset và so tọa độ. Save cũ thiếu dữ liệu không thể khôi phục vị trí chưa từng ghi. |
-| Hồi sinh | Xác cá mập cách điểm sinh 24 m. Đứng ở điểm sinh vẫn thấy cá xuất hiện sau khi hết giờ. | Kiểm tra khoảng cách tới nơi sẽ hồi sinh. Khi người chơi trong bán kính 22 m, giữ thú ẩn và tắt va chạm. Khi đi xa, thú trở lại. Cá nhỏ dùng bán kính tránh người 3,1 m của đàn. |
-| Tấn công xuyên vật cản | Đặt tường dày 10 cm giữa người chơi và thú đang lao, khoảng cách 0,9 m. Lợn rừng và cá mập vẫn gây sát thương. | Bắn tia qua lớp vật cản ở độ cao thân hoặc mắt. Mất tầm nhìn thì ngừng cảnh giới hay lao. Kiểm tra lại sát thương sau khi gỡ tường. |
-| Độ sâu | Hai con mực phía nam không rời được điểm sinh. Mã sinh dùng 0,42–0,43 m trong khi chuyển động yêu cầu 0,85 m. Một số điểm bị bỏ qua hoàn toàn. | Dùng chung khoảng hở 0,85 m cho cá mập và mực, 0,38 m cho bạch tuộc. Tìm điểm hợp lệ quanh bãi cạn, giữ ID. Kiểm tra đủ 6 mực, 4 bạch tuộc, 3 cá mập và bước di chuyển đầu tiên. Chỉnh vị trí thú biển còn sống bị kẹt khi tải v2. |
-| HUD ngoài tầm | Xác nhận lỗi săn bằng rìu. Phần khai thác đã chặn ở 3 m từ `855a7cf`. | Dùng chung phép đo từ mắt tới điểm raycast. Rìu và dao săn trong 2,15 m, lao trong 3,7 m, lấy thịt trong 2,25 m. Kiểm tra tay không, yêu cầu lao gia cố, rìu gần và xa, đổi sang lao ở cùng vị trí và cây ngoài tầm. Dao xua cá săn mồi dùng chung tầm 2,6 m. |
+| Chặn tiến trình | Từ cầu tàu, ngắm hộp trong thuyền. Cả 50 tia hợp lệ đều trúng thuyền trước khi tới mô-đun. Một cụm thạch anh chỉ trúng 1/38 tia. | Dời vật tư ra phía người bơi tới và tính cao độ theo đáy biển. 37/38 tia trúng mô-đun. Bài lặn thật nhặt đủ 6 điểm bằng E. Giữ UID, số lượng và tầm nhặt 2,25 m. |
+| Cao | Pin, linh kiện, nước sạch và tinh thể nhặt được có vùng va chạm nhưng không có hình. Khi bơi vào nhánh trái, tia ngắm tinh thể trúng Titan. | Bổ sung bốn mô hình và dời tinh thể ra cạnh mạch. Kiểm tra hình học tất cả vật phẩm và tia ngắm tại bốn vị trí. |
+| Cao | Bấm giữa bảng đầu ván có thể xoay góc nhìn mà bảng vẫn mở. Thời gian sinh tồn tiếp tục chạy. | Mở bảng trước khi ẩn tiêu đề, tạm dừng mô phỏng. Bấm hoặc nhấn Enter để đóng. Kiểm tra đồng hồ, con trỏ và di chuyển sau khi đóng. |
+| Cao | Khi kho gần đầy, một phần thưởng có thể mất trong lúc game vẫn đánh dấu đã nhận. Tự lưu lúc sửa tháp có thể xảy ra trước lần xét thưởng. | Thử cả gói trên bản sao túi và rương, chỉ ghi khi đủ chỗ. Bảo toàn trạng thái chờ qua tải lại. Xét thưởng trước khi ghi tệp. Đọc lại ván thắng, xác nhận chỉ nhận một lần. |
+| Cao | Ngất khi mang lõi ngoài khơi sinh hai phao chồng nhau. Phao trống che túi còn đồ. Giao diện cho thử cất vào phao. | Tách phao lúc tạo và khi đọc ván cũ. Chỉ cho rút. Dọn phao rỗng khi đóng. Dùng tia ngắm và E để lấy cả hai túi liên tiếp. |
+| Cao | Tháo rương miễn phí rồi tải lại tạo vòng nhận vật liệu. Kéo quá cân có thể báo thành công, hoặc kéo từ ô đã thay đổi chuyển nhầm món. | Giữ V để di dời, khóa X riêng với `starter_chest`. Kiểm tra kho, ô, loại và số lượng tại lúc thả. Chặn lượng âm. Báo rõ chuyển một phần và thêm Shift + bấm để chuyển một món. |
+| Vừa | Vào ván mới từ tạm dừng có thể mang theo bộ đếm tự lưu và đòn đánh. Tải ván khi cầm dụng cụ làm tắt đèn. | Đặt lại trạng thái tạm và khôi phục đèn. Kiểm tra khi sắp tự lưu, đang vung rìu, đang dùng máy cắt hoặc dao. |
+| Vừa | Chỉ đường O2 bỏ qua bọt khí hang hoặc bị nhiều phao đẩy ra khỏi la bàn. | Ưu tiên O2, chọn bơm gần nhất, chỉ dẫn vào hang khi có đồ chịu áp suất. Thử với 12 phao và cả hai trạng thái trang bị. |
 
-## Kiểm tra các hệ thống còn lại
+Phép đo tia dùng khoảng cách 2 m tới tâm vật phẩm, 12 hướng ngang và 5 góc cao từ 0 tới 90 độ. Bỏ điểm quan sát thấp hơn nền tại đó cộng 1,3 m. Mẫu hợp lệ thay đổi khi vị trí vật phẩm đổi. Đây là phép dò vật cản, không phải tỷ lệ người chơi nhặt thành công.
 
-| Bộ headless | Đạt | Phạm vi |
-| --- | ---: | --- |
-| route_smoke | 13 | Gợi ý đầu game, bố cục tay, đèn, cầu tàu, lặn |
-| collision_repro | 22 | Đá, vòm, tàu đắm, cầu thang, tường, cửa trước và sau tải |
-| full_game_suite | 34 | Túi, trọng lượng, kho, xây và tháo, chế tạo, bơm, tháp |
-| save_isolation | 24 | Đường dẫn thử riêng, lỗi tệp, dự phòng và khôi phục |
-| playtest_regression | 14 | Dừng mô phỏng, vồ cá, sứa, bọt khí, rương cứu hộ |
-| expedition | 49 | Khai thác, bè, hành trình đảo, khoang tàu, áp suất, hang, save cũ |
-| balance_regression | 50 | Thể lực, oxy, thức ăn, mồi, cửa cắt, hồi sinh, phao và lõi |
-| wilderness | 28 | Camera, tầm nhặt, sinh cảnh, săn và nướng |
-| **Tổng gốc** | **234** | **8 bộ** |
-| batch3_verify, batch4_verify, batch5_verify | 30 + 45 + 30 | Định hướng hai đảo, tài nguyên, máy cắt nhiệt, hang, tháp và chơi tự do |
-| wildlife_regression | 51 | Năm nghi vấn, cá nhỏ, tương thích v2, thực phẩm, menu và màn thắng |
-| **Tổng headless** | **390** | **12 bộ** |
+## Chơi thử
 
-Phát hiện thêm khi chạy lại các ca cũ và xem mã
+- **Ván mới từ bãi biển.** [first_dive_test.gd](VucXanh/tests/first_dive_test.gd) dùng chuyển động vật lý, hướng ngắm lập trình sẵn và đầu vào của game. Không dịch chuyển tức thời, cấp vật liệu hay thay thế cảnh. Đóng bảng bằng Enter, nhặt gỗ, đá và sợi, đặt nền bằng B và chuột trái, đi qua cầu tàu rồi lặn. Nhặt 1 mô-đun, 6 đồng, 3 cao su, 4 thạch anh. Nổi lên và dùng F5. Độ sâu lớn nhất 4,75 m, bình còn 115,18/120 giây. Thời gian mô phỏng 13,45 giây thuộc đường đi tự động này, bỏ qua dựng bếp.
+- **So sánh cùng kịch bản.** Trên `ef9b5f1`, các bộ có sẵn đạt 493/493 nhưng bài lặn mới chỉ đạt 9/18. Sau sửa đạt 18/18. Bản đầu của bộ hồi quy mới đạt 6/25 trước sửa. Khi mở rộng kiểm tra vật phẩm, có thêm ca Titan che tinh thể. Bộ [audit_regression_test.gd](VucXanh/tests/audit_regression_test.gd) cuối cùng đạt 37/37. Một lỗi có thể làm nhiều điều kiện sau đó thất bại.
+- **WebGL 2.** Dùng Chromium ở 960 × 540, điều khiển bằng chuột và bàn phím. Trong quá trình sửa đã thử Chơi mới, đi bộ, B/T, Esc, M, J, F5, tải lại và Tiếp tục. Với ván thử đặt cạnh rương, kéo 5 gỗ vào rương rồi Shift + bấm lấy 1. Đọc IndexedDB xác nhận 1 trong túi, 4 trong rương. Thử riêng bản đóng gói bằng `check-web.cjs`.
+- **Giữa và cuối game.** Dựng tình huống riêng cho chế tạo, chèo bè, săn, cắt cửa, trang bị chịu áp suất, cứu hộ, thu hồi lõi, sửa tháp và tải lại khi thắng. Các phép thử này kiểm tra từng mốc, chưa đo độ khó của cả hành trình liền mạch.
 
-- Khoảng chờ 750 ms lúc vào ván chặn thao tác kéo chuột phải có chủ đích. Đã giữ khoảng chờ cho chuột bị khóa và phím nhìn, cho phép kéo trực tiếp. Ca kéo khi mở bảng xây đã qua.
-- Esc đóng trạng thái modal nhưng có thể để lại màn thắng che góc nhìn. Đã đồng bộ màn thắng với thao tác đóng. Lỗi tải save có nhãn riêng trên nền menu.
-- Các cụm đảo trang trí cũ nằm trên tuyến đi tàu hàng trong bản đồ mở rộng. Đã đưa chúng ra ngoài ranh giới di chuyển. Ẩn mây và đường chân trời trang trí khi lặn.
+Ảnh trong lượt thử gồm [bảng nhiệm vụ Web](docs/audit-20261223/web2-board.png), [mô-đun trên cát](docs/audit-20261223/mod_rescue.png), [tinh thể cạnh mạch Titan](docs/audit-20261223/cave_left_crystal.png) và [rương sau khi lấy một món](docs/audit-20261223/oneback.png). Ảnh dưới nước dùng góc quan sát bố trí sẵn để kiểm tra hình và lời nhắc.
 
-## Đồ họa và chơi thử
+## Kết quả theo bộ
 
-- ImageGen tạo cảnh chia trên và dưới mặt biển cùng 10 hình thức ăn. Dùng WebP trong túi, công thức nướng và ô ăn nhanh. Tranh chỉ dùng ở menu. Cảnh chơi dùng mesh 3D và shader.
-- Sóng có gợn sáng và bọt bờ. Vân sáng trên cát giảm theo khoảng cách. Chỉnh sương, nắng chiều và độ sáng dưới nước, thêm san hô đĩa, cọ lay động, dừa và buồm tam giác. Chân thú, đuôi cá mập và xúc tu chuyển động theo mô phỏng. Dừng vẽ 3D dưới nền menu kín.
-- X11, OpenGL Compatibility, Mesa llvmpipe, 1280 × 720, tỷ lệ dựng 3D 0,5. Bộ windowed đạt **17/17**, không bỏ ca. Gồm tải thật, sử dụng lại trạm, bơi về bờ, va chạm, cắt cửa khoang và bơi qua.
-- Điều khiển trực tiếp trên cửa sổ Cloud từ Chơi mới, đi tới cầu tàu, mở B, thoát bằng Esc, xuống nước, lặn tới 1,1 m, F5 và tạm dừng. Thấy O2, độ sâu và xác nhận lưu. Sau khi chỉnh sáng, dùng camera bố trí sẵn để xem lại đảo, rạn và cá mập. Chromium WebGL 2 cục bộ đã vào ván, giữ khóa khi mở B, nhả khi bấm T, mở túi và hiện xác nhận F5.
-- Máy Cloud dùng CPU dựng hình, phản hồi chậm. Chưa đo FPS trên GTX 1050 Ti hay chơi tay liên tục 2–3 giờ. Các tuyến dài dùng kịch bản tự động có bố trí trạng thái. Cần chơi tiếp trên máy đích để đánh giá thời gian chèo, khả năng đuổi hươu và mực, đọc hướng trong hang và nhịp quay về nạp khí.
+Godot `4.7.2.stable.official.ed1daf0bf` trên Linux. Mỗi dòng đếm các điều kiện kiểm tra trong một hoặc nhiều kịch bản.
 
-## Chạy lại
+| Bộ trong VucXanh/tests | Nội dung | Đạt |
+| --- | --- | ---: |
+| first_dive | Hành trình từ bãi đến vòm đá, nhặt và tải lại | 18/18 |
+| audit_regression | Bảng, kho, nhiệm vụ, ngắm, đèn, la bàn, phao | 37/37 |
+| route_smoke | Bờ, cầu tàu, HUD, khoang tàu | 13/13 |
+| collision_repro | Va chạm, cửa và cầu thang | 22/22 |
+| full_game_suite | Túi, nhà, công trình, khóa cửa, tháp | 34/34 |
+| save_isolation | Ván mới, bản sao lưu, dữ liệu hỏng | 24/24 |
+| playtest_regression | Điều khiển, vật tư, sinh vật, khí | 14/14 |
+| expedition | Tài nguyên, hai đảo, bè, tàu hàng, tuyến cũ | 49/49 |
+| balance_regression | Thể lực, cắt cửa, hải đồ, hồi sinh, lưu ván | 50/50 |
+| wilderness | Xây, săn, nấu, lưu xác thú | 28/28 |
+| wildlife_regression | Sinh cảnh, chuyển động, vật cản, chiến đấu | 51/51 |
+| batch3_verify | Bản vẽ, khoang bè và trang bị | 30/30 |
+| batch4_verify | Tàu hàng, phao, áp suất, hang | 45/45 |
+| batch5_verify | Sửa tháp, màn hoàn thành, lưu khi thắng | 30/30 |
+| batch7_verify | Mốc nhiệm vụ, âm thanh, giới hạn lặn | 26/26 |
+| batch8_verify | Kho hai cột và âm thanh | 30/30 |
+| batch9_verify | Đảo, cảnh nước, sinh vật | 30/30 |
+| batch10_verify | Tương tác rương, kéo thả, ván cũ | 17/17 |
+| **Tổng headless** | **18 bộ** | **548/548** |
+| windowed_verify | **Có cửa sổ, tính riêng** | **17/17** |
 
-Từ gốc repo với Godot 4.7.2 và mẫu web_nothreads_release.zip cùng phiên bản. Dùng thư mục XDG mới để cách ly cấu hình và save. Lệnh cuối cần màn hình X11.
+Chạy cửa sổ 1280 × 720 trên X11, GL Compatibility, Mesa llvmpipe, độ phân giải 3D ở tỷ lệ 0,5. Có cảnh báo driver không hỗ trợ đổi V-Sync. Kiểm tra ảnh kết xuất, tải lại nhà và trạm, va chạm, cắt cửa rồi bơi vào khoang. Hai dự án độc lập cũng qua kiểm tra, `game3d` 4/4 và `npm test` 6/6.
+
+## Cách chạy lại
+
+Chạy các lệnh sau từ thư mục gốc trên Linux với Godot 4.7.2 và Node.js. Đặt dữ liệu thử trong thư mục riêng. Xuất Web cần cài mẫu Web 4.7.2 khớp phiên bản ở đường dẫn dữ liệu Godot dùng cho lần xuất.
 
 ```bash
 set -e
 qa=$(mktemp -d)
-export XDG_DATA_HOME="$qa/data" XDG_CONFIG_HOME="$qa/config" XDG_CACHE_HOME="$qa/cache"
-godot --headless --path VucXanh --import
-for suite in VucXanh/tests/*_test.gd; do
-  [ "$(basename "$suite")" = windowed_verify_test.gd ] && continue
-  godot --headless --path VucXanh --script "res://tests/$(basename "$suite")"
-done
-godot --path VucXanh --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/windowed_verify_test.gd -- --software-renderer
+(
+  export XDG_DATA_HOME="$qa/data" XDG_CONFIG_HOME="$qa/config" XDG_CACHE_HOME="$qa/cache"
+  mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+  npm test
+  godot --headless --path game3d --import
+  godot --headless --path game3d --script res://tests/smoke_test.gd
+  godot --headless --path VucXanh --import
+  for file in VucXanh/tests/*_test.gd
+  do
+    test "${file##*/}" != windowed_verify_test.gd || continue
+    godot --headless --path VucXanh --script "res://tests/${file##*/}"
+  done
+  # Chạy phần này trong phiên X11 có màn hình 1280 × 720.
+  godot --path VucXanh --display-driver x11 --rendering-method gl_compatibility \
+    --audio-driver Dummy --script res://tests/windowed_verify_test.gd -- --software-renderer
+)
 ```
 
-## Phát hành
+Với Chromium và Python 3, mở máy chủ ở một cửa sổ dòng lệnh rồi chạy bài kiểm tra ở cửa sổ khác. Dùng một thư mục xuất mới mỗi lần.
 
-Dựng bằng `taskset -c 0,1 node VucXanh/tools/export-web.mjs /workspace/qa/web-final` sau khi đặt mẫu xuất trong thư mục dữ liệu Godot của phiên. Đã kiểm SHA-512 của gói mẫu chính thức. Bản tĩnh `gh-pages` tại `4876c04` giữ trang iframe và giấy phép. PCK 5.610.824 byte, SHA-256 `fafacdf826a380f2b97a48d66a9661fbc1b622b0d63e7d5ac63f098fcef679b0`. WASM nén 10.153.810 byte.
+```bash
+node VucXanh/tools/export-web.mjs VucXanh/build/web-audit
+python3 -m http.server 4177 --bind 127.0.0.1 --directory VucXanh/build/web-audit
+```
 
-GitHub đã nhận mã `37b41f7` và bản Web `4876c04`. Sau khi fetch lại, SHA-256 của PCK trên nhánh phát hành khớp bản xuất. [GitHub Actions #50320629240](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/50320629240) hoàn tất thành công và báo địa chỉ [VucXanhCraft](https://anthonynguyen93.github.io/VucXanhCraft/). Chromium chạy chính bản xuất cục bộ đã xác nhận F5 và thấy nút Tiếp tục hành trình sau khi tải lại, không ghi nhận lỗi console. Khi thử HTTP sau triển khai, proxy Cloud từ chối CONNECT 403 cho cả `/Game-Promts/` và `/VucXanhCraft/` trước khi tới máy chủ Pages. Chưa xác nhận được HTTP công khai và chuyển hướng từ địa chỉ cũ.
+```bash
+qa=$(mktemp -d)
+npm install --prefix "$qa" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+export NODE_PATH="$qa/node_modules" CHROME_BIN="$(command -v chromium)"
+node VucXanh/tools/check-web.cjs VucXanh/build/web-audit http://127.0.0.1:4177/
+```
+
+Để kiểm tra bản công khai, thay thư mục đầu tiên bằng thư mục checkout riêng của `gh-pages` và dùng URL `https://anthonynguyen93.github.io/VucXanhCraft/`. Bài thử so SHA-256 của HTML, JS, PCK, WASM nén, kiểm tra con trỏ khi mở bảng, di chuyển và đọc ván v2 sau F5. Hồ sơ trình duyệt đóng sau mỗi lần chạy.
+
+## Bản Web và giới hạn
+
+Bản xuất Linux dùng Node.js 24.22.3 và Web không luồng. SHA-256 cục bộ của `index.pck` là `11c0858e854d313487737e7f46ae1388605dbc390f92d957da11f30cae1d63bc`. Đối chiếu bản công khai theo chính tệp do GitHub Actions phát hành, vì lần xuất khác có thể thay đổi dữ liệu đóng gói.
+
+Các bài thử không đo FPS trên Windows hoặc GPU rời, không đánh giá chất lượng âm thanh bằng tai và chưa đo một lượt chơi tay liên tục 2–3 giờ. Mốc thời lượng vẫn là mục tiêu thiết kế.

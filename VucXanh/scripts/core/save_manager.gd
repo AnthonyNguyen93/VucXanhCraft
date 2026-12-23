@@ -136,6 +136,12 @@ static func _is_valid_save_dict(val: Variant) -> bool:
 		return false
 	if not _is_inventory(d.get("bag"), GameConfig.BAG_SLOT_COUNT) or not _is_inventory(d.get("chest", []), GameConfig.LARGE_CHEST_SLOT_COUNT):
 		return false
+	var rewards = d.get("quest_rewards", {})
+	if not rewards is Dictionary:
+		return false
+	for claimed in rewards.values():
+		if not claimed is bool:
+			return false
 	var survival = d.get("survival")
 	if not (survival is Dictionary) or not (d.get("unlocked_gear", {}) is Dictionary):
 		return false

@@ -1188,22 +1188,26 @@ func spawn_default_world_items() -> void:
 		["starter_wood", "driftwood", 3, Vector3(-9.8, 0.0, 1.55), -1.0],
 		["starter_stone", "stone", 1, Vector3(-8.25, 0.0, 1.35), -1.0],
 		["starter_fiber", "plant_fiber", 2, Vector3(-7.15, 0.0, 1.76), -1.0],
-		# Destination 1: Shallow Lagoon Rescue Boat (~4.4m)
-		["mod_rescue", "cutter_module", 1, GameConfig.RESCUE_BOAT_POS + Vector3(0.2, 0.65, 0.1), -1.0],
-		["cu_rescue_1", "copper_scrap", 3, GameConfig.RESCUE_BOAT_POS + Vector3(-1.4, -0.3, 1.2), -1.0],
-		["cu_rescue_2", "copper_scrap", 3, GameConfig.RESCUE_BOAT_POS + Vector3(1.5, -0.3, -1.1), -1.0],
-		["rb_rescue", "rubber", 3, GameConfig.RESCUE_BOAT_POS + Vector3(-0.8, -0.2, -1.4), -1.0],
-		# Reef Arch & Grotto salvage
-		["qz_arch_1", "quartz_crystal", 2, Vector3(28.8, 0.0, -3.2), -1.0],
-		["qz_arch_2", "quartz_crystal", 2, Vector3(31.2, 0.0, 5.2), -1.0],
-		["cu_arch", "copper_scrap", 2, Vector3(33.5, 0.0, -2.8), -1.0],
+		# Scatter wreckage on the approach to the hull. Resolve the height
+		# against the seabed just like the other pickups, keeping save IDs.
+		["mod_rescue", "cutter_module", 1, Vector3(21.0, 0.0, -2.0), -1.0],
+		["cu_rescue_1", "copper_scrap", 3, Vector3(22.45, 0.0, -1.6), -1.0],
+		["cu_rescue_2", "copper_scrap", 3, Vector3(25.6, 0.0, -2.6), -1.0],
+		["rb_rescue", "rubber", 3, Vector3(24.0, 0.0, -1.62), -1.0],
+		# Keep quartz in the swim lane clear of both arch pillars.
+		["qz_arch_1", "quartz_crystal", 2, Vector3(27.65, 0.0, -1.05), -1.0],
+		["qz_arch_2", "quartz_crystal", 2, Vector3(29.4, 0.0, 3.1), -1.0],
+		["cu_arch", "copper_scrap", 2, Vector3(34.35, 0.0, -1.05), -1.0],
 		["cor_arch_1", "coral_sample", 2, Vector3(27.5, 0.0, 3.8), -1.0],
 	]
 	for p in pickups:
 		var pos: Vector3 = p[3]
-		var py := pos.y if pos.y < -0.5 else get_terrain_height(pos.x, pos.z) + 0.22
-		if String(p[0]).begins_with("qz_") or String(p[0]).begins_with("cu_arch") or String(p[0]).begins_with("cor_"):
-			py = get_terrain_height(pos.x, pos.z) + 0.24
+		var clearance := 0.22
+		match String(p[1]):
+			"quartz_crystal", "coral_sample": clearance = 0.24
+			"copper_scrap", "rubber": clearance = 0.09
+			"cutter_module": clearance = 0.15
+		var py := get_terrain_height(pos.x, pos.z) + clearance
 		var it := PickupItem.new()
 		it.name = "Pickup_" + String(p[0])
 		it.configure_pickup(String(p[0]), String(p[1]), int(p[2]), float(p[4]))

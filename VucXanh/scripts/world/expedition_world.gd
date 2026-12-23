@@ -334,7 +334,7 @@ func spawn_loot(parent: Node3D, items: Array[PickupItem]) -> void:
 		["survey_fruit", "coconut", 2, _ground(GameConfig.NORTHEAST_ISLAND + Vector2(-6, 2))],
 		["survey_rocks", "stone", 3, _ground(GameConfig.NORTHEAST_ISLAND + Vector2(5, -1))],
 		["observatory_water", "clean_water", 2, _ground(GameConfig.SOUTH_ISLAND + Vector2(3, -3))],
-		["cave_left_crystal", "deep_crystal", 1, _ground(Vector2(184.2, 40.8))],
+		["cave_left_crystal", "deep_crystal", 1, _ground(Vector2(185.0, 42.25))],
 		["reef_rubber", "rubber", 2, _ground(Vector2(91, 29))],
 		["outer_reef_rubber", "rubber", 3, _ground(Vector2(102, 32))],
 		["shallow_recon_rubber", "rubber", 2, _ground(Vector2(47.9, 3.6))],
@@ -627,6 +627,14 @@ func deploy_buoy(at: Vector3) -> void:
 
 func drop_cache(at: Vector3, items: InventoryContainer, priority: bool = false) -> void:
 	var location := Vector3(at.x, maxf(0.32, world.get_terrain_height(at.x, at.z) + 0.27), at.z) if priority else (Vector3(at.x, 0.23, at.z) if at.y < 0.0 else at)
+	# A single death can leave both the core and a bag at the same spot.
+	# Separate older overlapping saves here too, when load_state restores them.
+	var step := Vector3.RIGHT if location.x < 0 else Vector3.LEFT
+	for i in caches.size():
+		if not caches.any(func(other: ExpeditionMarker) -> bool: return location.distance_to(other.position) < 0.9):
+			break
+		location += step
+		location.y = maxf(location.y, world.get_terrain_height(location.x, location.z) + 0.27)
 	var prompt := "[E] Thu hồi Lõi tín hiệu" if priority else "[E] Lấy lại túi đồ trôi"
 	var tint := Color("#F3E078") if priority else Color("#E4A874")
 	var cache := _prop_marker("recovery", prompt, location, tint, Vector3(0.62, 0.46, 0.52))

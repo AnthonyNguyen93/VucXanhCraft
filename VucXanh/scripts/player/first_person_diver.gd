@@ -442,6 +442,13 @@ func set_paused(paused: bool) -> void:
 
 
 func set_modal_open(open_now: bool) -> void:
+	if not open_now and is_instance_valid(recovery_cache):
+		var storage := recovery_cache.get_meta("storage") as InventoryContainer
+		if storage.is_empty_all():
+			world_ref.expedition.caches.erase(recovery_cache)
+			recovery_cache.collision_layer = 0
+			recovery_cache.queue_free()
+		recovery_cache = null
 	is_modal_open = open_now
 	if open_now:
 		_cut_requires_release = _cut_button_held()
@@ -667,6 +674,10 @@ func try_dismantle_targeted() -> Dictionary:
 	if not (current_target is PlacedPiece) or world_ref == null:
 		return {"ok": false, "reason": "Hãy nhìn vào mảnh nhà hoặc trạm cần tháo."}
 	var p := current_target as PlacedPiece
+	if p.uid == "starter_chest":
+		var reason := "Rương có sẵn chỉ có thể di dời [V]."
+		status_toast.emit(reason)
+		return {"ok": false, "reason": reason}
 	if p.piece_id in ["chest", "large_chest"] and not chest.is_empty_all():
 		var chest_count := 0
 		for op in world_ref.placed_pieces:
@@ -1361,25 +1372,33 @@ func _get_waypoints() -> Array[Dictionary]:
 	var pos := Vector2(global_position.x, global_position.z)
 	var home := Vector2(-8.8, -3.4) - pos
 	if is_submerged or home.length() >= 10.0:
-		markers.append({"name": "Chòi", "offset": home})
+		markers.append({"name": "Chòi", "offset": home, "priority": 1})
 	# Starter chest + O2 sources are always findable (Dot 7).
 	if bag.get_total_weight_kg() >= bag.max_weight_kg * 0.85 and not is_submerged:
 		var chest_piece := nearest_chest_piece()
-		var chest_pos := Vector2(chest_piece.global_position.x, chest_piece.global_position.z) if chest_piece != null else Vector2(-12.6, -1.0)
-		markers.append({"name": "Rương đồ (cất đồ)", "offset": chest_pos - pos})
+		if chest_piece != null:
+			var chest_pos := Vector2(chest_piece.global_position.x, chest_piece.global_position.z)
+			markers.append({"name": "Rương đồ (cất đồ)", "offset": chest_pos - pos, "priority": 2})
 	var o2_low := survival.get_total_o2_seconds() < survival.get_max_total_o2_seconds() * 0.45
 	if is_submerged or o2_low:
 		var vents: Array[Vector2] = [GameConfig.HOME_VENT_POS, Vector2(ExpeditionWorld.REEF_VENT.x, ExpeditionWorld.REEF_VENT.z)]
+		if world_ref != null and not world_ref.legacy_route and unlocked_gear.has("deep_suit"):
+			var cave := world_ref.expedition.cave_vent
+			vents.append(Vector2(cave.x, cave.z))
 		var nearest := vents[0]
 		for vent in vents:
 			if (vent - pos).length() < (nearest - pos).length():
 				nearest = vent
-		markers.append({"name": "Bọt khí O2", "offset": nearest - pos})
+		markers.append({"name": "Bọt khí O2", "offset": nearest - pos, "priority": 3 if is_submerged else 1})
 	if not is_submerged and survival.tank_air_seconds < survival.max_tank_air_seconds * 0.45:
+		var pump_offset := Vector2.INF
 		for piece in world_ref.placed_pieces if world_ref != null else []:
 			if is_instance_valid(piece) and piece.piece_id == "air_pump":
-				markers.append({"name": "Trạm bơm O2", "offset": Vector2(piece.global_position.x, piece.global_position.z) - pos})
-				break
+				var offset := Vector2(piece.global_position.x, piece.global_position.z) - pos
+				if offset.length_squared() < pump_offset.length_squared():
+					pump_offset = offset
+		if pump_offset.is_finite():
+			markers.append({"name": "Trạm bơm O2", "offset": pump_offset, "priority": 3})
 	var spring := Vector2(GameConfig.FRESHWATER_SPRING_POS.x, GameConfig.FRESHWATER_SPRING_POS.z) - pos
 	if not is_submerged and spring.length() < 36.0:
 		markers.append({"name": "Suối", "offset": spring})
@@ -1400,7 +1419,9 @@ func _get_waypoints() -> Array[Dictionary]:
 					break
 		for cache in exp.caches:
 			if not (cache.get_meta("storage") as InventoryContainer).is_empty_all():
-				markers.append({"name": "Phao Lõi tín hiệu" if cache.get_meta("priority", false) else "Túi trôi", "offset": Vector2(cache.position.x, cache.position.z) - pos})
+				var core := bool(cache.get_meta("priority", false))
+				markers.append({"name": "Phao Lõi tín hiệu" if core else "Túi trôi",
+					"offset": Vector2(cache.position.x, cache.position.z) - pos, "priority": 2 if core else 0})
 	elif unlocked_gear.has("dive_cutter") or (is_submerged and wreck.length() < 24.0):
 		markers.append({"name": "Tàu đắm", "offset": wreck})
 	return markers
@@ -1447,9 +1468,35 @@ func serialize_all() -> Dictionary:
 	}
 
 
+func reset_session_state() -> void:
+	# Starting again from Pause must not carry over a nearly due autosave,
+	# a strike, or the previous game's unfinished relocation.
+	_relocate_backup.clear()
+	if build_mode_active:
+		cancel_build_mode()
+	selected_build_id = "foundation"
+	build_yaw_deg = 0.0
+	_autosave_timer = 0.0
+	_quest_check_timer = 0.0
+	_chest_tutorial_shown = false
+	_bag_full_toast_shown = false
+	_depth_warned = false
+	_depth_gate_toast = 0.0
+	_o2_guide_toast = 0.0
+	_catch_cooldown = 0.0
+	_sting_push = Vector3.ZERO
+	strike_time = 0.0
+	fast_active = false
+	recovery_cache = null
+	current_target = null
+	current_prompt = ""
+	reset_cutting()
+
+
 func deserialize_all(data: Dictionary) -> void:
 	if data.is_empty():
 		return
+	reset_session_state()
 	var p_arr: Array = data.get("pos", [-15.4, 0.9, 3.2])
 	global_position = Vector3(float(p_arr[0]), float(p_arr[1]), float(p_arr[2]))
 	rotation.y = float(data.get("yaw", deg_to_rad(-72.0)))
@@ -1460,9 +1507,6 @@ func deserialize_all(data: Dictionary) -> void:
 	unlocked_gear = (data.get("unlocked_gear", {}) as Dictionary).duplicate()
 	survival.deserialize(data.get("survival", {}))
 	custom_respawn_uid = String(data.get("custom_respawn_uid", ""))
-	fast_active = false
-	reset_cutting()
-	recovery_cache = null
 	_apply_gear_upgrades()
 	bag.from_array(data.get("bag", []))
 	var stored_chest: Array = data.get("chest", [])
@@ -1473,7 +1517,6 @@ func deserialize_all(data: Dictionary) -> void:
 	quest.wreck_hatch_cut = bool(data.get("wreck_hatch_cut", false))
 	quest.signal_repaired = bool(data.get("signal_repaired", false))
 	quest.claimed_rewards = (data.get("quest_rewards", {}) as Dictionary).duplicate()
-	_sync_quest_stage()
 	collected_pickup_uids.clear()
 	for u in data.get("collected_uids", []):
 		collected_pickup_uids[String(u)] = true
@@ -1513,6 +1556,7 @@ func deserialize_all(data: Dictionary) -> void:
 			if is_instance_valid(wi) and wi.interact_kind in ["item", "fixture"] and collected_pickup_uids.has(wi.uid):
 				wi.mark_collected()
 
+	_sync_quest_stage()
 	var eq := int(data.get("equipped_slot", 0))
 	if eq == 1:
 		equip_torch(bool(data.get("torch_lit", false)))
@@ -1522,6 +1566,9 @@ func deserialize_all(data: Dictionary) -> void:
 		select_harvest_tool(eq)
 	else:
 		select_empty_hand()
+	if equipped_slot == 4 or GameConfig.TOOL_SLOTS.has(equipped_slot):
+		torch_lit = bool(data.get("torch_lit", false))
+		dive_light.visible = torch_lit
 	sync_dive_state()
 	_emit_state()
 
@@ -1646,7 +1693,11 @@ func recipe_lock_reason(recipe: Dictionary, context_station: String = "") -> Str
 
 
 func transfer_storage(id: String, withdrawing: bool, slot: int, quantity: int) -> Dictionary:
-	if not near_station(id) or (id == "recovery" and not withdrawing):
+	if id not in ["chest", "raft", "recovery"]:
+		return {"ok": false, "reason": "Kho không hợp lệ."}
+	if id == "recovery" and not withdrawing:
+		return {"ok": false, "reason": "Chỉ có thể lấy đồ từ túi thu hồi."}
+	if not near_station(id):
 		return {"ok": false, "reason": station_reason(id)}
 	if id == "raft" and not withdrawing and slot >= 0 and slot < bag.slots.size() and bag.slots[slot].get("item_id") == "signal_core":
 		return {"ok": false, "reason": "Giữ Lõi tín hiệu trong túi để mang về đảo."}
@@ -1661,7 +1712,11 @@ func transfer_storage(id: String, withdrawing: bool, slot: int, quantity: int) -
 # Dot 8: one-button store/take everything (quick_transfer only moved raw
 # resources and was labelled so vaguely the player never found it).
 func transfer_all(id: String, withdraw: bool = false) -> Dictionary:
-	if not near_station(id) or (id == "recovery" and not withdraw):
+	if id not in ["chest", "raft", "recovery"]:
+		return {"ok": false, "reason": "Kho không hợp lệ."}
+	if id == "recovery" and not withdraw:
+		return {"ok": false, "reason": "Chỉ có thể lấy đồ từ túi thu hồi."}
+	if not near_station(id):
 		return {"ok": false, "reason": station_reason(id)}
 	var storage := storage_for(id)
 	var source := storage if withdraw else bag
@@ -1678,11 +1733,13 @@ func transfer_all(id: String, withdraw: bool = false) -> Dictionary:
 	if moved > 0:
 		sound_cue.emit("chest_take" if withdraw else "chest_store")
 		_emit_state()
-		return {"ok": true, "moved": moved}
+		return {"ok": true, "moved": moved, "partial": not source.is_empty_all()}
 	return {"ok": false, "reason": "Không còn món nào chuyển được (túi/rương đã đầy hoặc đã trống)."}
 
 
 func quick_transfer(id: String, withdraw: bool = false) -> Dictionary:
+	if id not in ["chest", "raft", "recovery"]:
+		return {"ok": false, "reason": "Kho không hợp lệ."}
 	if not near_station(id):
 		return {"ok": false, "reason": station_reason(id)}
 	var storage := storage_for(id)
@@ -1751,32 +1808,46 @@ func _sync_quest_stage() -> void:
 	var stage := String(quest.compute_objective(placed, bag, chest, unlocked_gear).get("id", "build_camp"))
 	var idx := QuestModel.STAGE_ORDER.find(stage)
 	for i in maxi(idx, 0):
-		quest.claimed_rewards[QuestModel.STAGE_ORDER[i]] = true
+		# Old saves lack a reward history. Preserve explicitly pending rewards.
+		quest.claimed_rewards.get_or_add(QuestModel.STAGE_ORDER[i], true)
 	_last_quest_stage = stage
 
 
 func _check_quest_rewards() -> void:
 	var placed: Array = world_ref.placed_pieces if world_ref != null else []
 	var stage := String(quest.compute_objective(placed, bag, chest, unlocked_gear).get("id", "build_camp"))
-	if stage == _last_quest_stage:
-		return
 	var from_idx := QuestModel.STAGE_ORDER.find(_last_quest_stage)
 	var to_idx := QuestModel.STAGE_ORDER.find(stage)
 	_last_quest_stage = stage
-	if from_idx < 0 or to_idx <= from_idx:
-		return
-	for i in range(from_idx, to_idx):
-		var done_stage: String = QuestModel.STAGE_ORDER[i]
-		if quest.claimed_rewards.has(done_stage) or not QuestModel.REWARDS.has(done_stage):
+	if from_idx >= 0:
+		for i in range(from_idx, to_idx):
+			quest.claimed_rewards.get_or_add(QuestModel.STAGE_ORDER[i], false)
+
+	# false means earned but awaiting space. Commit the entire bundle or
+	# retry next tick, even after a reload or a change of objective.
+	for done_stage: String in quest.claimed_rewards:
+		if quest.claimed_rewards[done_stage] or not QuestModel.REWARDS.has(done_stage):
+			continue
+		if not _grant_reward(QuestModel.REWARDS[done_stage]):
+			if from_idx >= 0 and to_idx > from_idx:
+				status_toast.emit("Túi và rương đầy. Dọn chỗ để tự nhận thưởng nhiệm vụ.")
 			continue
 		quest.claimed_rewards[done_stage] = true
-		for item_id in QuestModel.REWARDS[done_stage]:
-			var qty := int(QuestModel.REWARDS[done_stage][item_id])
-			if not bool(bag.add_item(item_id, qty).get("ok", false)):
-				chest.add_item(item_id, qty)
 		status_toast.emit("Hoàn thành nhiệm vụ: %s · Thưởng %s" % [String(QuestModel.STAGE_TITLES.get(done_stage, done_stage)), QuestModel.reward_text(done_stage)])
 		sound_cue.emit("craft")
-	_emit_state()
+		_emit_state()
+
+
+func _grant_reward(items: Dictionary) -> bool:
+	var trial_bag := bag.copy()
+	var trial_chest := chest.copy()
+	for item_id: String in items:
+		var qty := int(items[item_id])
+		if not trial_bag.add_item(item_id, qty)["ok"] and not trial_chest.add_item(item_id, qty)["ok"]:
+			return false
+	bag.from_array(trial_bag.to_array())
+	chest.from_array(trial_chest.to_array())
+	return true
 
 
 func try_harvest() -> bool:

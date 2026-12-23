@@ -29,6 +29,8 @@ func _run() -> void:
 	_check(board.contains("Bọt khí O2") and board.contains("42 m") and board.contains("Rương đồ"), "Quest board explains O2 sources, 42 m gate and starter chest")
 	_check(main.hud._quest_board_backdrop.visible, "Quest board is shown on new game")
 
+	main.hud.dismiss_quest_board()
+
 	# 4. Starter chest exists at the shelter and quest camp skips chest step.
 	var starter: PlacedPiece = null
 	for p in world.placed_pieces:

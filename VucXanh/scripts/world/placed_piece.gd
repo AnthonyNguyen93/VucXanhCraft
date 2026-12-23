@@ -58,6 +58,8 @@ func is_station() -> bool:
 func get_prompt_text() -> String:
 	match piece_id:
 		"chest":
+			if uid == "starter_chest":
+				return "[E] Mở Rương đồ  ·  [V] Dời"
 			return "[E] Mở Rương đồ  ·  [V] Dời  [X] Tháo"
 		"large_chest":
 			return "[E] Mở Kho đồ lớn  ·  [V] Dời  [X] Tháo"

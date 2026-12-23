@@ -108,7 +108,7 @@ func remove_item(item_id: String, qty: int) -> bool:
 
 
 func remove_at(slot_idx: int, qty: int = 1) -> bool:
-	if slot_idx < 0 or slot_idx >= slots.size() or slots[slot_idx].is_empty():
+	if qty <= 0 or slot_idx < 0 or slot_idx >= slots.size() or slots[slot_idx].is_empty():
 		return false
 	var have := int(slots[slot_idx]["qty"])
 	if have < qty:

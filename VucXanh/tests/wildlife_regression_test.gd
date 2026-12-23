@@ -6,6 +6,7 @@ func _run() -> void:
 	var main := (load("res://scenes/main.tscn") as PackedScene).instantiate() as MainScene
 	root.add_child(main)
 	main.start_new_game()
+	main.hud.dismiss_quest_board()
 	var d := main.diver
 	var w := main.world
 	var exp := w.expedition

@@ -49,10 +49,12 @@ func _ready() -> void:
 
 
 func start_new_game() -> void:
-	diver.autosave_enabled = true
+	# Keep the cursor available across both title → board and pause → board.
+	hud.show_quest_board()
 	diver.set_paused(false)
 	hud.hide_title_screen()
-	diver.set_modal_open(false)
+	diver.autosave_enabled = true
+	diver.reset_session_state()
 	world.clear_placed_pieces()
 	# Starter chest (Dot 7): ready at the shelter so a full bag can be
 	# emptied from minute one; quest camp step then only needs deck+fire.
@@ -71,9 +73,6 @@ func start_new_game() -> void:
 	diver.unlocked_gear.clear()
 	diver.collected_pickup_uids.clear()
 	diver.custom_respawn_uid = ""
-	diver.recovery_cache = null
-	diver.fast_active = false
-	diver.reset_cutting()
 	diver.global_transform = world.get_spawn_transform()
 	diver.velocity = Vector3.ZERO
 	diver.pitch = 0.0
@@ -82,8 +81,6 @@ func start_new_game() -> void:
 	diver.sync_dive_state()
 	diver.select_empty_hand()
 	diver._sync_quest_stage()
-	hud.show_quest_board()
-	hud.show_toast("Rương đồ có sẵn cạnh chòi — túi đầy thì cất vào đó [E]. [Tab] Túi đồ · [B] Xây dựng · WASD di chuyển", 6.0)
 	_on_diver_state_changed(diver.get_hud_state())
 
 
@@ -112,6 +109,8 @@ func continue_saved_game() -> void:
 
 
 func _on_save_requested(is_auto: bool) -> void:
+	# F5 and the victory autosave can precede the half-second quest tick.
+	diver._check_quest_rewards()
 	if SaveManager.save_state(diver.serialize_all()):
 		if not is_auto:
 			hud.show_toast("Đã lưu tiến trình.", 2.5)

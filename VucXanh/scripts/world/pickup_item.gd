@@ -201,18 +201,44 @@ func _build_item_visual() -> void:
 			t.outer_radius = 0.26
 			mi.mesh = t
 			mat = load("res://assets/materials/mat_uw_rock_far.tres")
-		"quartz_crystal":
+		"clean_water":
+			var bottle := CylinderMesh.new()
+			bottle.top_radius = 0.095
+			bottle.bottom_radius = 0.13
+			bottle.height = 0.50
+			bottle.radial_segments = 10
+			mi.mesh = bottle
+			mat = load("res://assets/materials/mat_barrel_teal.tres")
+			_add_prop_box(Vector3(0, 0.29, 0), Vector3(0.15, 0.10, 0.15), "mat_coral_orange")
+			_add_prop_box(Vector3.ZERO, Vector3(0.21, 0.13, 0.21), "mat_canvas_cream")
+		"battery":
+			var cell := BoxMesh.new()
+			cell.size = Vector3(0.42, 0.54, 0.30)
+			mi.mesh = cell
+			mat = load("res://assets/materials/mat_barrel_teal.tres")
+			for side in [-1.0, 1.0]:
+				_add_prop_box(Vector3(0.12 * side, 0.31, 0), Vector3(0.09, 0.10, 0.12), "mat_fish_silver")
+				_add_prop_box(Vector3(0, 0.21 * side, 0), Vector3(0.46, 0.055, 0.34), "mat_lantern_warm")
+		"components":
+			var board := BoxMesh.new()
+			board.size = Vector3(0.61, 0.16, 0.43)
+			mi.mesh = board
+			mat = load("res://assets/materials/mat_wreck_bay_frame.tres")
+			_add_prop_box(Vector3(-0.12, 0.12, 0), Vector3(0.20, 0.09, 0.23), "mat_barrel_teal")
+			for i in 3:
+				_add_prop_box(Vector3(0.15, 0.12, (i - 1) * 0.13), Vector3(0.15, 0.08, 0.055), "mat_lantern_warm")
+		"quartz_crystal", "deep_crystal":
 			var p := CylinderMesh.new()
 			p.top_radius = 0.02
 			p.bottom_radius = 0.16
-			p.height = 0.48
+			p.height = 0.66 if item_id == "deep_crystal" else 0.48
 			p.radial_segments = 6
 			mi.mesh = p
 			mat = load("res://assets/materials/mat_jelly_glow.tres")
 			for side in [-1.0, 1.0]:
 				var shard := MeshInstance3D.new()
 				shard.mesh = p
-				shard.material_override = load("res://assets/materials/mat_uw_rock_mid.tres")
+				shard.material_override = load("res://assets/materials/mat_lantern_warm.tres") if item_id == "deep_crystal" else load("res://assets/materials/mat_uw_rock_mid.tres")
 				shard.scale = Vector3(0.61, 0.65, 0.61)
 				shard.position = Vector3(side * 0.11, -0.10, 0.02)
 				shard.rotation.z = side * -0.36

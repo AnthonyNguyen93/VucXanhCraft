@@ -182,7 +182,7 @@ func hide_title_screen() -> void:
 	_title_backdrop.visible = false
 	if _diver != null:
 		_diver.title_input_locked = false
-		_diver.set_modal_open(false)
+		_diver.set_modal_open(_quest_board_backdrop.visible)
 
 
 func set_pause_visible(vis: bool) -> void:
@@ -305,7 +305,14 @@ func apply_state(st: Dictionary) -> void:
 	var yaw := float(st.get("yaw_deg", 0.0))
 	_compass_label.text = "·   │   %s   %03d°   │   ·" % [_cardinal_vi(yaw), posmod(roundi(yaw), 360)]
 	var markers: Array[String] = []
-	for marker: Dictionary in st.get("waypoints", []):
+	var waypoints: Array = st.get("waypoints", []).duplicate()
+	waypoints.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var pa := int(a.get("priority", 0))
+		var pb := int(b.get("priority", 0))
+		return pa > pb if pa != pb else a["offset"].length_squared() < b["offset"].length_squared())
+	for marker: Dictionary in waypoints:
+		if markers.size() >= 3:
+			break
 		var offset: Vector2 = marker["offset"]
 		var bearing := fposmod(rad_to_deg(atan2(offset.x, -offset.y)), 360.0)
 		var turn := wrapf(bearing - yaw, -180.0, 180.0)
@@ -338,7 +345,7 @@ func apply_state(st: Dictionary) -> void:
 	# 4. Build Mode Bar along top-center (zero overlap with centered hand or crosshair!)
 	var b_active := bool(st.get("build_active", false))
 	_build_panel.visible = b_active
-	_look_hint.visible = not b_active and bool(st.get("look_fallback", false))
+	_look_hint.visible = not b_active and not _quest_board_backdrop.visible and bool(st.get("look_fallback", false))
 	_look_hint_label.text = "Bấm vào cảnh để lấy lại chuột" if st.get("recover_mouse", false) else "Nhìn: giữ chuột phải kéo hoặc dùng phím mũi tên"
 	if b_active:
 		_build_controls.text = "Bấm để chọn · Kéo chuột phải để nhìn · [T] Về ngắm · [R] Xoay · [B] Đóng" if st.get("build_cursor", false) else "Cuộn: chọn · [T] Mở con trỏ · [R] Xoay · Chuột trái: đặt · [B/Esc] Đóng"
@@ -549,6 +556,8 @@ func _build_compact_hud() -> void:
 	compass_rows.add_child(_compass_label)
 	_waypoint_label = _make_label("", 13, Color("#9CE6D8"), true)
 	_waypoint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_waypoint_label.clip_text = true
+	_waypoint_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_waypoint_label.hide()
 	compass_rows.add_child(_waypoint_label)
 	_look_hint = _make_panel(Color("#102C3A"), Color(0.24, 0.68, 0.66, 0.52), 0.78)
@@ -1004,21 +1013,33 @@ func _build_victory_overlay(root: Control) -> void:
 
 
 func show_quest_board() -> void:
-	# Non-modal on purpose: the world keeps running behind the board and
-	# the first key/click dismisses it, so pointer-lock flow is untouched.
-	_quest_board_backdrop.visible = true
+	_quest_board_backdrop.show()
+	_toast_timer = 0.0
+	_toast_panel.hide()
+	_diver.set_modal_open(true)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if _quest_board_backdrop != null and _quest_board_backdrop.visible:
-		if event is InputEventMouseButton and event.pressed:
-			_quest_board_backdrop.visible = false
+func dismiss_quest_board() -> void:
+	if not _quest_board_backdrop.visible:
+		return
+	_quest_board_backdrop.hide()
+	_diver.arm_look_grace()
+	_diver.set_modal_open(false)
+	show_toast("Rương đồ cạnh chòi [E] · [Tab] Túi đồ · [B] Xây dựng · WASD Di chuyển", 6.0)
+
+
+func _input(event: InputEvent) -> void:
+	if _quest_board_backdrop == null or not _quest_board_backdrop.visible:
+		return
+	# Receive the press before the full-screen Control consumes it. Request
+	# pointer lock in the same user gesture and never use it to attack.
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		dismiss_quest_board()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		dismiss_quest_board()
+		if event.keycode in [KEY_ESCAPE, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 			get_viewport().set_input_as_handled()
-		elif event is InputEventKey and event.pressed:
-			_quest_board_backdrop.visible = false
-			# Only movement keys are swallowed; J/Tab/B/Esc still reach the game.
-			if event.keycode in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
-				get_viewport().set_input_as_handled()
 
 
 func _build_quest_board_overlay(root: Control) -> void:
@@ -1039,12 +1060,8 @@ func _build_quest_board_overlay(root: Control) -> void:
 	var msg := _make_label(QuestModel.board_text(), 14, Color("#F8F2E4"), false)
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(msg)
-	var cb := DiveTheme.button("Đã rõ — bắt đầu dựng trại", true)
-	cb.pressed.connect(func():
-		_quest_board_backdrop.visible = false
-		if _diver != null:
-			_diver.arm_look_grace()
-	)
+	var cb := DiveTheme.button("Bắt đầu dựng trại  [Enter]", true)
+	cb.pressed.connect(dismiss_quest_board)
 	col.add_child(cb)
 
 

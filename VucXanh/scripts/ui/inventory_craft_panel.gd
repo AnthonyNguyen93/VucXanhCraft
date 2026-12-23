@@ -212,7 +212,11 @@ func _show_items(box: InventoryContainer, in_chest: bool) -> void:
 # button in the detail column (Nam could not work out how to store items).
 func _show_storage_columns() -> void:
 	var store_name := "Khoang bè" if _active_tab == "raft" else ("Túi thu hồi" if _active_tab == "recovery" else "Rương đồ")
-	_list.add_child(_wrapped("KÉO một món từ cột TÚI ĐỒ thả sang cột %s để CẤT. Kéo ngược lại để LẤY về túi. Bấm vào món cũng chuyển cả chồng." % store_name.to_upper()))
+	var recovery := _active_tab == "recovery"
+	var hint := "KÉO một món giữa TÚI ĐỒ và %s, hoặc bấm để chuyển cả chồng." % store_name.to_upper()
+	if recovery:
+		hint = "Kéo từ TÚI THU HỒI sang TÚI ĐỒ hoặc bấm để lấy cả chồng."
+	_list.add_child(_wrapped(hint + " Giữ Shift và bấm để chuyển 1 món."))
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
 	_list.add_child(actions)
@@ -229,8 +233,8 @@ func _show_storage_columns() -> void:
 	columns.add_theme_constant_override("separation", 12)
 	_list.add_child(columns)
 	_drop_panels.clear()
-	_storage_column(columns, _diver.bag, false, "TÚI ĐỒ — kéo sang phải để CẤT →")
-	_storage_column(columns, _diver.storage_for(_active_tab), true, "%s — kéo sang trái để ← LẤY" % store_name.to_upper())
+	_storage_column(columns, _diver.bag, false, "TÚI ĐỒ" if recovery else "TÚI ĐỒ   → CẤT")
+	_storage_column(columns, _diver.storage_for(_active_tab), true, "%s   ← LẤY" % store_name.to_upper())
 
 
 func _storage_column(parent: HBoxContainer, box: InventoryContainer, in_chest: bool, heading: String) -> void:
@@ -255,7 +259,14 @@ func _storage_column(parent: HBoxContainer, box: InventoryContainer, in_chest: b
 		occupied += 1
 		var spec: Dictionary = GameConfig.ITEMS[entry["item_id"]]
 		var arrow := "← " if in_chest else "→ "
+		if not in_chest and _active_tab == "recovery":
+			column.add_child(_wrapped("%s   ×%d" % [spec["name"], entry["qty"]]))
+			continue
 		var button := StorageItemButton.new()
+		button.add_theme_font_override("font", load(DiveTheme.UI_FONT))
+		button.add_theme_font_size_override("font_size", 14)
+		button.clip_text = true
+		button.custom_minimum_size.y = 35
 		button.panel_ref = self
 		button.slot_index = index
 		button.from_chest = in_chest
@@ -263,16 +274,16 @@ func _storage_column(parent: HBoxContainer, box: InventoryContainer, in_chest: b
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.icon = DiveTheme.icon(spec["icon"])
 		button.add_theme_constant_override("icon_max_width", 25)
-		button.tooltip_text = "Kéo sang túi để lấy cả chồng, hoặc bấm để lấy" if in_chest else "Kéo sang rương để cất cả chồng, hoặc bấm để cất"
+		button.tooltip_text = "%s · Bấm chuyển cả chồng · Shift + bấm chuyển 1 món" % spec["name"]
 		column.add_child(button)
 	if occupied == 0:
-		column.add_child(DiveTheme.label("(trống — kéo đồ thả vào đây)", 14, DiveTheme.MIST))
+		column.add_child(DiveTheme.label("Trống", 14, DiveTheme.MIST))
 
 
 func _storage_item_clicked(from_chest: bool, slot_index: int) -> void:
-	_selected_slot = slot_index
-	_selected_chest = from_chest
-	_show_result(_diver.transfer_storage(_active_tab, from_chest, slot_index, -1), "Đã lấy về túi." if from_chest else "Đã cất vào kho — túi đã trống thêm chỗ.")
+	var amount := 1 if Input.is_key_pressed(KEY_SHIFT) else -1
+	var result := _diver.transfer_storage(_active_tab, from_chest, slot_index, amount)
+	_show_result(result, result["reason"])
 
 
 func _begin_storage_drag(button: StorageItemButton) -> void:
@@ -281,7 +292,7 @@ func _begin_storage_drag(button: StorageItemButton) -> void:
 		return
 	var entry: Dictionary = box.slots[button.slot_index]
 	var spec: Dictionary = GameConfig.ITEMS[entry["item_id"]]
-	var data := {"type": "storage_item", "from_chest": button.from_chest, "slot_index": button.slot_index, "item_id": entry["item_id"], "qty": entry["qty"]}
+	var data := {"type": "storage_item", "station": _active_tab, "from_chest": button.from_chest, "slot_index": button.slot_index, "item_id": entry["item_id"], "qty": entry["qty"]}
 	var preview := HBoxContainer.new()
 	var icon := TextureRect.new()
 	icon.texture = DiveTheme.icon(spec["icon"])
@@ -298,7 +309,18 @@ func _can_drop_storage(data: Variant, target_in_chest: bool) -> bool:
 	if not (data is Dictionary):
 		return false
 	var d := data as Dictionary
-	return String(d.get("type", "")) == "storage_item" and bool(d.get("from_chest", false)) != target_in_chest and _diver != null and _diver.near_station(_active_tab)
+	if not visible or _active_tab not in ["chest", "raft", "recovery"] or _diver == null or not _diver.near_station(_active_tab):
+		return false
+	if d.get("type") != "storage_item" or d.get("station", _active_tab) != _active_tab or d.get("from_chest") != (not target_in_chest):
+		return false
+	if target_in_chest and _active_tab == "recovery":
+		return false
+	var slot := int(d.get("slot_index", -1))
+	var source := _diver.bag if target_in_chest else _diver.storage_for(_active_tab)
+	if slot < 0 or slot >= source.slots.size() or source.slots[slot].is_empty():
+		return false
+	var entry := source.slots[slot]
+	return entry["item_id"] == d.get("item_id") and entry["qty"] == d.get("qty")
 
 
 func _drop_storage(data: Variant, target_in_chest: bool) -> bool:
@@ -307,10 +329,9 @@ func _drop_storage(data: Variant, target_in_chest: bool) -> bool:
 		return false
 	var d := data as Dictionary
 	var from_chest := bool(d["from_chest"])
-	_selected_slot = int(d["slot_index"])
-	_selected_chest = from_chest
-	_show_result(_diver.transfer_storage(_active_tab, from_chest, int(d["slot_index"]), -1), "Đã lấy về túi." if from_chest else "Đã cất vào kho — túi đã trống thêm chỗ.")
-	return true
+	var result := _diver.transfer_storage(_active_tab, from_chest, int(d["slot_index"]), -1)
+	_show_result(result, result["reason"])
+	return result["ok"]
 
 
 func _highlight_drop_panel(active: Variant) -> void:
@@ -321,12 +342,18 @@ func _highlight_drop_panel(active: Variant) -> void:
 
 
 func _show_storage_detail() -> void:
-	_detail.add_child(DiveTheme.label("Cách cất đồ", 20))
-	_detail.add_child(_wrapped("1. Túi sắp đầy thì đi theo mốc 'Rương đồ (cất đồ)' trên la bàn về chòi."))
-	_detail.add_child(_wrapped("2. Tới gần rương (trong 3,5 m) rồi bấm [E] để mở, hoặc [Tab] rồi chọn tab Rương đồ."))
-	_detail.add_child(_wrapped("3. Kéo món từ cột TÚI ĐỒ thả sang cột RƯƠNG ĐỒ để cất, kéo ngược lại để lấy. Bấm món cũng chuyển cả chồng, hoặc dùng 'Cất tất cả' / 'Lấy tất cả' ở trên."))
-	_detail.add_child(_wrapped("Túi hiện tại: %.1f / %.1f kg. Đồ trong rương không tính vào sức chứa của túi." % [_diver.bag.get_total_weight_kg(), _diver.bag.max_weight_kg]))
-	_detail.add_child(_wrapped("Đóng rương bằng [Tab] hoặc [Esc]."))
+	match _active_tab:
+		"recovery":
+			_detail.add_child(DiveTheme.label("Lấy lại đồ", 20))
+			_detail.add_child(_wrapped("Túi thu hồi chỉ cho lấy đồ. Vật phẩm còn lại vẫn ở đây nếu bạn đóng túi. Khi lấy hết đồ, phao sẽ biến mất."))
+		"raft":
+			_detail.add_child(DiveTheme.label("Khoang bè", 20))
+			_detail.add_child(_wrapped("Khoang có 8 ô riêng. Lõi tín hiệu phải ở trong túi để mang về đảo."))
+		_:
+			_detail.add_child(DiveTheme.label("Cách cất đồ", 20))
+			_detail.add_child(_wrapped("Đứng trong vòng 3,5 m quanh rương rồi bấm [E]. Kéo sang phải để cất, kéo sang trái để lấy."))
+	_detail.add_child(_wrapped("Nếu túi quá nặng để lấy cả chồng, giữ Shift và bấm vào món cần lấy."))
+	_detail.add_child(_wrapped("Đóng bằng [Tab] hoặc [Esc]."))
 
 
 func _show_item_detail() -> void:
@@ -358,11 +385,6 @@ func _show_item_detail() -> void:
 		_detail.add_child(_wrapped("Mang tới Bếp lửa để nướng chín."))
 	else:
 		_detail.add_child(_wrapped("Nguyên liệu xây dựng hoặc chế tạo."))
-	if _active_tab in ["chest", "raft", "recovery"] and _diver.near_station(_active_tab) and (_active_tab != "recovery" or _selected_chest):
-		for amount: int in [1, -1]:
-			var verb := "Lấy" if _selected_chest else "Cất"
-			_action("%s %s" % [verb, "1 món" if amount == 1 else "cả chồng"], func():
-				_show_result(_diver.transfer_storage(_active_tab, _selected_chest, _selected_slot, amount), "Đã chuyển vật phẩm."))
 	if int(entry["qty"]) > 1 and _diver.near_station(_active_tab):
 		_action("Chia đôi chồng", func():
 			_show_result({"ok": box.split_slot(_selected_slot), "reason": "Cần một ô trống để chia chồng."}, "Đã chia đôi chồng."))
@@ -432,6 +454,8 @@ func _action(text: String, callback: Callable) -> Button:
 
 func _show_result(result: Dictionary, success: String) -> void:
 	var ok := bool(result.get("ok", false))
+	if ok and result.get("partial", false):
+		success = "Đã chuyển %d chồng. Còn món chưa chuyển được." % result["moved"]
 	_feedback.text = success if ok else String(result.get("reason", "Không thể thực hiện thao tác này."))
 	_feedback.add_theme_color_override("font_color", DiveTheme.SEA if ok else DiveTheme.CORAL)
 	refresh()

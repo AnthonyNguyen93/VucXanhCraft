@@ -73,6 +73,7 @@ function prepareSite(dist) {
   writeFileSync(htmlPath, html);
   writeFileSync(join(dist, 'index.wasm-gzip.bin'), wasmGzip);
   unlinkSync(wasmPath);
+  copyFileSync(join(toolDirectory, 'audit-no-pointer-lock.html'), join(dist, 'audit-no-pointer-lock.html'));
   for (const name of ['godot-license.txt', 'godot-third-party.txt']) {
     copyFileSync(join(toolDirectory, 'licenses', name), join(dist, name));
   }
