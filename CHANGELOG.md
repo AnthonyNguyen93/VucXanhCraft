@@ -4,6 +4,8 @@
 
 ## 28/12/2026 · Lặn theo cửa vào và trở về với Lõi tín hiệu
 
+[PR #12](https://github.com/AnthonyNguyen93/VucXanhCraft/pull/12) đã hợp nhất vào `main` tại [`5feeb69`](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/5feeb69aeb195e4e771cc682d3e4effdce999dff). Mã nguồn [`1c88ebf`](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/1c88ebfe72a6a07b087e890f2bcacff4d5737c91) được [xuất và triển khai](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52221736706) lên `gh-pages` tại [`592a8fb`](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/592a8fbc052ee9e5a7c6bdc4aad41eacd6e73159). [GitHub Pages](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52221819226) và [kiểm tra trực tiếp bằng Chrome](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52221736706/job/161489291766) đều thành công.
+
 ### Thay đổi trong game
 
 - La bàn và bản đồ đặt mốc lặn ngoài cửa Nam của Tàu Hàng và cửa Tây của Hang Ngầm. Vào khoang, mục tiêu chuyển sang bản vẽ rồi sang chốt thoát. Khi mang lõi dưới trần hang, hướng dẫn chỉ đường về Tây trước khi trồi lên.

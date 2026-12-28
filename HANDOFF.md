@@ -4,6 +4,10 @@
 
 ## Trạng thái
 
+[PR #12](https://github.com/AnthonyNguyen93/VucXanhCraft/pull/12) đã hợp nhất vào `main` tại [`5feeb69`](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/5feeb69aeb195e4e771cc682d3e4effdce999dff). Mã nguồn [`1c88ebf`](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/1c88ebfe72a6a07b087e890f2bcacff4d5737c91) được [xuất và triển khai](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52221736706) lên `gh-pages` tại [`592a8fb`](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/592a8fbc052ee9e5a7c6bdc4aad41eacd6e73159). [GitHub Pages](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52221819226) và [kiểm tra trực tiếp bằng Chrome](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52221736706/job/161489291766) đều thành công.
+
+Cây tệp Git của commit hợp nhất trùng nhánh đã kiểm tra. Lần ghi kết quả phát hành sau đó chỉ cập nhật tài liệu. Bắt đầu công việc tiếp theo từ `main`.
+
 Đã đi từ Chơi mới đến sửa tháp với bình lớn và bình cơ bản. Thử thêm một ván bình cơ bản bỏ lỡ lần nạp khí lúc về, mức oxy thấp nhất chỉ còn 0,28 đơn vị. Mỗi lượt đều tự kiếm nguyên liệu, mở hai cửa Tàu Hàng, lấy lõi trong hang, đưa về đảo, nhận đủ bảy phần thưởng và chuyển sang chơi tự do. Không nạp tệp có sẵn. Các lượt chơi dùng điều khiển theo kịch bản trong Godot. Người tự khám phá sẽ mất thời gian khác.
 
 Kho [AnthonyNguyen93/VucXanhCraft](https://github.com/AnthonyNguyen93/VucXanhCraft) trước đây mang tên `AnthonyNguyen93/Game-Promts`. Nhánh công việc `feat/vucxanh-visual-playtest` được cập nhật từ `main` tại `2b99dfa` sau PR #11. Mốc Web trước đợt này là `b52e353`.

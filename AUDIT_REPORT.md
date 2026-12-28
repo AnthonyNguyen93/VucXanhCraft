@@ -154,6 +154,21 @@ node VucXanh/tools/check-web.cjs VucXanh/build/web-audit http://127.0.0.1:4177/
 
 ## Kiểm chứng Web và giới hạn
 
+[PR #12](https://github.com/AnthonyNguyen93/VucXanhCraft/pull/12) đã hợp nhất vào `main` tại [`5feeb69`](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/5feeb69aeb195e4e771cc682d3e4effdce999dff). Mã nguồn [`1c88ebf`](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/1c88ebfe72a6a07b087e890f2bcacff4d5737c91) được [xuất và triển khai](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52221736706) lên `gh-pages` tại [`592a8fb`](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/592a8fbc052ee9e5a7c6bdc4aad41eacd6e73159). [GitHub Pages](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52221819226) và [kiểm tra trực tiếp bằng Chrome](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52221736706/job/161489291766) đều thành công.
+
+Chrome trên GitHub Actions mở [game công khai](https://anthonynguyen93.github.io/VucXanhCraft/) bằng hồ sơ mới. Trình duyệt nhận đúng bốn tệp dưới đây, khởi động game, đóng bảng đầu ván, di chuyển và ghi ván v2 bằng F5 vào IndexedDB. Bài thử đọc lại vị trí và rương khởi đầu, kết thúc với `WEB PASS` và không có lỗi trình duyệt. Đã so SHA-256 của từng phản hồi với nội dung cùng tệp trên nhánh phát hành.
+
+| Tệp | HTTP | SHA-256 của bản công khai |
+| --- | ---: | --- |
+| `index.html` | 200 | `14046cf93b9ddf179f1ecd69fc6fa3fb921f3d374993babb84a28934f3774f10` |
+| `index.js` | 200 | `ccfa65f05509599b5aabf7e0ba6debd0a367576125d6cb83d0d089426a3b3972` |
+| `index.pck` | 200 | `7a7a1554b64943d77d87c27010b5a525ad4c3bc781ebec7c7daea75d68af200d` |
+| `index.wasm-gzip.bin` | 200 | `40bf0caf55796cf82c9e68b92c8286b5e6495ebb31d4bd09b1f6b07dc99cfc95` |
+
+Đối chiếu gói PCK xuất cục bộ với bản trên Pages cho thấy cùng 316 đường dẫn nội bộ. Cả 24 script đã biên dịch trùng từng byte. Chỉ `main.scn` khác 4 byte trong trường `node_ids`, nên hai gói có SHA-256 khác nhau. Mọi tệp còn lại do trình xuất cục bộ tạo đều khớp bản phát hành. Bảng trên dùng chính các tệp GitHub Actions đã đưa lên Web.
+
+Cây tệp tại commit hợp nhất và nhánh đã kiểm tra trùng nhau tại `22fd1603fe57525c93bf612c26f10a222843f5ca`. Lần cập nhật sau hợp nhất chỉ ghi nhận kết quả trong ba tài liệu.
+
 Xuất bằng Godot 4.7.2, WebGL 2 không luồng. Chromium mở bản cục bộ ở 960 × 540. HTML, JS, PCK và WebAssembly nén trả HTTP 200 và trùng SHA-256 với bản xuất. Bài thử mở Chơi mới, kiểm tra bảng không khóa con trỏ, bấm vào cảnh, đi bằng W và lưu F5. Đọc IndexedDB thấy ván v2, rương khởi đầu và nhân vật đã di chuyển. Không có lỗi trình duyệt.
 
 Đường chơi tự động mất khoảng 9 phút 35 giây mô phỏng vì biết trước đích và công thức. Kết quả không ước lượng thời gian người mới khám phá, không chứng minh mốc 2–3 giờ, không đo FPS trên GPU rời hay Windows và không đánh giá âm thanh bằng tai. Các lượt trọn tuyến dùng Godot trên Linux. Bài kiểm tra trình duyệt tập trung vào khởi động, thao tác và lưu ván.
