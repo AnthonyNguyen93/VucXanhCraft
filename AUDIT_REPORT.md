@@ -20,9 +20,11 @@ Bắt đầu trong Chrome với hồ sơ trống. Bài chơi tự động đọc
 ## Kiểm tra v1.2
 
 - [Lượt công khai đầu tiên](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52260224641) trên `be60f55` đã qua xác tàu, dựng trại, giúp bác Bảy, đóng bến, câu 5 mẻ, nướng 4 phần, may buồm và sang Hòn Mầm. Mai nhận đủ đồ. Sau lời đáp, nhật ký đánh dấu “Vượt biển và đón Mai” 1/1 và chỉ ra thuyền. An về đến Bãi Trăng lúc 07 giờ ngày 4.
-
+- [Lượt có hướng dẫn cảm ứng](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52260884475) trên `2dab986` về được Bãi Trăng. Sau lượt này đã sửa lời nhắc cũ của Bảy còn xuất hiện bên dưới mục tiêu về thuyền.
+- [Lượt cuối trên trang công khai](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52261480131/job/161616188038) với mã `11da0d9` và bản phát hành `ed3a538` đã qua cả hai lần giao. Tại chương 4, lời đáp của Mai hiển thị không bị che, nhật ký ghi “Mai đã nhận đủ đồ” thay cho lời nhờ cũ. Theo chỉ dẫn ra thuyền, An về tới Bãi Trăng lúc 07 giờ ngày 4. Không có lỗi trình duyệt.
+- Trên bản cuối, một ván mới dùng thao tác chạm trong Chromium mô phỏng 390 × 844 đã gặp Mai, giao đồ, lên thuyền về và thấy chỉ dẫn chế lao tre. Ảnh chụp từ tệp đóng gói chạy trên máy gồm [lời đáp của Mai](HoangDao/docs/mai-tra-loi.png) và [nhật ký đã cập nhật](HoangDao/docs/nhat-ky-gap-mai.png).
 - Đạt 29/29 bài kiểm tra, gồm 3 lượt mô phỏng trọn 15 chương. Bản thử trên máy đi từ ván mới đến lúc Mai nhận đồ và chỉ đường về.
-- Chrome mở tệp đã đóng gói ở khổ máy tính và điện thoại mô phỏng. Đã kiểm tra chuyển động bìa, chế độ giảm chuyển động, điều khiển, lưu và tải lại. Không tải tài nguyên phụ. Chưa thử trên điện thoại thật.
+- [Kiểm tra hai game trên GitHub Pages](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52261480131/job/161616187677) nhận HTTP 200 và đúng từng byte của bản Hoang Đảo `ed3a538`. Chrome mở tệp đã đóng gói ở khổ máy tính và điện thoại mô phỏng. Đã kiểm tra chuyển động bìa, chế độ giảm chuyển động, điều khiển, lưu và tải lại. Không tải tài nguyên phụ. Vực Xanh tại trang gốc mở WebGL, di chuyển và lưu thành công. Chưa thử trên điện thoại thật.
 - Nạp và lưu lại 30 bản lưu thử từ v1.0 và v1.1, mỗi phiên bản 15 mốc. Sau khi mở lại, chương, thời gian, đồ đạc, bộ đếm nhiệm vụ và trang bị đều khớp. Thử riêng với ván mới khi kiểm tra hành trình.
 - [HTML tự chứa](HoangDao/dist/Hoang-Dao-v1.html) có 4.001.426 byte. SHA-256 là `c6bc5b6bbe441fd85051c589e70ad6a59a8eb339b30a3272490d4f8121361e48`. So với `11487bf`, nhánh `gh-pages` chỉ thay `HoangDao/index.html`.
 
