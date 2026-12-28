@@ -54,6 +54,18 @@ async function play(mobile) {
   console.log('HTTP 200',url,html.length,'bytes verified');
   await p.waitForSelector('#actions .primary',{timeout:10000});
   console.log('Game title',await p.title(),await p.locator('#version').innerText());
+  await shot('title');
+  const alpha=()=>p.locator('#breeze').evaluate(c=>{
+    const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+    let sum=0;for(let i=3;i<p.length;i+=4)sum+=p[i];
+    return sum;
+  });
+  await sleep(260);const frame=await alpha();await sleep(400);
+  assert.ok(frame>0&&frame!==await alpha(),'title foreground changes with time');
+  await p.emulateMedia({reducedMotion:'reduce'});await sleep(300);
+  assert.equal(await alpha(),0,'reduced motion disables the animated foreground');
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  console.log('Title animation and reduced motion passed');
   const metrics=await p.evaluate(async()=>{
     await document.fonts.ready;
     const marker=performance.now();

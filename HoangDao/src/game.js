@@ -98,7 +98,7 @@ export class Game {
     let found,best=Infinity;
     for(const o of this.objects) {
       if(Math.abs(o.x-this.p.x)>220||Math.abs(o.y-this.p.y)>220||!this.visible(o))continue;
-      if(o.kind==='animal'&&o.type!=='crab')continue;
+      if(o.kind==='animal'&&(o.type!=='crab'||!this.weapon))continue;
       const d=dist(this.p,o);
       if(d>range(o))continue;
       const score=d-(o.kind==='node'?0:15)+(o.id==='wreck'&&this.stat('wreck')?120:0);
@@ -171,7 +171,7 @@ export class Game {
   }
   craft(key,n=1) {
     const tool=TOOLS[key], recipe=RECIPES[key];
-    if(!(tool||recipe)||![1,3,5,10].includes(n))return false;
+    if(!(tool||recipe)||![1,2,3,4,5,10].includes(n))return false;
     if(tool&&(this.stat(key)||n!==1))return false;
     const need=this.requires((tool||recipe)[4]);
     if(need)return this.say(need);

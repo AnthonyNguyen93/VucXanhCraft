@@ -28,6 +28,7 @@ kbd{font:700 11px Dao,sans-serif;color:#ece8cc;padding:2px 6px;border-radius:5px
 #world,#title,#hud,#shade{position:fixed;inset:0;width:100%;height:100%}
 #world{display:block;touch-action:none;cursor:crosshair}
 #title{background:#165c68 url('assets/cover.webp') center center/cover no-repeat;display:flex;align-items:center}
+#breeze{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mist{position:absolute;inset:0;background:linear-gradient(90deg,#001e27a1,#06292e61 32%,transparent 62%),linear-gradient(0deg,#0723266e,transparent 23%)}
 #titlebar{position:absolute;right:max(26px,env(safe-area-inset-right));top:max(24px,env(safe-area-inset-top));display:flex;gap:10px}
 .titlebox{position:relative;margin-left:5.5vw;text-align:center;display:flex;flex-direction:column;align-items:center;text-shadow:0 3px 13px #061a1dd6;animation:arrive .6s ease-out}

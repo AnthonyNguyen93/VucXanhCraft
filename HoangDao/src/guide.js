@@ -1,9 +1,29 @@
 import { BUILD, TOOLS, RECIPES, ITEMS, UPGRADES } from './data.js';
-import { island, shore } from './world.js';
+import { ISLANDS, dist, island, shore } from './world.js';
 
 // Use the actual gates, costs and inventory for both the journal and the HUD.
 // A recommendation never spends materials. It leads to a station or a recipe.
 export const BERTH={x:2632,y:3865,name:'Bãi đóng thuyền',size:24};
+// Each island has a continuous shoreline around its centre. If a direct
+// walk cuts across a bay, bend the route inland until both legs are dry.
+export function inlandTurn(start,end){
+  const dry=(a,b)=>{
+    const n=Math.ceil(dist(a,b)/10);
+    for(let i=1;i<n;i++){
+      const f=i/n;
+      if(shore(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f)<6)return false;
+    }
+    return true;
+  };
+  if(dry(start,end))return null;
+  const [cx,cy]=ISLANDS[island(start.x,start.y)];
+  for(let i=1;i<10;i++){
+    const f=i/10;
+    const via={x:(start.x+end.x)*.5*(1-f)+cx*f,y:(start.y+end.y)*.5*(1-f)+cy*f};
+    if(dry(start,via)&&dry(via,end))return via;
+  }
+  return {x:cx,y:cy};
+}
 export const departureSteps=[
   ['wreck','Nhặt túi đồ ở xác tàu'],
   ['axe','Chế rìu đá'],
@@ -36,7 +56,7 @@ export function focusStep(g) {
   if(g.s.ending)return item('Tiếp tục dựng xóm','panel journal 4','Tìm cờ đỏ và khôi phục các công trình trên đảo.');
   if(g.s.done&&g.s.chapter===2&&g.stat('boat'))return point(g.building('pier'),'Lên thuyền đến Hòn Mầm','Chọn Đến Hòn Mầm tại bến. An qua đêm trên thuyền, mở chương 4 khi cập bờ.');
   if(g.s.done)return point(g.building('home'),'Về nhà ngủ để sang chương '+(g.s.chapter+2),'Dùng E ở nhà, chọn Ngủ đến sáng. Bạn cũng có thể ở lại làm việc đến bình minh.');
-  const plan=(id,visited=new Set())=>{
+  const plan=(id,visited=new Set(),quantity=1,purpose='')=>{
     if(visited.has(id))return null;
     visited.add(id);
     const build=BUILD[id],tool=TOOLS[id],recipe=RECIPES[id];
@@ -48,32 +68,44 @@ export function focusStep(g) {
       if(BUILD[requirement]||TOOLS[requirement])return plan(requirement,visited);
       if(g.site(requirement))return point(g.site(requirement),'Tìm '+g.site(requirement).name,'Gặp người ở vùng được đánh dấu.');
     }
-    const cost=tool?tool[2]:(build||recipe)[3],missing=ingredient(cost,visited);
+    const cost=tool?tool[2]:(build||recipe)[3];
+    // Plan a full batch for repeated early chores, including ingredients
+    // of the sail. Never round four needed items up to the generic ×5.
+    const batch=['rope','cloth','roast'].includes(id)?Math.min(5,quantity):1;
+    const total=Object.fromEntries(Object.entries(cost).map(([k,n])=>[k,n*batch]));
+    const task=(build||tool||recipe)[0]+(batch>1?' ×'+batch:'');
+    const missing=ingredient(total,visited,task);
     if(missing)return missing;
     if(id==='pier'&&shore(g.p.x,g.p.y)>330)return item('Đến bờ cát để đóng bến','berth','Theo dấu vàng tới Bãi Trăng, bấm B và chọn Bến thuyền. Dùng Đặt tự động để đặt sát mép nước.',BERTH);
     if(build)return item('Xây '+build[0].toLowerCase(),'focus '+id,build[4]);
-    return item(tool?'Chế '+tool[0].toLowerCase():recipe[0],'focus '+id,tool?tool[3]:'Đã đủ nguyên liệu. Chọn Chế tạo trong công thức được đánh dấu.');
+    if(tool)return item('Chế '+tool[0].toLowerCase(),'focus '+id,tool[3]);
+    const why=purpose?'Chuẩn bị cho '+purpose+'. ':'';
+    const detail=why+(batch>1?'Đã đủ nguyên liệu. Chọn “Làm đủ ×'+batch+'” trong ô đánh dấu.':'Chọn Chế tạo trong ô đánh dấu.');
+    return {...item(task,'focus '+id,detail),batch,total,purpose};
   };
-  const ingredient=(cost,visited=new Set())=>{
+  const ingredient=(cost,visited=new Set(),purpose='')=>{
     const need=Object.keys(cost).find(k=>(g.s.inv[k]||0)<cost[k]);
     if(!need)return null;
     const via=need==='meal'?'roast':need;
-    if(RECIPES[via])return plan(via,visited);
+    if(RECIPES[via])return plan(via,visited,cost[need]-(g.s.inv[need]||0),purpose);
     if(need==='coco'&&!g.stat('axe'))return plan('axe',visited);
     if(need==='ore'&&!g.stat('pick'))return plan('pick',visited);
     const source=g.supply(need);
     const text='Cần thêm '+(cost[need]-(g.s.inv[need]||0))+' '+ITEMS[need][0].toLowerCase();
     if(!source&&islandId)return point(g.site('spring'),'Về Đảo Trăng lấy vật liệu',text);
     if(!source)return item(text,'panel map','Tài nguyên mọc lại theo thời gian. Có thể đổi hàng ở bến.');
-    return point(source,text+' · '+source.name,text+'. '+(need==='crop'?'Gieo hạt, tưới và đóng bảng chờ cây lớn.':need==='fish'?'Thả cần tại bến, kéo khi phao vào vùng vàng.':'Đến dấu vàng rồi nhấn E hoặc chạm trực tiếp vào vật.'));
+    return point(source,text+' · '+source.name,text+(purpose?' cho '+purpose:'')+'. '+(need==='crop'?'Gieo hạt, tưới và đóng bảng chờ cây lớn.':need==='fish'?'Thả cần tại bến, kéo khi phao vào vùng vàng.':'Chọn Đi tới rồi nhấn E hoặc chạm trực tiếp vào vật.'));
   };
-  if(key==='wreck')return point(g.site('wreck'),'Nhặt túi đồ ở xác tàu','Đi theo dấu vàng bằng WASD hoặc chạm xác tàu. Tìm bác Bảy để sửa thuyền ra biển.');
+  if(key==='wreck')return point(g.site('wreck'),'Nhặt túi đồ ở xác tàu','Đi theo dấu vàng bằng WASD hoặc chọn Đi tới. Đến gần, nhấn E hoặc chạm xác tàu để nhặt túi.');
   if(g.s.chapter===3&&islandId===1&&!g.stat('mai')){
     const mai=g.site('mai');
     if(g.can(g.story.cost))return point(mai,'Đến gặp Mai','Tìm Mai ở giữa đảo rồi chọn Giao vật phẩm.');
-    const next=ingredient(g.story.cost);
+    const next=ingredient(g.story.cost,new Set(),'Mai');
     return {...next,label:next.label+' cho Mai'};
   }
+  if(g.s.chapter===3&&g.stat('mai')&&islandId===1)
+    return point(g.site('boat1'),'Về Đảo Trăng gặp lại Mai','Đến thuyền ở bờ tây rồi chọn Về Đảo Trăng. Tiếp tục dựng vườn ở xóm.');
+  if(key==='spring')return point(g.site('spring'),'Lấy nước ở suối Lưng Đồi','Tới suối rồi nhấn E để uống và lấy nước. Bác Bảy cần 2 nước, 4 quả rừng và 2 dây thừng.');
   if(key==='harvest'){
     const plot=g.supply('crop');
     if(!plot)return plan('plot');
@@ -88,9 +120,9 @@ export function focusStep(g) {
   if(key==='repair')return ingredient({wood:4,stone:3,rope:1})||point(g.marker(),goal[2],'Sửa từng công trình được đánh dấu.');
   if(g.story.cost&&key===(g.story.flag||g.story.receiver)){
     const receiver=g.site(g.story.receiver)||g.building(g.story.receiver);
-    return ingredient(g.story.cost)||point(receiver,goal[2],key==='boat'?'Tại bến chọn Lắp buồm và chất lương. Sau đó chọn Đến Hòn Mầm để tìm Mai.':'Đến nơi rồi chọn Giao vật phẩm.');
+    return ingredient(g.story.cost,new Set(),receiver?.name)||point(receiver,goal[2],key==='boat'?'Tại bến chọn Lắp buồm và chất lương. Sau đó chọn Đến Hòn Mầm để tìm Mai.':'Đến nơi rồi chọn Giao vật phẩm.');
   }
-  const action=plan(key?.startsWith('make:')?key.slice(5):key);
+  const action=key?.startsWith('make:')?plan(key.slice(5),new Set(),goal[1]-g.stat(key)):plan(key);
   if(action)return action;
   const destination=g.site(goal?.[3])||g.building(goal?.[3]);
   return point(['mine','boar'].includes(key)?g.marker():destination,goal[2],g.story.text);

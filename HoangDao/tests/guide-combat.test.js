@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../src/game.js';
 import { BUILD, DAY, STORY, TOOL_ART, TOOLS, WEAPONS } from '../src/data.js';
-import { focusStep, seaStep, BERTH } from '../src/guide.js';
-import { island, NODES } from '../src/world.js';
+import { focusStep, seaStep, BERTH, inlandTurn } from '../src/guide.js';
+import { island, NODES, shore } from '../src/world.js';
 
 function approach(g,o,dx=0){
   g.p.x=o.x-dx;g.p.y=o.y;
@@ -66,6 +66,7 @@ test('ready materials lead to a beach, fishing, cooking, sail, first crossing, M
   g.give(STORY[3].cost);const mai=g.site('mai');
   assert.equal(focusStep(g).target,mai);
   approach(g,mai);assert.ok(g.deliver(mai));assert.equal(g.stat('mai'),1);
+  assert.equal(focusStep(g).target,g.site('boat1'),'lead back before remote spear crafting');
   g.give(TOOLS.spear[2]);assert.ok(g.craft('spear'));
   const back=g.site('boat1');
   assert.equal(focusStep(g).target,back);assert.equal(seaStep(g).target,back);
@@ -151,4 +152,47 @@ test('bow fires at distant deer, hits after release, is weaker on boars and can 
   advance(g,.4);const a=target(g,'boar',300);
   assert.ok(g.attack(a));assert.ok(g.dodge());advance(g,1.15);assert.equal(a.hp,8);
   assert.ok(g.attack(a));advance(g,.8);assert.equal(a.hp,6);
+});
+
+test('prepare exactly what the pier, sail and campfire require, including a partially stocked bag',()=>{
+  const g=new Game();place(g,'home');place(g,'bench');place(g,'fire');
+  g.s.chapter=2;g.s.count.bay=1;g.s.tools.rod=true;
+  g.give({wood:18,rope:1,fiber:8});
+  assert.match(focusStep(g).detail,/1 sợi.+Bện dây ×3/);
+  g.give({fiber:1});
+  const parts=focusStep(g);
+  assert.equal(parts.action,'focus rope');assert.equal(parts.batch,3);
+  assert.deepEqual(parts.total,{fiber:9});
+  assert.ok(g.craft('rope',parts.batch));assert.equal(g.s.inv.rope,4);
+  g.give({cloth:1});
+  const pos=g.findSpace('pier');assert.ok(g.build('pier',pos.x,pos.y));
+  g.bump('catch',5);g.give({fish:5,wood:5});
+  assert.equal(focusStep(g).batch,4);assert.ok(g.craft('roast',4));
+  assert.equal(g.s.inv.meal,4);assert.equal(g.s.inv.fish,1);
+  g.give({fiber:25,cloth:2});
+  const cloth=focusStep(g);
+  assert.equal(cloth.purpose,'May buồm');assert.equal(cloth.batch,2);
+  assert.ok(g.craft('cloth',cloth.batch));assert.equal(g.s.inv.cloth,4);
+  assert.equal(focusStep(g).batch,3);assert.ok(g.craft('rope',3));
+  assert.equal(focusStep(g).action,'focus sail');
+  for(const count of [0,1.5,6,'2',Infinity])assert.equal(g.craft('rope',count),false);
+});
+
+test('an unarmed survivor never gets a hunt prompt in place of a nearby pickup',()=>{
+  const g=new Game();target(g,'crab',12);
+  assert.equal(g.nearby().type,'stick');
+  assert.ok(!g.attack());
+});
+
+test('the walking guide stays on land when a straight line crosses a bay',()=>{
+  const g=new Game(),start=g.byId('n378'),end=g.byId('n37');
+  const turn=inlandTurn(start,end);
+  assert.ok(turn);
+  for(const [a,b] of [[start,turn],[turn,end]]){
+    for(let i=0;i<=100;i++){
+      const t=i/100;
+      assert.ok(shore(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t)>1);
+    }
+  }
+  assert.equal(inlandTurn(g.p,g.site('wreck')),null);
 });

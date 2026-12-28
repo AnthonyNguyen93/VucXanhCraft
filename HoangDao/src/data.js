@@ -115,13 +115,13 @@ export const STORY = [
   },{
     name:'Con nước bạc', voice:'Bảy',
     text:'Trên hòn phía đông vẫn có người. Đóng bến trên cát sát biển. Câu 5 mẻ, nướng 4 phần cá rồi may buồm và đem nước đến bến. Cháu cứ kéo câu lúc phao vào vạch vàng. Bác lo phần lưới.',
-    goals:[['pier',1,'Đóng bến sát bờ biển'],['catch',5,'Kéo trúng 5 mẻ cá','shoal'],['make:roast',4,'Nướng 4 phần cá'],['boat',1,'Lắp buồm và trữ lương ở bến','pier']],
+    goals:[['pier',1,'Đóng bến sát bờ biển'],['catch',5,'Kéo trúng 5 mẻ cá','shoal'],['make:roast',4,'Nướng 4 phần cá'],['boat',1,'Lắp buồm và chất lương ở bến','pier']],
     receiver:'pier', cost:{sail:1,meal:4,water:3}, flag:'boat',
     end:'Bảy chỉ về những vệt nước màu hổ phách. “Qua dải này là Hòn Mầm. Khi nào về, cứ tìm con thuyền ở mé tây.”',
   },{
     name:'Chum hạt giống', voice:'Bảy',
     text:'Mai đang cứu vườn giống ở giữa Hòn Mầm. Cháu mang 4 lá thuốc, 2 vải và 3 dừa đến cho cô ấy. Thiếu vải thì hái bông trên đảo để dệt. Nhớ chế lao tre phòng thân.',
-    goals:[['spear',1,'Chế lao tre ở bàn mộc'],['mai',1,'Vượt biển và đón Mai','mai'],['tank',1,'Đặt bể hứng nước'],['plot',2,'Lập hai luống rau']],
+    goals:[['mai',1,'Vượt biển và đón Mai','mai'],['spear',1,'Chế lao tre ở bàn mộc'],['tank',1,'Đặt bể hứng nước'],['plot',2,'Lập hai luống rau']],
     receiver:'mai',cost:{herb:4,cloth:2,coco:3},
     end:'Mai mở chiếc chum men nâu. Trong đó có cả túi hạt và cuốn sổ của người giữ đèn, ướt mất nửa đầu.',
   },{

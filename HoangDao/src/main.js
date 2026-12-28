@@ -2,13 +2,15 @@ import { SAVE, BUILD, RECIPES, ITEMS, WEAPONS } from './data.js';
 import { Game, describe } from './game.js';
 import { dist, island, clamp, shore } from './world.js';
 import { Renderer, loadArt } from './render.js';
+import { titleScene } from './title.js';
 import { Sounds } from './audio.js';
-import { BERTH } from './guide.js';
+import { BERTH, focusStep, inlandTurn } from './guide.js';
 import { UI, $ } from './ui.js';
 
 import { launch, returnToPort } from './sea.js';
 import { finishWork } from './projects.js';
 
+const drawTitle=titleScene($('breeze'));
 const ui=new UI(),sound=new Sounds(),keys=new Set(),canvas=$('world');
 let game=null,renderer,ready,loading=false,saveText,pending,stick,axis={},hudAt=0,saveAt=0,last=0;
 const storage={
@@ -123,13 +125,21 @@ function command(spec){
       if(g.closeTo(target))g.interact(target);else ui.pin=target;
       break;
     }
+    case 'walk':{
+      const target=key==='berth'?BERTH:g.byId(key);
+      if(!target||g.s.voyage||target.kind==='animal'||island(target.x,target.y)!==island(g.p.x,g.p.y))break;
+      if(g.work||g.fishing){ui.toast('Hoàn thành hoặc dừng việc hiện tại trước.');break;}
+      ui.close();ui.pin=target;
+      ui.dest={x:target.x,y:target.y,guide:target,via:inlandTurn(g.p,target)};
+      break;
+    }
+    case 'stop':stopMoving();break;
     case 'berth':ui.close();ui.pin=BERTH;break;
     case 'focus':{
       const build=!!BUILD[key],recipe=RECIPES[key];
       const tab=WEAPONS[key]?3:recipe?(['fire','kitchen'].includes(recipe[4])?2:1):0;
       ui.pin=null;show(build?'build':'craft',tab);
-      const node=$('panel').querySelector('[data-key="'+key+'"]');
-      if(node){node.classList.add('focusCard');node.scrollIntoView({block:'center'});}
+      ui.focusRecipe(key);
       break;
     }
     case 'equip':if(g.equip(key))refresh();break;
@@ -167,7 +177,21 @@ function command(spec){
     case 'attack':if(!g.weapon)show('weapons');else g.attack();break;
     case 'dodge':g.dodge();break;
     case 'quick':g.quick(key);break;
-    case 'craft':if(g.craft(key,+arg)){ui.pin=null;refresh();if(!g.s.tools[key])ui.toast('Đã chế tạo.');}break;
+    case 'craft':{
+      const guided=$('panel').querySelector('.focusCard')?.dataset.key===key&&focusStep(g).action==='focus '+key;
+      if(g.craft(key,+arg)){
+        ui.pin=null;
+        const next=focusStep(g);
+        if(guided&&next.action!=='focus '+key){
+          ui.close();if(!g.s.done)ui.toast('Tiếp theo · '+next.label);
+        }else{
+          refresh();
+          if(guided)ui.focusRecipe(key);
+          if(!g.s.tools[key])ui.toast('Đã chế tạo.');
+        }
+      }
+      break;
+    }
     case 'eat':if(g.eat(key))ui.close();break;
     case 'build':prepareBuild(key);break;
     case 'move':prepareBuild(o.type,o);break;
@@ -184,7 +208,14 @@ function command(spec){
     case 'job':if(g.job(o,+key))refresh();break;
     case 'trade':if(g.trade(o,+key))refresh();break;
     case 'contract':if(g.contract(o,+key))refresh();break;
-    case 'deliver':if(g.deliver(o))ui.close();break;
+    case 'deliver':{
+      const welcome=(o.id==='mai'||o.id==='bay')&&!g.stat(o.id);
+      if(g.deliver(o)){
+        ui.close();ui.pin=null;
+        if(welcome)show('thanks',0,o.id);
+      }
+      break;
+    }
     case 'end':if(g.end(o,key))ui.close();break;
     case 'cast':if(g.cast(o))ui.close();break;
     case 'sail':if(g.travel(o,+key))ui.close();break;
@@ -280,11 +311,25 @@ canvas.addEventListener('pointercancel',stopMoving);
 function input(){
   const k=(...choices)=>Number(choices.some(x=>keys.has(x)));
   const manual={x:k('d','arrowright')-k('a','arrowleft')+(axis.x||0),y:k('s','arrowdown')-k('w','arrowup')+(axis.y||0),run:k('shift')||axis.run};
-  if(!ui.dest||manual.x||manual.y)return manual;
+  if(manual.x||manual.y)ui.dest=null;
+  if(!ui.dest)return manual;
   const t=ui.dest,p=game.s.voyage||game.p,d=dist(t,p);
   if(game.s.voyage){
     if(d<37){ui.dest=null;return {};}
     return {x:t.x-p.x,y:t.y-p.y,run:manual.run};
+  }
+  if(t.guide){
+    if(t.guide.id&&!game.visible(t.guide)){ui.dest=ui.pin=null;return {};}
+    if(t.via){
+      if(dist(p,t.via)>16)return {x:t.via.x-p.x,y:t.via.y-p.y,run:manual.run};
+      t.via=null;
+    }
+    if(d<(t.guide.kind?game.reach(t.guide)*.74:22)){
+      ui.dest=null;
+      if(!t.guide.kind)ui.pin=null;
+      ui.toast(t.guide.kind?'Đã tới · '+game.prompt(t.guide)+' (E)':'Đã tới bờ cát. Chọn Bến thuyền rồi Đặt tự động.');
+      return {};
+    }
   }
   if(t.kind&&!game.visible(t)){ui.dest=null;return {};}
   if(d<(t.kind?game.reach(t)*(t.kind==='animal'?.97:t.kind==='node'?.61:.81):6)){
@@ -292,7 +337,10 @@ function input(){
   }
   const x=t.x-p.x,y=t.y-p.y;
   if(shore(p.x+x/d*7,p.y+y/d*7)<0&&shore(p.x,p.y)<6){
-    ui.dest=null;show('departure');return {};
+    ui.dest=null;
+    if(t.guide)ui.toast('Vướng bờ biển. Đi vòng trên đất liền theo dấu vàng.');
+    else show('departure');
+    return {};
   }
   return {x,y,run:manual.run};
 }
@@ -308,7 +356,8 @@ window.addEventListener('resize',()=>{if(renderer){renderer.resize();if(game)ren
 function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.max(0,Math.min(.12,(now-last)*.001));last=now;
-  if(!game||ui.page||loading)return;
+  if(!game){drawTitle(now);return;}
+  if(ui.page||loading)return;
   const afloat=!!game.s.voyage;
   const move=input();
   if(!game.events.some(ev=>ev.type==='panel'))game.tick(dt,move);

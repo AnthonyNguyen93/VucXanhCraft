@@ -1,3 +1,16 @@
+# Hoang Đảo v1.2 · 28/12/2026
+
+[Chơi online](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/) · [Cách đóng thuyền](HoangDao/README.md#ra-biển-lần-đầu)
+
+- Màn hình đầu có sóng vào bãi, nắng phản chiếu, hải âu, đèn biển và gió thổi tóc, khăn của An. Hoạt cảnh dừng khi vào game, khi ẩn trang hoặc khi bật giảm chuyển động.
+- Nhật ký và Ra khơi có nút **Đi tới**. An đi bộ, có thể vòng qua vịnh và dừng trong tầm tương tác. Dùng **Chỉ đường** nếu muốn tự chọn lối đi.
+- Hải đồ giữ tên đích và chấm vị trí khi ghim. An không còn được nhắc săn cua lúc tay trống.
+- Khi bện dây, dệt vải và nướng cá theo nhiệm vụ, game cho biết số còn thiếu, nguyên liệu và mục đích. **Làm đủ** chế đúng lượng cho bước đó.
+- Bác Bảy và Mai có lời đáp khi nhận đồ. Nhiệm vụ gặp Mai đứng trước chế lao. Sau khi giao hàng trên Hòn Mầm, dấu vàng dẫn về thuyền bờ tây.
+- Giữ định dạng lưu và đường dẫn hiện tại. Thêm bài chơi từ ván mới đến gặp Mai trên GitHub Pages.
+
+---
+
 # Hoang Đảo v1.1 · 28/12/2026
 
 [Tải game](HoangDao/dist/Hoang-Dao-v1.html) · [Hướng dẫn ra khơi](HoangDao/README.md#ra-biển-lần-đầu) · [Kiểm thử](AUDIT_REPORT.md)

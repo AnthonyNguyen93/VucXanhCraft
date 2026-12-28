@@ -1,3 +1,28 @@
+# Hoang Đảo v1.2 · 28/12/2026
+
+## Từ Bãi Trăng đến Hòn Mầm
+
+[Chơi trực tuyến](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/) · [Mã kiểm tra hành trình](HoangDao/tools/play-to-mai.mjs) · [Bản phát hành be60f55](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/be60f5505b3f03bd6586112d71ecb15cbe195ddc)
+
+Bắt đầu trong Chrome với hồ sơ trống. Bài chơi tự động đọc nhật ký, nút bấm, chấm trên hải đồ và vạch phao câu được vẽ trên màn hình. Chỉ điều khiển bằng chuột và bàn phím. Không nạp tiến độ, đọc biến trò chơi, truyền tọa độ thế giới hoặc đổi tốc độ thời gian. Bài thử kiểm tra xem có thể hoàn thành hành trình bằng thông tin người chơi nhìn thấy. Cần quan sát thêm người mới để đo mức dễ hiểu thực tế.
+
+[Lượt đầu trên v1.1](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52258812116) mất dấu gần cây dừa khi nhãn che chấm. Sau khi cho bộ điều khiển đọc thêm chỉ dẫn trên màn hình, [lượt thứ hai](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52258992588) đã giao 4 lá thuốc, 2 vải và 3 dừa cho Mai. Tuyến cũ đi được nhưng có những điểm dễ gây nhầm.
+
+| Quan sát | Đã sửa trong v1.2 |
+|---|---|
+| Nhãn trên hải đồ đè chấm. Từ bờ vịnh, đi thẳng về dấu có thể vướng nước | Tách nhãn khỏi chấm. Trong nhật ký và Ra khơi, **Đi tới** đi vòng trên đất và dừng gần đích. **Chỉ đường** giữ quyền tự đi |
+| Đứng cạnh vật liệu lại được nhắc săn cua khi chưa có vũ khí | Bỏ gợi ý săn khi tay trống |
+| Chưa rõ cần bện, dệt hoặc nướng bao nhiêu để đi tiếp | Hiện số còn thiếu, mục đích và nút **Làm đủ**. Kiểm tra việc nướng 4 phần cá sau 5 mẻ câu |
+| Dễ chuyển sang chế lao trước khi gặp Mai, giao xong lại được chỉ đi tìm đá | Ưu tiên gặp Mai. Bảy và Mai xác nhận đã nhận đồ. Sau khi giao, chỉ đến thuyền bờ tây để về Đảo Trăng |
+
+## Kiểm tra trước khi xuất bản
+
+- Đạt 28/28 bài kiểm tra, gồm 3 lượt mô phỏng trọn 15 chương. Bản thử trên máy đi từ ván mới đến lúc Mai nhận đồ và chỉ đường về.
+- Chrome mở tệp đã đóng gói ở khổ máy tính và điện thoại mô phỏng. Đã kiểm tra chuyển động bìa, chế độ giảm chuyển động, điều khiển, lưu và tải lại. Không tải tài nguyên phụ. Chưa thử trên điện thoại thật.
+- [HTML tự chứa](HoangDao/dist/Hoang-Dao-v1.html) có 4.000.613 byte. SHA-256 là `3e5a60a044cb97c1c6fb1f49c006a4d8ff49743b7314cb1492bbf436eff9a1d9`. So với `11487bf`, nhánh `gh-pages` chỉ thay `HoangDao/index.html`.
+
+---
+
 # Hoang Đảo v1.1 · 28/12/2026
 
 Mốc đối chiếu là [v1.0 tại b972455](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/b97245582c42ed626a27e79057e2c39148c8e9ed). Phạm vi thay đổi gồm `HoangDao/` và tài liệu ở gốc trên `feat/hoang-dao-v1`. [Bản HTML](HoangDao/dist/Hoang-Dao-v1.html) có 3.989.085 byte, 10 ảnh WebP và 2 phông. SHA-256 là `6065b2499155a3c5431128ab7a0420b79f70c5587f901c19c380052d38531654`.

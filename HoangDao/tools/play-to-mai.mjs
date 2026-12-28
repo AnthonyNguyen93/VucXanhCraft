@@ -21,6 +21,7 @@ const open=()=>panel.isVisible();
 const folder=process.env.HOANG_CAPTURE;
 async function capture(name){
   if(!folder)return;
+  await pause(200);
   await mkdir(folder,{recursive:true});
   await page.screenshot({path:folder+'/'+name+'.png'});
 }
@@ -89,7 +90,7 @@ async function follow(){
     if(await open())break;
     if(distance<65){
       await key('j');
-      const next=await ui('#panel .hint button').innerText();
+      const next=await ui('#panel .hint button').first().innerText();
       await close();
       if(!/Chỉ đường|Tìm bãi đóng bến/.test(next))break;
     }
@@ -108,7 +109,8 @@ async function fish(){
 async function play(){
   const response=await page.goto(url,{timeout:60000});
   assert.equal(response.status(),200);
-  console.log('Game:',response.url(),flat(await ui('#version').innerText()));
+  const version=flat(await ui('#version').innerText());
+  console.log('Game:',response.url(),version);
   await button('Bắt đầu hành trình',ui('#actions')).click();
   await panel.waitFor({state:'visible',timeout:15000});
   let last='',repeat=0;
@@ -121,14 +123,19 @@ async function play(){
     await key('j');
     const hint=ui('#panel .hint');
     await hint.waitFor({state:'visible'});
-    const goal=flat(await hint.locator('h3').innerText()),action=flat(await hint.locator('button').innerText());
+    const goal=flat(await hint.locator('h3').innerText()),action=flat(await hint.locator('button').first().innerText());
     const detail=flat(await hint.locator('p').innerText());
     const label=goal+' → '+action;
     console.log(turn,label,detail.slice(0,140));
     repeat=label===last?repeat+1:0;last=label;
     if(repeat>=5)throw Error('Repeated instruction without progress: '+label);
+    if(action==='Đi tới'){
+      await button(action,hint).click();
+      await button('Dừng lại',ui('#prompt')).waitFor({state:'hidden',timeout:45000});
+      await pause(200);continue;
+    }
     if(/Chỉ đường|Tìm bãi đóng bến/.test(action)){
-      await hint.locator('button').click();await follow();continue;
+      await button(action,hint).click();await follow();continue;
     }
     await hint.locator('button').click();
     if(!await open()){
@@ -146,7 +153,9 @@ async function play(){
         await placing.click();
         await button('Đặt tự động',ui('#prompt')).click();
       }else{
-        await button('Chế tạo',card).click();
+        const batch=card.getByRole('button',{name:/^Làm đủ/});
+        if(await batch.isVisible())await batch.click();
+        else await button('Chế tạo',card).click();
         if(await open()&&(await panel.locator('h2').first().innerText())===title)await close();
       }
     }else if(await button('Ngủ đến sáng').isVisible()){
@@ -162,11 +171,28 @@ async function play(){
       console.log('Delivery:',flat(await panel.innerText()).slice(0,240));
       await capture('give-'+turn);await button('Giao vật phẩm').click();
       if(title==='Mai'){
-        await key('j');
+        if(await open()){
+          console.log('Mai:',flat(await panel.innerText()));
+          await capture('mai-reply');
+        }
+        await close();await key('j');
         const journal=flat(await panel.innerText());
         assert.match(journal,/đón Mai\s+1\s*\/\s*1/i);
         console.log('MAI PASS',journal.slice(0,650));
-        await capture('mai-complete');return;
+        await capture('mai-complete');
+        if(!version.endsWith('v1.1')){
+          assert.match(journal,/Về Đảo Trăng gặp lại Mai/);
+          assert.match(await ui('#climate').innerText(),/Hòn Mầm/);
+          await button('Đi tới',hint).click();
+          await button('Dừng lại',ui('#prompt')).waitFor({state:'hidden',timeout:45000});
+          await pause(200);await key('e');
+          await button('Về Đảo Trăng').click();
+          await pause(350);
+          const zone=flat(await ui('#climate').innerText());
+          assert.match(zone,/Bãi Trăng|Bãi Lưới|Thung Dương|Rừng tre|Vách Đỏ|Đồi Gió/);
+          console.log('RETURN PASS',zone);
+        }
+        return;
       }
     }else if(!/CHƯƠNG/.test(await panel.innerText())){
       throw Error('Unclear next action in '+title);

@@ -10,7 +10,7 @@ import { VOYAGES } from './sea.js';
 
 export const $=id=>document.getElementById(id);
 const titles={
-  departure:['Ra khơi','compass'],weapons:['Vũ khí','attack'],
+  thanks:['Gặp lại ở xóm','book'],departure:['Ra khơi','compass'],weapons:['Vũ khí','attack'],
   runs:['Hải trình','compass'],land:['Cập bến','compass'],
   bag:['Túi đồ','bag'],craft:['Chế tạo','craft'],build:['Xây dựng','build'],map:['Hải đồ','map'],
   journal:['Nhật ký','book'],menu:['Tạm dừng','menu'],help:['Cách chơi','help'],
@@ -44,7 +44,7 @@ const help=`<div class="stack">
   <div class="line">${icon('build')}<p><b>Dựng làng</b><br>Nhấn C để chế đồ, B để xây rồi chọn đất trống gần An. Mở công trình để di chuyển miễn phí. Bàn mộc và bếp mở công thức trong C ở mọi nơi.</p></div>
   <div class="line">${icon('heart')}<p><b>Sống sót</b><br>1 ăn, 2 uống, 3 hồi máu. Cũng có thể chạm thanh chỉ số. Hái quả, chặt dừa, lấy nước ở suối. Cạn thức ăn hay nước sẽ mất máu. Lửa và nhà giúp hồi phục.</p></div>
   <div class="line">${icon('attack')}<p><b>Đi săn</b><br>V mở Vũ khí. Chế dao phát từ gỗ, đá và sợi. F tấn công thú trong tầm, chạm trực tiếp để nhắm một con. Lao và đinh ba có thể chặn lợn rừng. Dùng Space để né đường lao màu đỏ. Khi kiệt sức, An trở về trại, mất tối đa một phần mỗi loại dừa, nước, quả và đồ nướng nếu chưa có kho.</p></div>
-  <div class="line">${icon('map')}<p><b>Đi biển</b><br>Nút Ra khơi luôn chỉ bước tiếp theo. Thả câu ở biểu tượng cá hoặc bến. Nhấn E khi phao chạy vào vùng vàng. Lắp buồm ở bến trong chương 3. Quay về từ thuyền ở bờ tây hai hòn đảo.</p></div>
+  <div class="line">${icon('map')}<p><b>Đi biển</b><br>Nút Ra khơi luôn chỉ bước tiếp theo. Chọn Đi tới để An đi bộ. Chọn Chỉ đường để tự đi theo dấu vàng. Thả câu ở biểu tượng cá hoặc bến. Nhấn E khi phao chạy vào vùng vàng. Lắp buồm ở bến trong chương 3. Quay về từ thuyền ở bờ tây hai hòn đảo.</p></div>
   <div class="line">${icon('book')}<p><b>Hành trình</b><br>J mở nhật ký. M mở bản đồ. Dấu thoi vàng chỉ đích. Gieo hạt và tưới từng luống, chờ 69 giây. Gặp dân làng để nhận hàng. Mở Khôi phục trong nhật ký để xây các điểm cắm cờ. Đến bến để tự lái thuyền làm hải trình. Một ngày dài 8 phút. Xong chương có thể ngủ ở nhà để sang ngày mới.</p></div>
   <div class="line">${icon('save')}<p><b>Lưu và tạm dừng</b><br>Esc đóng bảng hoặc tạm dừng. Game tự lưu trên trình duyệt. Xuất tệp từ menu trước khi đổi máy hoặc mở bằng đường dẫn khác.</p></div>
 </div>`;
@@ -109,7 +109,7 @@ export class UI {
     const subt=s.ending?'Chơi tự do':this.step.label;
     $('task').innerHTML=`<small>${icon('book')} ${s.ending?'Xóm Trăng':(s.chapter+1)+' · '+g.story.name}</small><div>${subt}${q&&q[1]>1&&q[0]!=='catch'&&g.stat(q[0])>0?' · '+g.stat(q[0])+'/'+q[1]:''}</div>`;
     const near=g.nearby(this.pin||this.step.target),f=g.fishing;
-    const msg=this.placing?btn('cancel','Hủy','close')+btn('place','Đặt tự động','build','primary'):
+    const msg=this.dest?.guide?btn('stop','Dừng lại','close'):this.placing?btn('cancel','Hủy','close')+btn('place','Đặt tự động','build','primary'):
       f||g.work?'':near?btn('interact','<kbd>E</kbd>'+g.prompt(near)):this.pin?btn('unpin','Bỏ ghim','close'):'';
     if(this.lastPrompt!==msg){$('prompt').innerHTML=msg;this.lastPrompt=msg;}
     if(f){
@@ -129,7 +129,16 @@ export class UI {
     const target=step.target,close=target?.id&&g.closeTo(target);
     const verb=step.action.startsWith('pin ')?'Chỉ đường':close?g.prompt(target):
       step.action.startsWith('focus ')?(BUILD[step.action.slice(6)]?'Mở xây dựng':'Mở công thức'):step.action==='berth'?'Tìm bãi đóng bến':'Xem ngay';
-    return `<div class="hint"><div class="eyebrow">Việc tiếp theo</div><h3>${step.label}</h3><p>${step.detail}</p>${btn(step.action,verb,close?'hand':'compass','primary')}</div>`;
+    const walk=target&&target.kind!=='animal'&&(step.action.startsWith('pin ')||step.action==='berth');
+    const button=btn(step.action,verb,close?'hand':'compass',walk?'':'primary');
+    const controls=walk?actions(btn('walk '+(target.id||'berth'),'Đi tới','run','primary'),button):button;
+    return `<div class="hint"><div class="eyebrow">Việc tiếp theo</div><h3>${step.label}</h3><p>${step.detail}</p>${controls}</div>`;
+  }
+  focusRecipe(key){
+    const card=$('panel').querySelector('[data-key="'+key+'"]');
+    if(!card)return;
+    card.classList.add('focusCard');
+    card.scrollIntoView({block:'center'});
   }
   suppliesForMai(g){
     if(g.s.chapter>3||g.stat('mai')||island(g.p.x,g.p.y))return '';
@@ -172,8 +181,15 @@ export class UI {
     if(tab===3)return nav+this.weapons(g);
     const info='<small>Chạm vào nguyên liệu còn thiếu để tìm nguồn. Thời gian dừng khi mở bảng.</small>';
     if(!tab)return nav+info+'<div class="grid">'+Object.keys(TOOLS).filter(k=>!WEAPONS[k]).map(k=>this.gearCard(g,k)).join('')+'</div>';
+    const step=focusStep(g);
     return nav+info+'<div class="grid">'+Object.entries(RECIPES).filter(([,r])=>['fire','kitchen'].includes(r[4])===(tab===2)).map(([key,r])=>{
       const need=g.requires(r[4]),cost=r[3],title=r[2]>1?r[0]+' ×'+r[2]:r[0];
+      if(step.action==='focus '+key&&step.batch>1){
+        const batch=step.batch,why=step.purpose?' cho '+step.purpose:'';
+        return '<div data-key="'+key+'" class="card">'+heading(step.label,itemArt(r[1],48))+
+          '<p>Tổng nguyên liệu'+why+'</p>'+this.cost(g,step.total)+
+          actions(btn('craft '+key+' '+batch,'Làm đủ ×'+batch,'craft','primary'),btn('craft '+key+' 1','Làm 1'))+'</div>';
+      }
       return '<div data-key="'+key+'" class="card">'+heading(title,itemArt(r[1],48))+'<p>Đang có '+amount(g.s.inv,r[1])+' '+ITEMS[r[1]][0].toLowerCase()+'</p>'+
         this.cost(g,cost)+actions(btn(need?'focus '+r[4]:'craft '+key+' 1',need||'Chế tạo',need?'build':'craft',need||!g.can(cost)?'':'primary'),
         !need?btn('craft '+key+' 5','×5','','',!g.can(cost,5)):'')+'</div>';
@@ -283,6 +299,14 @@ export class UI {
     this.page=id;this.tab=+tab;this.ref=ref;this.dest=null;this.hover=null;
     let [title,k]=titles[id],html='';
     switch(id){
+      case 'thanks':{
+        const mai=ref==='mai';
+        title=mai?'Mai và chum hạt giống':'Lời hẹn với bác Bảy';
+        html=intro(mai?{voice:'Mai',text:'Vải này vừa đủ bọc chum hạt. Chị giữ lấy năm hạt giống và ba bình nước nhé. Em về xóm trước, chị ra thuyền ở bờ tây rồi về cùng trồng rau!'}:
+          {voice:'Bảy',text:'Đủ dây vá lưới rồi! Bác về xóm chuẩn bị thuyền. Cháu làm cần câu ở mục Chế tạo, rồi về mái trú ngủ. Sáng mai ta ra bờ cát.'})+
+          this.hint(g,focusStep(g))+btn('close','Tiếp tục khám phá','compass');
+        break;
+      }
       case 'weapons':html=this.weapons(g);break;
       case 'departure':html=this.departure(g);break;
       case 'land':{
@@ -312,7 +336,7 @@ export class UI {
         title=ch.name;
         html='<div class="eyebrow">Chương '+(g.s.chapter+1)+' · '+(done?'Hoàn thành':'Ngày '+g.day)+'</div>'+
           (done?'<p class="story">'+ch.end+'</p>'+(g.s.ending?card(ending(g)):g.s.chapter===2?'<small>Chọn Đến Hòn Mầm ở bến. Chuyến đi qua đêm mở chương 4.</small>':'<small>Bạn có thể về nhà ngủ để sang chương sau hoặc tiếp tục làm việc tới sáng.</small>'):
-          intro(ch)+'<strong>'+focusStep(g).label+'</strong>'+(g.s.chapter===0?'<small>Chạm mục tiêu bên trái để xem từng bước. Nút Ra khơi bên phải chỉ đường đóng thuyền.</small>':''))+
+          intro(ch)+'<strong>'+focusStep(g).label+'</strong>'+(g.s.chapter===0?'<small>Chạm mục tiêu bên trái hoặc nhấn J. Chọn Đi tới để An đi đến gần, rồi nhấn E để tương tác. Nút Ra khơi chỉ đường đóng thuyền.</small>':''))+
           (done&&g.s.chapter===2?btn('panel departure','Ra khơi tìm Mai','compass','primary'):'')+btn('close',g.s.ending?'Tiếp tục xây làng':done?'Trở lại đảo':'Lên đường','compass',done&&g.s.chapter===2?'':'primary');
         break;
       }
@@ -328,7 +352,7 @@ export class UI {
         actions(btn('pin spring','Suối','drop'),g.stat('home')?btn('pin '+g.building('home').id,'Nhà','build'):'',btn('unpin','Theo nhiệm vụ','compass'));break;
     }
     $('shade').hidden=false;
-    $('panel').className=['menu','story','site','departure','note','new','confirm','rescue'].includes(id)?'compact':'';
+    $('panel').className=['menu','story','site','thanks','departure','note','new','confirm','rescue'].includes(id)?'compact':'';
     $('panel').innerHTML=`<header>${icon(k)}<h2>${title}</h2>${circle('close','Đóng','close')}</header><div class="content">${html}</div>`;
     if(scroll)$('panel').querySelector('.content').scrollTop=scroll;
   }
@@ -336,19 +360,24 @@ export class UI {
     const c=$('chart').getContext('2d');
     c.drawImage(renderer.terrain.canvas,0,0,960,740);
     const target=this.pin||focusStep(g).target;
-    function point({x,y},name,color='#fffbde'){
+    function point({x,y},name,color='#fffbde',below=false){
       x/=6;y/=6;ellipse(c,x,y,8,8,'#0d373c');ellipse(c,x,y,5,5,color);
       if(!name)return;
       c.font='700 20px Dao';c.textAlign='center';c.lineWidth=5;c.lineJoin='round';
-      c.fillStyle=color;c.strokeStyle='#153e41';c.strokeText(name,x,y-13);c.fillText(name,x,y-13);
+      c.fillStyle=color;c.strokeStyle='#153e41';const v=below?y+30:y-13;
+      c.strokeText(name,x,v);c.fillText(name,x,v);
     }
     for(const b of g.s.buildings)point(b,b.type==='home'||b.type==='pier'?b.name:'',b.damage?'#ff6951':'#fffac3');
     for(const o of g.world.sites)if(g.visible(o)&&!o.id.startsWith('note')&&!o.id.startsWith('work')&&o.id!=='wreck'&&(!JOBS[o.id]||!g.stat(o.id)))point(o,o.name);
     for(const o of g.world.sites)if(o.id.startsWith('work')&&g.visible(o))point(o,'',builtHere(g,o.index)?'#a2ff99':'#f5854a');
     for(const [x,y,,,name] of ISLANDS)point({x,y:y+145},name,'#ffeaa6');
-    if(target)point(target,target.name,'#ffdd60');
-    if(this.pin)point(this.pin,'Ghim','#ffc362');
-    point(g.p,'An','#ff6d53');
+    const below=!!target&&target.y<=g.p.y;
+    // Give the selected destination its actual name, once. Paint both dots
+    // above the text so a nearby label cannot hide either position.
+    if(target)point(target,target.name||'Ghim',this.pin?'#ffc362':'#ffdd60',!below);
+    point(g.p,'An','#ff6d53',below);
+    if(target)point(target,'',this.pin?'#ffc362':'#ffdd60');
+    point(g.p,'','#ff6d53');
   }
   mapClick(ev) {
     const box=$('chart').getBoundingClientRect(),r=Math.min(box.width/SIZE[0],box.height/SIZE[1]);

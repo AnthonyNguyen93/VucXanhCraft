@@ -1,12 +1,14 @@
 # Hoang Đảo · Ánh đèn cuối vịnh
 
-[**Chơi Hoang Đảo v1.1 online**](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/) · [**Tải bản v1.1 gói trong một tệp HTML**](https://github.com/AnthonyNguyen93/VucXanhCraft/raw/refs/heads/feat/hoang-dao-v1/HoangDao/dist/Hoang-Dao-v1.html) · [Kết quả kiểm tra](../AUDIT_REPORT.md) · [Bàn giao](../HANDOFF.md)
+[**Chơi Hoang Đảo v1.2 online**](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/) · [**Tải bản v1.2 gói trong một tệp HTML**](https://github.com/AnthonyNguyen93/VucXanhCraft/raw/refs/heads/feat/hoang-dao-v1/HoangDao/dist/Hoang-Dao-v1.html) · [Kết quả kiểm tra](../AUDIT_REPORT.md) · [Bàn giao](../HANDOFF.md)
 
 An, một người vẽ hải đồ, lần theo tín hiệu cuối cùng của mẹ rồi bị đắm tàu ở Bãi Trăng. Đèn biển đã tắt. Trên bờ, một người vá lưới còn giữ mảnh buồm cũ. Ngoài khơi, một chiếc tàu chở 23 người đang tìm đường về. Muốn thắp lại ngọn đèn, An phải gây dựng lại xóm chài từng nuôi mình khôn lớn.
 
 ![An bên xác tàu ở Bãi Trăng](docs/bai-trang.webp)
 
 ## Vào game
+
+Màn hình đầu có sóng, ánh nước, chim biển, đèn hải đăng và gió thổi qua tóc, khăn của An. Để dùng tranh tĩnh, bật tùy chọn giảm chuyển động trên thiết bị.
 
 Tải [Hoang-Dao-v1.html](dist/Hoang-Dao-v1.html) về máy và mở bằng trình duyệt hiện đại hỗ trợ Canvas, WebP và ES Modules. Tệp đã chứa tranh, phông chữ, CSS và mã trò chơi. Nếu trình duyệt giới hạn tệp cục bộ, chạy lệnh sau từ gốc kho rồi mở [bản đóng gói](http://127.0.0.1:4173/HoangDao/dist/Hoang-Dao-v1.html) hoặc [bản phát triển](http://127.0.0.1:4173/HoangDao/index.html).
 
@@ -20,12 +22,12 @@ Không cần cài thư viện để chơi. Tệp `HoangDao/index.html` dùng mod
 
 ## Ra biển lần đầu
 
-Chọn **Ra khơi** hoặc nhấn **R** bất cứ lúc nào trên bờ. Chạm vào nước cũng mở bảng này. Mục **Việc tiếp theo** dựa trên số đồ đang có. Chọn **Chỉ đường** để theo dấu vàng hoặc mở đúng công thức. Chạm vào tên nhiệm vụ bên trái hay nhấn **J** để đọc lại lời của nhân vật.
+Chọn **Ra khơi** hoặc nhấn **R** bất cứ lúc nào trên bờ. Chạm vào nước cũng mở bảng này. Mục **Việc tiếp theo** dựa trên số đồ đang có. Chọn **Đi tới** để An đi bộ đến gần mục tiêu, rồi nhấn **E** hoặc chạm vật. Có thể đổi hướng hoặc chọn **Dừng lại** giữa đường. Muốn tự đi, chọn **Chỉ đường** để ghim đích. Khi đã đủ nguyên liệu, mở công thức được đánh dấu và chọn **Làm đủ** để chế đúng số còn thiếu. Chạm vào tên nhiệm vụ bên trái hay nhấn **J** để đọc lại lời của nhân vật.
 
 1. **Dạt vào Bãi Trăng**. Lục xác tàu, làm rìu, dựng mái trú và lửa trại. Về mái trú chọn **Ngủ đến sáng**.
 2. **Người vá lưới**. Lấy nước ở suối Lưng Đồi, dựng bàn mộc, mang 2 nước, 4 quả và 2 dây thừng đến cho bác Bảy. Làm cần câu rồi ngủ ở nhà.
 3. **Con nước bạc**. Dựng bến trên cát sát nước. Có thể dùng **Đặt tự động** gần dấu vàng ở Bãi Trăng. Tại bến, chọn **Thả câu**. Nhấn E mỗi khi phao vào vạch vàng. Câu thành công 5 mẻ, vào **Chế tạo → Nấu ăn** để nướng 4 phần cá rồi **Vật liệu → May buồm**. Mang 1 buồm, 4 phần đồ nướng và 3 nước tới bến. Chọn **Lắp buồm và chất lương**.
-4. **Sang Hòn Mầm**. Mở lại bến và chọn **Đến Hòn Mầm**. Chuyến đầu qua đêm mở chương 4. Mai cần 4 lá thuốc, 2 vải và 3 dừa. Có thể tìm thêm trên đảo. Chế lao tre để phòng thân. Muốn về làng, nhấn R để tìm thuyền ở bờ tây, chọn **Về Đảo Trăng**.
+4. **Sang Hòn Mầm**. Mở lại bến và chọn **Đến Hòn Mầm**. Chuyến đầu qua đêm mở chương 4. Mai cần 4 lá thuốc, 2 vải và 3 dừa. Có thể tìm thêm trên đảo. Giao đồ cho Mai để nhận 5 hạt giống và 3 nước. Khi trở về, chế lao tre để phòng thân. Muốn về làng, nhấn R để tìm thuyền ở bờ tây, chọn **Về Đảo Trăng**.
 
 **Hải trình phụ** cho phép tự lái qua phao và đá ngầm. Bến mở tuyến đến Hòn Mắt ở chương 10.
 
@@ -71,7 +73,7 @@ Nhấn **V** để xem hình, cấp, tầm đánh, sát thương và hao sức. 
 
 ### Chuyển máy
 
-Bản v1.1 mở được bản lưu v1.0. An tự cầm đinh ba đồng hoặc lao tre nếu đã chế từ trước. Game dùng khóa riêng `hoang_dao_v1`, dự phòng `hoang_dao_v1.bak` và tùy chọn `hoang_dao_v1.mute`. Tự lưu sau khoảng 15 giây chơi, ở các mốc truyện, khi xây nhà, khi đổi vùng và lúc chuyển cửa sổ. Đang chặt cây hoặc câu dở thì phải thao tác lại khi nạp. Chuyến biển lưu cả vị trí, tình trạng thuyền, phao và thùng hàng. Bản dự phòng được đọc nếu bản chính không hợp lệ.
+Bản v1.2 mở được bản lưu v1.0 và v1.1. An tự cầm đinh ba đồng hoặc lao tre nếu đã chế từ trước. Game dùng khóa riêng `hoang_dao_v1`, dự phòng `hoang_dao_v1.bak` và tùy chọn `hoang_dao_v1.mute`. Tự lưu sau khoảng 15 giây chơi, ở các mốc truyện, khi xây nhà, khi đổi vùng và lúc chuyển cửa sổ. Đang chặt cây hoặc câu dở thì phải thao tác lại khi nạp. Chuyến biển lưu cả vị trí, tình trạng thuyền, phao và thùng hàng. Bản dự phòng được đọc nếu bản chính không hợp lệ.
 
 Mở menu → **Xuất bản lưu** trước khi đổi trình duyệt, máy, đường dẫn, dùng chế độ riêng tư hoặc tạo ván khác. Trên máy mới chọn **Mở tệp lưu**. Một trình duyệt có thể tách kho dữ liệu theo đường dẫn tệp, tên miền và cổng.
 
@@ -84,6 +86,8 @@ node --test HoangDao/tests/*.test.js
 
 Bài kiểm tra so sánh từng byte bản đóng gói với mã nguồn. Khi sửa game, chạy đóng gói trước. Tùy chọn chạy `node HoangDao/tools/check-browser.mjs` trên máy có Chromium và Playwright Core. Thêm `--pages` để thử link công khai và đối chiếu từng byte với bản đóng gói. Có thể đặt `CHROMIUM` trỏ đến tệp chạy trình duyệt, `PLAYWRIGHT_CORE` trỏ đến thư mục module, `HOANG_CAPTURE` trỏ tới thư mục ngoài kho để lưu ảnh và bản lưu tái hiện.
 
+Lệnh `node HoangDao/tools/play-to-mai.mjs` chơi thử từ ván mới trên GitHub Pages đến khi nhật ký xác nhận đón Mai. Có thể truyền URL bản thử cục bộ làm tham số đầu tiên. Lệnh này chỉ đọc chỉ dẫn, điểm đánh dấu và điều khiển hiển thị. Dùng `HOANG_CAPTURE` nếu cần lưu ảnh các mốc truyện.
+
 | Phần | Nơi sửa |
 |---|---|
 | Chương truyện, vật phẩm, yêu cầu | `src/data.js` |
@@ -91,6 +95,7 @@ Bài kiểm tra so sánh từng byte bản đóng gói với mã nguồn. Khi s�
 | Dẫn truyện, nguyên liệu và đường ra biển | `src/guide.js` |
 | Sinh tồn, chế tạo, chiến đấu và lưu | `src/game.js` |
 | Khôi phục, trang trí và hải trình | `src/projects.js` và `src/sea.js` |
+| Hoạt cảnh màn hình đầu | `src/title.js` |
 | Vẽ, bảng, âm thanh, đầu vào | `src/render.js`, `src/ui.js`, `src/icons.js`, `src/audio.js`, `src/main.js` |
 | Tuyến chơi và hồi quy | `tests/campaign.test.js`, `tests/rules.test.js`, `tests/guide-combat.test.js` |
 

@@ -1,18 +1,24 @@
-# Bàn giao Hoang Đảo v1.1 · 28/12/2026
+# Bàn giao Hoang Đảo v1.2 · 28/12/2026
 
-**Nhánh làm việc** `feat/hoang-dao-v1`, tách từ `main` ở [118bc4d](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/118bc4dcedd845793c0a88a399cef9f753f91a60). Kho `AnthonyNguyen93/Game-Promts` hiện mang tên `AnthonyNguyen93/VucXanhCraft`. Game mới độc lập trong [HoangDao/](HoangDao/). Giữ `main` và trang gốc của `gh-pages` cho Vực Xanh. Hoang Đảo có đường dẫn riêng [Chơi v1.1 trên GitHub Pages](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/). Trên máy khác, dùng `git fetch origin` rồi `git switch feat/hoang-dao-v1` để tiếp tục.
+**Nhánh làm việc** `feat/hoang-dao-v1`, tách từ `main` ở [118bc4d](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/118bc4dcedd845793c0a88a399cef9f753f91a60). Kho `AnthonyNguyen93/Game-Promts` hiện mang tên `AnthonyNguyen93/VucXanhCraft`. Game mới độc lập trong [HoangDao/](HoangDao/). Giữ `main` và trang gốc của `gh-pages` cho Vực Xanh. Hoang Đảo có đường dẫn riêng [Chơi v1.2 trên GitHub Pages](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/). Trên máy khác, dùng `git fetch origin` rồi `git switch feat/hoang-dao-v1` để tiếp tục.
 
 [**Bản HTML tự chứa**](HoangDao/dist/Hoang-Dao-v1.html) · [Hướng dẫn](HoangDao/README.md) · [Báo cáo kiểm tra](AUDIT_REPORT.md) · [Nhật ký](CHANGELOG.md)
 
 ## Phát hành thử trên GitHub Pages
 
-Chỉ chép `HoangDao/dist/Hoang-Dao-v1.html` từ `9a018e4` vào `HoangDao/index.html` trên nhánh `gh-pages` ở [11487bf](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/11487bfad6447be64c7d20e019fc32ac5289742d). Thư mục này tách khỏi [Vực Xanh 3D ở trang gốc](https://anthonynguyen93.github.io/VucXanhCraft/). Đã kiểm tra lại 25/25 bài Hoang Đảo và so sánh tệp đóng gói trước khi đẩy. Khi phát hành lại, kiểm tra cả hai đường dẫn, giữ `keep_files: true` trong quy trình xuất Vực Xanh và chỉ cập nhật đúng thư mục trò chơi.
+Chỉ chép `HoangDao/dist/Hoang-Dao-v1.html` vào `HoangDao/index.html` trên nhánh `gh-pages`. Mốc trước khi cập nhật là [11487bf](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/11487bfad6447be64c7d20e019fc32ac5289742d). Thư mục này tách khỏi [Vực Xanh 3D ở trang gốc](https://anthonynguyen93.github.io/VucXanhCraft/). Đã kiểm tra 28/28 bài Hoang Đảo và đối chiếu tệp HTML tự chứa. Khi phát hành lại, kiểm tra cả hai đường dẫn, giữ `keep_files: true` trong quy trình xuất Vực Xanh và chỉ cập nhật đúng thư mục trò chơi.
 
 Để kiểm tra bản công khai sau khi GitHub Pages triển khai xong, chạy `node HoangDao/tools/check-browser.mjs --pages`. Trên `feat/hoang-dao-v1`, thêm `[check-pages]` vào thông điệp commit cuối của lần đẩy để GitHub Actions chạy Chrome với cả hai trò chơi. Tác vụ này chỉ đọc. Bài thử đối chiếu bản HTML với mã nguồn rồi thử điều khiển và lưu. Lần sau nên kiểm tra lưu trên thiết bị cảm ứng thật.
 
 ## Chơi thử theo chỉ dẫn
 
-Dùng `node HoangDao/tools/play-to-mai.mjs` với Chrome và Playwright Core hoặc đẩy commit có `[story-pages]` trên nhánh Hoang Đảo để thử bản công khai. Lượt thử bắt đầu từ màn hình chính trên hồ sơ mới, dùng chữ trong nhật ký, chấm màu trên hải đồ, nút thao tác và phao câu. Không đọc trạng thái trong game hay nạp tệp lưu. Đã đối chiếu HTML với `11487bf` và thử luồng đầu tới dựng mái trú trên bản sao. Lượt online đầu dừng ở bước chỉ tới dừa vì công cụ đọc bản đồ mất dấu khi các nhãn chồng nhau. Đã bổ sung kiểm tra bằng dấu thoi trên màn hình và nút tương tác của nhật ký. Kiểm tra tiếp đường đi qua bến và nhiệm vụ của Mai.
+Dùng `node HoangDao/tools/play-to-mai.mjs` với Chrome và Playwright Core hoặc đẩy commit có `[story-pages]` trên nhánh Hoang Đảo để thử bản công khai. Lượt thử bắt đầu từ màn hình chính trên hồ sơ mới, dùng chữ trong nhật ký, chấm màu trên hải đồ, nút thao tác và phao câu. Không đọc trạng thái trong game hay nạp tệp lưu. Đã đi từ ván mới đến giao đồ cho Mai trên [v1.1 công khai](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52258992588). Sau khi chỉnh, hãy kiểm tra cả câu trả lời của Mai và thuyền về. Trên v1.2 có thêm nút Đi tới. Lệnh thử ưu tiên nút này, vẫn để người chơi tự bấm tương tác.
+
+## Thay đổi v1.2
+
+- `src/title.js` vẽ lớp chuyển động khớp vị trí tranh bìa. Tôn trọng tùy chọn giảm chuyển động. `tools/pack.mjs` đóng gói cả lớp mới. Nếu thay tranh, cần căn lại mốc sóng, vách và hải đăng.
+- `src/guide.js` tính chỉ dẫn và lượng cần chế, chọn điểm đi vòng trên đất liền. `src/main.js` xử lý Đi tới, dừng khi điều khiển thủ công. `src/ui.js` tách nhãn trên hải đồ, thêm phản hồi của Bảy và Mai, nút Làm đủ cho công thức.
+- Kiểm tra tiếp trên điện thoại thật với người chưa từng chơi. Lượt thử bằng Chrome dùng nút và vị trí hiển thị, chưa đo độ dễ hiểu qua quan sát người mới.
 
 ## Nội dung đã bàn giao
 
@@ -39,7 +45,7 @@ node --test HoangDao/tests/*.test.js
 node HoangDao/tools/check-browser.mjs
 ```
 
-Lần cuối đạt 25/25 bài Hoang Đảo, gồm hai kết truyện và lượt 7.454 giây mô phỏng. Đã nạp 15 bản lưu v1.0. Thử trên Chromium 1440 × 900 và 390 × 844, nhập ván cũ, qua bến và về xóm, đổi vũ khí rồi tải lại. Bộ kiểm thử ở gốc đạt 6/6. Xem [báo cáo](AUDIT_REPORT.md) để phân biệt các lượt mô phỏng với kiểm tra giao diện.
+Lần cuối đạt 28/28 bài Hoang Đảo, gồm hai kết truyện và lượt 7.454 giây mô phỏng. Đã nạp 15 bản lưu v1.0. Thử trên Chromium 1440 × 900 và 390 × 844, nhập ván cũ, qua bến và về xóm, đổi vũ khí rồi tải lại. Bộ kiểm thử ở gốc đạt 6/6. Xem [báo cáo](AUDIT_REPORT.md) để phân biệt các lượt mô phỏng với kiểm tra giao diện.
 
 **Việc đáng thử tiếp**. Đo xem người chơi mới có tự tìm được bến, chuẩn bị hàng rồi gặp Mai mà không cần hướng dẫn ngoài game hay không. Thử trên điện thoại thật và mở tệp cục bộ trên Windows. Cân nhắc tìm đường vòng theo bờ cho thao tác chạm xa. Hiện chạm đất đi theo đường thẳng và chạm mặt nước mở Ra khơi. Mở thêm đảo bằng tuyến bến riêng sau khi đã có kiểm thử chuyển đổi bản lưu. Tài liệu phía dưới lưu lại lịch sử của Vực Xanh.
 
