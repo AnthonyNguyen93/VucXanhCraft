@@ -10,6 +10,10 @@ Chỉ chép `HoangDao/dist/Hoang-Dao-v1.html` từ `9a018e4` vào `HoangDao/inde
 
 Để kiểm tra bản công khai sau khi GitHub Pages triển khai xong, chạy `node HoangDao/tools/check-browser.mjs --pages`. Trên `feat/hoang-dao-v1`, thêm `[check-pages]` vào thông điệp commit cuối của lần đẩy để GitHub Actions chạy Chrome với cả hai trò chơi. Tác vụ này chỉ đọc. Bài thử đối chiếu bản HTML với mã nguồn rồi thử điều khiển và lưu. Lần sau nên kiểm tra lưu trên thiết bị cảm ứng thật.
 
+## Chơi thử theo chỉ dẫn
+
+Dùng `node HoangDao/tools/play-to-mai.mjs` với Chrome và Playwright Core hoặc đẩy commit có `[story-pages]` trên nhánh Hoang Đảo để thử bản công khai. Lượt thử bắt đầu từ màn hình chính trên hồ sơ mới, dùng chữ trong nhật ký, chấm màu trên hải đồ, nút thao tác và phao câu. Không đọc trạng thái trong game hay nạp tệp lưu. Đã đối chiếu HTML với `11487bf` và thử luồng đầu tới dựng mái trú trên bản sao. Kiểm tra tiếp đường đi qua bến và nhiệm vụ của Mai.
+
 ## Nội dung đã bàn giao
 
 - Trò sinh tồn Canvas 2D góc nhìn từ trên xuống, dành cho trình duyệt máy tính và điều khiển cảm ứng. Màn đầu dùng tranh vịnh biển. Mười ảnh WebP gồm bìa, bộ cây, nhân vật và thú, công trình, vật phẩm, đi biển, bộ trang bị và ba bộ động tác. Dùng Noto Sans trong kho, hiệu ứng âm thanh tổng hợp tại máy.
