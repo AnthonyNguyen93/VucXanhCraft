@@ -8,12 +8,14 @@ import assert from 'node:assert/strict';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_CORE||'playwright-core');
 const html=await readFile(new URL('../dist/Hoang-Dao-v1.html',import.meta.url));
-const server=createServer((req,res)=>{
+const live=process.argv.includes('--pages');
+const server=live?null:createServer((req,res)=>{
   if(req.url!=='/'){res.writeHead(404);res.end();return;}
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(html);
 });
-await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const url='http://127.0.0.1:'+server.address().port+'/';
+if(server)await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const url=live?'https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/':
+  'http://127.0.0.1:'+server.address().port+'/';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',headless:true});
 const folder=process.env.HOANG_CAPTURE;
 if(folder)await mkdir(folder,{recursive:true});
@@ -45,8 +47,13 @@ async function play(mobile) {
     await sleep(ms);
     return save();
   }
-  await p.goto(url);
-  await p.waitForSelector('#actions .primary',{timeout:6000});
+  const response=await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
+  assert.equal(response.status(),200);
+  assert.equal(response.url(),url);
+  assert.ok(html.equals(await response.body()),'Browser must receive the exact packaged release');
+  console.log('HTTP 200',url,html.length,'bytes verified');
+  await p.waitForSelector('#actions .primary',{timeout:10000});
+  console.log('Game title',await p.title(),await p.locator('#version').innerText());
   const metrics=await p.evaluate(async()=>{
     await document.fonts.ready;
     const marker=performance.now();
@@ -106,4 +113,4 @@ async function play(mobile) {
   await context.close();
 }
 try{await play(false);await play(true);}
-finally{await browser.close();server.close();}
+finally{await browser.close();server?.close();}

@@ -1,6 +1,6 @@
 # Hoang Đảo · Ánh đèn cuối vịnh
 
-[**Tải bản v1.1 gói trong một tệp HTML**](https://github.com/AnthonyNguyen93/VucXanhCraft/raw/refs/heads/feat/hoang-dao-v1/HoangDao/dist/Hoang-Dao-v1.html) · [Kết quả kiểm tra](../AUDIT_REPORT.md) · [Bàn giao](../HANDOFF.md)
+[**Chơi Hoang Đảo v1.1 online**](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/) · [**Tải bản v1.1 gói trong một tệp HTML**](https://github.com/AnthonyNguyen93/VucXanhCraft/raw/refs/heads/feat/hoang-dao-v1/HoangDao/dist/Hoang-Dao-v1.html) · [Kết quả kiểm tra](../AUDIT_REPORT.md) · [Bàn giao](../HANDOFF.md)
 
 An, một người vẽ hải đồ, lần theo tín hiệu cuối cùng của mẹ rồi bị đắm tàu ở Bãi Trăng. Đèn biển đã tắt. Trên bờ, một người vá lưới còn giữ mảnh buồm cũ. Ngoài khơi, một chiếc tàu chở 23 người đang tìm đường về. Muốn thắp lại ngọn đèn, An phải gây dựng lại xóm chài từng nuôi mình khôn lớn.
 
@@ -14,7 +14,7 @@ Tải [Hoang-Dao-v1.html](dist/Hoang-Dao-v1.html) về máy và mở bằng trì
 node server.mjs
 ```
 
-Không cần cài thư viện để chơi. Tệp `HoangDao/index.html` dùng module bên ngoài và cần máy chủ HTTP. GitHub Pages của kho vẫn phục vụ Vực Xanh 3D.
+Không cần cài thư viện để chơi. Tệp `HoangDao/index.html` dùng module bên ngoài và cần máy chủ HTTP. Trên GitHub Pages, Hoang Đảo dùng đường dẫn riêng `/VucXanhCraft/HoangDao/`. [Vực Xanh 3D](https://anthonynguyen93.github.io/VucXanhCraft/) ở trang gốc.
 
 **Năm phút đầu**. Chạm xác tàu gần bờ, nhặt đá cuội rồi mở Chế tạo để làm rìu. Chặt dừa và nhặt bông trắng lấy sợi. Mở Xây dựng, chọn Mái trú rồi chạm đất trống hoặc dùng Đặt tự động. Dọn cành và đá nhỏ nếu thiếu chỗ. Nhóm lửa, về nhà ngủ hoặc tiếp tục khám phá đến sáng.
 
@@ -82,7 +82,7 @@ node HoangDao/tools/pack.mjs HoangDao/dist/Hoang-Dao-v1.html
 node --test HoangDao/tests/*.test.js
 ```
 
-Bài kiểm tra so sánh từng byte bản đóng gói với mã nguồn. Khi sửa game, chạy đóng gói trước. Tùy chọn chạy `node HoangDao/tools/check-browser.mjs` trên máy có Chromium và Playwright Core. Có thể đặt `CHROMIUM` trỏ đến tệp chạy trình duyệt, `PLAYWRIGHT_CORE` trỏ đến thư mục module, `HOANG_CAPTURE` trỏ tới thư mục ngoài kho để lưu ảnh và bản lưu tái hiện.
+Bài kiểm tra so sánh từng byte bản đóng gói với mã nguồn. Khi sửa game, chạy đóng gói trước. Tùy chọn chạy `node HoangDao/tools/check-browser.mjs` trên máy có Chromium và Playwright Core. Thêm `--pages` để thử link công khai và đối chiếu từng byte với bản đóng gói. Có thể đặt `CHROMIUM` trỏ đến tệp chạy trình duyệt, `PLAYWRIGHT_CORE` trỏ đến thư mục module, `HOANG_CAPTURE` trỏ tới thư mục ngoài kho để lưu ảnh và bản lưu tái hiện.
 
 | Phần | Nơi sửa |
 |---|---|

@@ -1,8 +1,14 @@
 # Bàn giao Hoang Đảo v1.1 · 28/12/2026
 
-**Nhánh làm việc** `feat/hoang-dao-v1`, tách từ `main` ở [118bc4d](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/118bc4dcedd845793c0a88a399cef9f753f91a60). Kho `AnthonyNguyen93/Game-Promts` hiện mang tên `AnthonyNguyen93/VucXanhCraft`. Game mới độc lập trong [HoangDao/](HoangDao/). Giữ `main` và `gh-pages` cho bản Vực Xanh hiện hành. Trên máy khác, dùng `git fetch origin` rồi `git switch feat/hoang-dao-v1` để tiếp tục.
+**Nhánh làm việc** `feat/hoang-dao-v1`, tách từ `main` ở [118bc4d](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/118bc4dcedd845793c0a88a399cef9f753f91a60). Kho `AnthonyNguyen93/Game-Promts` hiện mang tên `AnthonyNguyen93/VucXanhCraft`. Game mới độc lập trong [HoangDao/](HoangDao/). Giữ `main` và trang gốc của `gh-pages` cho Vực Xanh. Hoang Đảo có đường dẫn riêng [Chơi v1.1 trên GitHub Pages](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/). Trên máy khác, dùng `git fetch origin` rồi `git switch feat/hoang-dao-v1` để tiếp tục.
 
 [**Bản HTML tự chứa**](HoangDao/dist/Hoang-Dao-v1.html) · [Hướng dẫn](HoangDao/README.md) · [Báo cáo kiểm tra](AUDIT_REPORT.md) · [Nhật ký](CHANGELOG.md)
+
+## Phát hành thử trên GitHub Pages
+
+Chỉ chép `HoangDao/dist/Hoang-Dao-v1.html` từ `9a018e4` vào `HoangDao/index.html` trên nhánh `gh-pages` ở [11487bf](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/11487bfad6447be64c7d20e019fc32ac5289742d). Thư mục này tách khỏi [Vực Xanh 3D ở trang gốc](https://anthonynguyen93.github.io/VucXanhCraft/). Đã kiểm tra lại 25/25 bài Hoang Đảo và so sánh tệp đóng gói trước khi đẩy. Khi phát hành lại, kiểm tra cả hai đường dẫn, giữ `keep_files: true` trong quy trình xuất Vực Xanh và chỉ cập nhật đúng thư mục trò chơi.
+
+Để kiểm tra bản công khai sau khi GitHub Pages triển khai xong, chạy `node HoangDao/tools/check-browser.mjs --pages`. Trên `feat/hoang-dao-v1`, thêm `[check-pages]` vào thông điệp commit cuối của lần đẩy để GitHub Actions chạy Chrome với cả hai trò chơi. Tác vụ này chỉ đọc. Bài thử đối chiếu bản HTML với mã nguồn rồi thử điều khiển và lưu. Lần sau nên kiểm tra lưu trên thiết bị cảm ứng thật.
 
 ## Nội dung đã bàn giao
 

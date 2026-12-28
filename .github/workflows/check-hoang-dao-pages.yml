@@ -1,0 +1,39 @@
+name: Check Hoang Dao and Vuc Xanh on Pages
+
+on:
+  push:
+    branches: [feat/hoang-dao-v1]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-live:
+    if: contains(github.event.head_commit.message, '[check-pages]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: published
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare Chrome checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          echo "NODE_PATH=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
+          echo "CHROMIUM=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          echo "CHROME_BIN=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Play the public Hoang Dao release on desktop and simulated mobile
+        run: |
+          cmp HoangDao/dist/Hoang-Dao-v1.html published/HoangDao/index.html
+          node HoangDao/tools/check-browser.mjs --pages
+      - name: Check public Vuc Xanh files, movement and saving
+        if: ${{ !cancelled() }}
+        run: node VucXanh/tools/check-web.cjs published https://anthonynguyen93.github.io/VucXanhCraft/
