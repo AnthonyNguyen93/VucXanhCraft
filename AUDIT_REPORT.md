@@ -1,36 +1,76 @@
-# Vực Xanh 3D · Báo cáo kiểm thử ngày 23/12/2026
+# Vực Xanh 3D · Chơi trọn tuyến ngày 28/12/2026
 
-[Chơi trên Web](https://anthonynguyen93.github.io/VucXanhCraft/) · [Hướng dẫn](VucXanh/README.md) · [Thay đổi](CHANGELOG.md) · [Bàn giao](HANDOFF.md) · [Báo cáo trước](https://github.com/AnthonyNguyen93/VucXanhCraft/blob/ef9b5f14c526dd23d3278c73fecd0aedffac6eb8/AUDIT_REPORT.md)
+[Chơi trên Web](https://anthonynguyen93.github.io/VucXanhCraft/) · [Hướng dẫn](VucXanh/README.md) · [Thay đổi](CHANGELOG.md) · [Bàn giao](HANDOFF.md) · [Đợt rà soát 23/12](https://github.com/AnthonyNguyen93/VucXanhCraft/blob/2b99dfa7c3de0b70d05ee4ac0517081af9eb96a0/AUDIT_REPORT.md)
 
 ## Kết luận
 
-Lỗi nghiêm trọng nhất nằm ở chuyến lặn đầu. Thân thuyền cứu hộ chặn tia ngắm mô-đun cắt, khiến người chơi có thể kẹt trước cửa khoang ven bờ. Sau khi dời vật tư ra nền cát, một ván mới đã đi từ bãi đến vòm đá, nhặt đủ vật tư, nổi lên, lưu và tải lại với đúng một mô-đun. Các ca khác kiểm tra việc dùng máy cắt, mở bản đồ quần đảo, lấy lõi và sửa tháp.
+**Từ Chơi mới có thể sửa tháp và mở chế độ tự do với cả hai loại bình.** Sau khi dừng 30 giây cạnh lõi ở độ sâu 55 m, người dùng bình cơ bản phải dùng đến hơi thở dự phòng trong lúc thoát hang. Bình lớn còn 90,4/220 khi nổi lên. Cả hai lượt đều đi qua cột khí hai lần, không mất máu, không hồi sinh và nhận đủ bảy phần thưởng.
 
-Phạm vi là dự án Godot [VucXanh/](VucXanh/) trên nhánh `feat/vucxanh-visual-playtest`, bắt đầu từ [ef9b5f1](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/ef9b5f14c526dd23d3278c73fecd0aedffac6eb8) sau đợt 10. Mốc `main` trước khi tích hợp là `369df27`. Đã rà soát mã, kịch bản thử, cấu hình xuất, dữ liệu lưu và quy trình phát hành. Dữ liệu thử dùng thư mục XDG riêng hoặc hồ sơ Chromium trống.
+Khó nhất là tìm cửa lặn và quay lại đúng đường khi gần hết khí. Hai mốc trước đây nằm ngay trên vật cản. Đợt này dời mốc, thêm chỉ dẫn ra ngoài và sửa cách báo thời gian còn lại. Giữ nguyên sức ép của chuyến lặn sâu, sức mang và giá chế tạo. Bổ sung một nguồn cao su có thể khai thác lại để người đã dùng nhiều phao vẫn có thể chế bộ đồ chịu áp suất.
 
-## Cách tái hiện và kết quả sửa
+## Phương pháp
 
-| Mức ảnh hưởng | Tình huống trước khi sửa | Thay đổi và bằng chứng |
+Mốc đầu là [2b99dfa](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/2b99dfa7c3de0b70d05ee4ac0517081af9eb96a0) trên `main`. Đã cập nhật `feat/vucxanh-visual-playtest` tới cùng mốc trước khi sửa. Phạm vi là dự án Godot `VucXanh/`. Dùng thư mục dữ liệu tách riêng trên Linux.
+
+1. **Lượt dò đường trước khi sửa.** Điều khiển Godot bằng các lệnh theo từng chặng, xem vị trí, va chạm và tài nguyên để chọn đường tiếp theo. Các lần vòng lại do vướng đá, mạn tàu và trần hang đều tính vào mô phỏng. Thời gian chờ nhập lệnh ở ngoài mô phỏng. Đã tới tháp ở giây 634,50 sau khi dành 25 giây tại bệ lõi. Bình lớn còn 61,5/220. Độ sâu tối đa 55,04 m, máu 100 khi kết thúc.
+2. **Hai lượt so sánh sau khi sửa.** [Kịch bản Godot](VucXanh/tests/archipelago_route_test.gd) tự lái theo đường đã tìm được. Bắt đầu riêng từng ván, đóng bảng bằng Enter, di chuyển theo hướng nhìn, đập vật liệu, dùng tia ngắm và E, đặt công trình, bấm nút chế tạo qua tín hiệu của giao diện. Chuyển đồ gọi thao tác kho của người chơi với kiểm tra khoảng cách và khối lượng. Giữ nguyên va chạm, sinh vật, các chỉ số sinh tồn, chi phí và thời gian cắt. Chỉ thay lựa chọn chế bình, giữ nguyên đường đi và khoảng dừng 30 giây. Vật lý chạy 60 bước/giây, Godot chạy với `--fixed-fps 15`.
+3. **Kiểm chứng kết thúc.** Không nạp ván dựng sẵn, đặt vị trí nhân vật, cấp đồ, mở khóa hộ hay ép qua nhiệm vụ trong các lượt trên. Sau khi bấm E tại tháp mới đọc tệp tự lưu. Kiểm tra `tower_repaired`, màn hình thắng, trạng thái `freeplay`, `signal_repaired` và từng mục `quest_rewards`. Các bộ hồi quy riêng vẫn có tình huống bố trí sẵn để kiểm tra lỗi hiếm.
+
+## Số đo trong hai ván mới
+
+Các cột khí chỉ lượng trong **bình**. Hơi thở dự phòng tối đa 28 được tính riêng. Ngay cả lộ trình giống nhau có thể chênh vài bước vật lý giữa các lượt. Mốc thời gian theo lượt bình lớn. [Nhật ký bình lớn](docs/audit-20261228/tank-mk2.txt) và [nhật ký bình cơ bản](docs/audit-20261228/tank-base.txt) ghi cả sức mang, độ sâu, đói, khát và máu.
+
+| Mốc | Giây mô phỏng | Bình lớn | Bình cơ bản |
+| --- | ---: | ---: | ---: |
+| Gom vật tư trên bãi, chưa chế rìu và cuốc | 12,08 | 120/120 | 120/120 |
+| Đặt nền, bếp, cất đồ và đập đá | 26,45 | 120/120 | 120/120 |
+| Cứu hộ, vòm đá và đồng bổ sung | 43,27 | 110,8/120 | 110,8/120 |
+| Nạp ở trạm, cắt cửa ven bờ, lấy vật tư, hải đồ, đồng và cao su ở rạn | 100,97 | 91,9/120 | 91,9/120 |
+| Phá hai thùng trên Đảo Đông Bắc | 207,32 | 120/120 | 120/120 |
+| Đọc bản vẽ Đảo Đá Nam, về trại, chế trang bị và nạp khí | 395,97 | 220/220 | 120/120 |
+| Thoát cửa Bắc Tàu Hàng với pin, linh kiện và bản vẽ | 436,95 | 187,1/220 | 87,1/120 |
+| Dựng bàn nghiên cứu, chế đồ chịu áp suất, nạp khí, đặt phao và lấy lõi | 503,78 | 206,4/220 | 106,4/120 |
+| Chờ 30 giây ở bệ lõi | 533,78 | 102,1/220 | 2,1/120 |
+| Qua cột khí lần hai, thoát cửa Tây, nổi lên | 545,83 | 90,4/220 | 0/120 |
+| Lái bè về, mang lõi lên đồi và sửa tháp | 575,13 | 90,4/220 | 0/120 |
+
+Lượt bình cơ bản hoàn tất ở giây 575,05. Lượng oxy thấp nhất tính cả hơi thở là **18,39** so với **118,39** ở bình lớn. Sau khi nổi, hơi thở hồi lại 28, bình cơ bản vẫn trống. Các lượt dò đường và so sánh khác nhau cả về tuyến và thời gian dừng. Không thể quy riêng chênh lệch trước và sau cho việc dời mốc.
+
+### Nếu bỏ lỡ cột khí khi quay ra
+
+Trong [lượt thứ ba](docs/audit-20261228/tank-base-one-refill.txt) với bình cơ bản, vẫn dừng 30 giây tại bệ. Trên đường về, bơi tới `x=165.8, z=50.1` thay vì `z=47.7`, lệch 2,4 m khỏi cột. Game chỉ ghi nhận một lần nạp trong hang. Lượng oxy thấp nhất còn **0,28 đơn vị**. Vẫn sửa được tháp ở giây 575,10 và giữ 100 máu. Dự trữ này chưa đủ một giây bơi ngay sát mặt nước. Vì vậy khuyến nghị bình lớn, chân vịt và quay đầu sớm. Không lấy 30 giây chờ làm mốc an toàn cho người chơi.
+
+## Đánh giá độ khó và cân bằng
+
+- **Bãi biển và đầm phá.** Chuyến gom đầu đạt 18,5/20 kg. Chế rìu, cuốc và cất vật liệu trước khi ra cầu tàu giúp mang trọn mẻ cứu hộ 14,9 kg. Đến cuối chặng ven bờ và rạn còn 91,9/120 với 11,7 kg trong túi. Áp lực chính ở đây là thứ tự chế tạo và bố trí kho.
+- **Hai đảo.** Mỗi thùng cho 3 gỗ cứng, 3 sắt, 1 nhựa cây, 1 cao su. Hai thùng nặng 11,4 kg, cả năm nặng 28,5 kg. Tải này vượt túi cơ bản 20 kg nhưng vừa túi 32 kg. Đã dùng khoang bè tám ô trước khi đi đảo Nam và lấy hàng lúc về. Chỉ số đói còn 69,6 và nước còn 87,8 sau một lần uống. Cần thêm dữ liệu của người tự tìm đường trước khi chỉnh thiếu đói hay sát thương.
+- **Cao su.** Trước sửa có 16 đơn vị từ bờ (4), cứu hộ (3), vỏ tàu nông (2), rạn (5) và hộp vật tư (2). Tuyến đủ đồ tiêu 10 cho bơm, bè, chân vịt, bình lớn, balo và đồ chịu áp suất, cộng 1 để làm hai phao. Trong lượt bình lớn đã nhặt 12 từ các điểm cũ và 2 từ thùng mới, còn 3. Lượt bỏ bình lớn còn 5. Thùng đầu đã hồi trong thời gian tiếp tục hành trình. Không tăng số nguyên liệu phải trả.
+- **Tàu Hàng.** Ở 33 m, bơi thường tiêu 2,485 đơn vị/giây. Từ bình đầy và đủ hơi thở, trần lý thuyết tại độ sâu cố định là 59,6 giây hoặc 99,8 giây. Cả hai đều đủ qua hai cửa theo đường đã biết. Khuyến nghị nâng cấp trước chuyến đi nếu còn tìm đường hoặc khám phá thêm.
+- **Hang Ngầm.** Mức tiêu hao khi bơi thường là `1 + 0,045 × độ sâu`. Ở 55 m, mức này bằng 3,475 mỗi giây. Với bình đầy và 28 hơi thở, thời gian tương ứng là 42,6 hoặc 71,4 giây nếu giữ nguyên độ sâu. Đai lặn nhân mức tiêu hao với 0,85 và bơi nhanh nhân với 1,30. Thời gian thực còn phụ thuộc chặng xuống và ra. Không nên tính cột khí là nguồn nạp chắc chắn khi quay lại. Cần đợi 34 giây từ lần trước.
+
+## Lỗi đã tái hiện và cách xác minh
+
+| Ảnh hưởng | Hiện tượng | Sửa và đối chứng |
 | --- | --- | --- |
-| Chặn tiến trình | Từ cầu tàu, ngắm hộp trong thuyền. Cả 50 tia hợp lệ đều trúng thuyền trước khi tới mô-đun. Một cụm thạch anh chỉ trúng 1/38 tia. | Dời vật tư ra phía người bơi tới và tính cao độ theo đáy biển. 37/38 tia trúng mô-đun. Bài lặn thật nhặt đủ 6 điểm bằng E. Giữ UID, số lượng và tầm nhặt 2,25 m. |
-| Cao | Pin, linh kiện, nước sạch và tinh thể nhặt được có vùng va chạm nhưng không có hình. Khi bơi vào nhánh trái, tia ngắm tinh thể trúng Titan. | Bổ sung bốn mô hình và dời tinh thể ra cạnh mạch. Kiểm tra hình học tất cả vật phẩm và tia ngắm tại bốn vị trí. |
-| Cao | Bấm giữa bảng đầu ván có thể xoay góc nhìn mà bảng vẫn mở. Thời gian sinh tồn tiếp tục chạy. | Mở bảng trước khi ẩn tiêu đề, tạm dừng mô phỏng. Bấm hoặc nhấn Enter để đóng. Kiểm tra đồng hồ, con trỏ và di chuyển sau khi đóng. |
-| Cao | Khi kho gần đầy, một phần thưởng có thể mất trong lúc game vẫn đánh dấu đã nhận. Tự lưu lúc sửa tháp có thể xảy ra trước lần xét thưởng. | Thử cả gói trên bản sao túi và rương, chỉ ghi khi đủ chỗ. Bảo toàn trạng thái chờ qua tải lại. Xét thưởng trước khi ghi tệp. Đọc lại ván thắng, xác nhận chỉ nhận một lần. |
-| Cao | Ngất khi mang lõi ngoài khơi sinh hai phao chồng nhau. Phao trống che túi còn đồ. Giao diện cho thử cất vào phao. | Tách phao lúc tạo và khi đọc ván cũ. Chỉ cho rút. Dọn phao rỗng khi đóng. Dùng tia ngắm và E để lấy cả hai túi liên tiếp. |
-| Cao | Tháo rương miễn phí rồi tải lại tạo vòng nhận vật liệu. Kéo quá cân có thể báo thành công, hoặc kéo từ ô đã thay đổi chuyển nhầm món. | Giữ V để di dời, khóa X riêng với `starter_chest`. Kiểm tra kho, ô, loại và số lượng tại lúc thả. Chặn lượng âm. Báo rõ chuyển một phần và thêm Shift + bấm để chuyển một món. |
-| Vừa | Vào ván mới từ tạm dừng có thể mang theo bộ đếm tự lưu và đòn đánh. Tải ván khi cầm dụng cụ làm tắt đèn. | Đặt lại trạng thái tạm và khôi phục đèn. Kiểm tra khi sắp tự lưu, đang vung rìu, đang dùng máy cắt hoặc dao. |
-| Vừa | Chỉ đường O2 bỏ qua bọt khí hang hoặc bị nhiều phao đẩy ra khỏi la bàn. | Ưu tiên O2, chọn bơm gần nhất, chỉ dẫn vào hang khi có đồ chịu áp suất. Thử với 12 phao và cả hai trạng thái trang bị. |
+| Cao | Lặn thẳng tại tâm Tàu Hàng (131, 23) chạm boong ở 31,08 m. Tại tâm hang (169, 45) chạm đá ở 46,42 m. | Tách mốc dẫn đường khỏi tâm địa hình. Kiểm tra tia ở cả hai tâm và tại hai lối tiếp cận gần `x=127, z=33.3` và `x=156, z=48`. Hai lối mới thông đến 33 và 50 m. Cả hai ván đi qua bằng chuyển động vật lý. |
+| Cao | Khi ngắm bè ở mép nước, tia chạm `RaftDeck` hoặc khối va chạm mạn trước điểm lái. Đã gặp ở Đảo Đông Bắc và bến nhà. | Nếu đang ở gần, mắt sát mặt nước hoặc cao hơn và tia chạm chính phần thân bè thì chuyển tương tác sang tay lái. Tường và vật cản khác vẫn chắn tia. Đi lại qua hai bến và dùng khoang. |
+| Cao | Sau khi lên bè từ mặt nước, camera vẫn ngước theo hướng vừa ngắm. La bàn chỉ 188° trong khi mũi bè hướng 56°. Cánh buồm che đường và câu nhắc lái lặp hai lần. | Dời điểm đứng sang bên phải cột buồm. Đặt lại hướng và độ ngẩng khi lên. Lúc rẽ, xoay camera theo góc quay thực của bè, bảo toàn góc nhìn riêng. Kiểm tra bằng góc quay và ảnh tại cùng bến. |
+| Vừa | Chọn lại máy cắt bằng 5 dập đèn vai ngay trước khi vào khoang. Bản vẽ đã nhận vẫn hiện lời nhắc lấy. | Giữ trạng thái đèn khi chuyển sang máy cắt. Dùng F để đổi. Vật đã ghi vào sổ chỉ sang J. Kiểm tra trong lượt lặn và bộ quần đảo. |
+| Cao | Sau khi lấy lõi, chỉ dẫn nhắm thẳng về tháp và lời nhắc oxy khuyến khích trồi dưới mái đá. | Mốc trong hang theo bệ lõi khi đi vào và cửa Tây khi mang lõi trở ra. Cảnh báo oxy thấp cũng chỉ về Tây. Qua cửa mới trở lại hướng tháp. |
+| Vừa | Cột khí hang báo tối đa 18 giây. Ở 51 m, 18 đơn vị chỉ thêm khoảng 5,5 giây. Hướng dẫn hang dùng chung một con số cho mọi bình. | Tính từ lượng nhận thực tế và mức tiêu hao. Kiểm tra nội dung thông báo, đếm ngược, hai lần nạp cùng một chuyến, cả hai loại bình, đai lặn và thời gian còn lại khi tiếp tục dưới nước. |
+| Vừa | Cao su chỉ có ở các điểm nhặt một lần nhưng có thể tiêu lặp lại cho phao và công trình. | Mỗi thùng Đảo Đông Bắc có thêm 1 cao su, hồi sau 180 giây mô phỏng. Kiểm tra số lượng, khối lượng và tái xuất hiện. |
 
-Phép đo tia dùng khoảng cách 2 m tới tâm vật phẩm, 12 hướng ngang và 5 góc cao từ 0 tới 90 độ. Bỏ điểm quan sát thấp hơn nền tại đó cộng 1,3 m. Mẫu hợp lệ thay đổi khi vị trí vật phẩm đổi. Đây là phép dò vật cản, không phải tỷ lệ người chơi nhặt thành công.
+Cao su nằm ngoài vỏ tàu nông tại `x=47.9, z=3.6` có thể ngắm từ vùng nước phía trên. Trong 36 hướng dò hợp lệ, 31 tia đến được cao su và 5 tia chạm boong. Boong chắn nếu cố nhặt từ trong khoang. Giữ nguyên va chạm và vị trí vật phẩm. Lộ trình hoàn tất không cần nhặt điểm này.
 
-## Chơi thử
+## Hình ảnh kiểm tra
 
-- **Ván mới từ bãi biển.** [first_dive_test.gd](VucXanh/tests/first_dive_test.gd) dùng chuyển động vật lý, hướng ngắm lập trình sẵn và đầu vào của game. Không dịch chuyển tức thời, cấp vật liệu hay thay thế cảnh. Đóng bảng bằng Enter, nhặt gỗ, đá và sợi, đặt nền bằng B và chuột trái, đi qua cầu tàu rồi lặn. Nhặt 1 mô-đun, 6 đồng, 3 cao su, 4 thạch anh. Nổi lên và dùng F5. Độ sâu lớn nhất 4,75 m, bình còn 115,18/120 giây. Thời gian mô phỏng 13,45 giây thuộc đường đi tự động này, bỏ qua dựng bếp.
-- **So sánh cùng kịch bản.** Trên `ef9b5f1`, các bộ có sẵn đạt 493/493 nhưng bài lặn mới chỉ đạt 9/18. Sau sửa đạt 18/18. Bản đầu của bộ hồi quy mới đạt 6/25 trước sửa. Khi mở rộng kiểm tra vật phẩm, có thêm ca Titan che tinh thể. Bộ [audit_regression_test.gd](VucXanh/tests/audit_regression_test.gd) cuối cùng đạt 37/37. Một lỗi có thể làm nhiều điều kiện sau đó thất bại.
-- **WebGL 2.** Dùng Chromium ở 960 × 540, điều khiển bằng chuột và bàn phím. Trong quá trình sửa đã thử Chơi mới, đi bộ, B/T, Esc, M, J, F5, tải lại và Tiếp tục. Với ván thử đặt cạnh rương, kéo 5 gỗ vào rương rồi Shift + bấm lấy 1. Đọc IndexedDB xác nhận 1 trong túi, 4 trong rương. Thử riêng bản đóng gói bằng `check-web.cjs`.
-- **Giữa và cuối game.** Dựng tình huống riêng cho chế tạo, chèo bè, săn, cắt cửa, trang bị chịu áp suất, cứu hộ, thu hồi lõi, sửa tháp và tải lại khi thắng. Các phép thử này kiểm tra từng mốc, chưa đo độ khó của cả hành trình liền mạch.
+Các ảnh dưới đây lấy từ khung hình Godot 1280 × 720 trong lượt chơi từ ván mới bằng X11 và Mesa llvmpipe. Để giảm chi phí kết xuất phần mềm, lượt ghi ảnh chỉ kết xuất tại các mốc đã chọn, trong khi chuyển động, va chạm và oxy vẫn được tính theo từng bước vật lý.
 
-Ảnh trong lượt thử gồm [bảng nhiệm vụ Web](docs/audit-20261223/web2-board.png), [mô-đun trên cát](docs/audit-20261223/mod_rescue.png), [tinh thể cạnh mạch Titan](docs/audit-20261223/cave_left_crystal.png) và [rương sau khi lấy một món](docs/audit-20261223/oneback.png). Ảnh dưới nước dùng góc quan sát bố trí sẵn để kiểm tra hình và lời nhắc.
+| Trước khi sửa góc lái | Sau khi sửa góc lái |
+| --- | --- |
+| ![Buồm chắn giữa khung hình, la bàn chỉ 188°](docs/audit-20261228/raft-before.jpg) | ![Đường chân trời và mũi bè hướng 56°](docs/audit-20261228/raft-after.jpg) |
+
+[Đèn vai và bản vẽ đã ghi](docs/audit-20261228/freighter.jpg) · [Cột khí đang hồi](docs/audit-20261228/vent.jpg) · [Cảnh báo đường ra khi đã có lõi](docs/audit-20261228/cave-alert.jpg) · [Tháp hoạt động và nhận thưởng](docs/audit-20261228/victory.jpg)
 
 ## Kết quả theo bộ
 
@@ -38,6 +78,7 @@ Godot `4.7.2.stable.official.ed1daf0bf` trên Linux. Mỗi dòng đếm các đi
 
 | Bộ trong VucXanh/tests | Nội dung | Đạt |
 | --- | --- | ---: |
+| archipelago_route | Ván mới, thu thập và chế tạo, bè, hai đảo, tàu, hang, quay về, sửa tháp với bình lớn | 125/125 |
 | first_dive | Hành trình từ bãi đến vòm đá, nhặt và tải lại | 18/18 |
 | audit_regression | Bảng, kho, nhiệm vụ, ngắm, đèn, la bàn, phao | 37/37 |
 | route_smoke | Bờ, cầu tàu, HUD, khoang tàu | 13/13 |
@@ -45,18 +86,20 @@ Godot `4.7.2.stable.official.ed1daf0bf` trên Linux. Mỗi dòng đếm các đi
 | full_game_suite | Túi, nhà, công trình, khóa cửa, tháp | 34/34 |
 | save_isolation | Ván mới, bản sao lưu, dữ liệu hỏng | 24/24 |
 | playtest_regression | Điều khiển, vật tư, sinh vật, khí | 14/14 |
-| expedition | Tài nguyên, hai đảo, bè, tàu hàng, tuyến cũ | 49/49 |
-| balance_regression | Thể lực, cắt cửa, hải đồ, hồi sinh, lưu ván | 50/50 |
+| expedition | Tài nguyên, hai đảo, bè, tàu hàng, tuyến cũ | 53/53 |
+| balance_regression | Thể lực, cắt cửa, hải đồ, hồi sinh, ước tính khí lúc tải | 51/51 |
 | wilderness | Xây, săn, nấu, lưu xác thú | 28/28 |
 | wildlife_regression | Sinh cảnh, chuyển động, vật cản, chiến đấu | 51/51 |
-| batch3_verify | Bản vẽ, khoang bè và trang bị | 30/30 |
-| batch4_verify | Tàu hàng, phao, áp suất, hang | 45/45 |
+| batch3_verify | Bản vẽ, tải thùng trên bè và trang bị | 31/31 |
+| batch4_verify | Hai cửa tàu, phao, áp suất, mốc lặn và oxy | 51/51 |
 | batch5_verify | Sửa tháp, màn hoàn thành, lưu khi thắng | 30/30 |
 | batch7_verify | Mốc nhiệm vụ, âm thanh, giới hạn lặn | 26/26 |
 | batch8_verify | Kho hai cột và âm thanh | 30/30 |
 | batch9_verify | Đảo, cảnh nước, sinh vật | 30/30 |
 | batch10_verify | Tương tác rương, kéo thả, ván cũ | 17/17 |
-| **Tổng headless** | **18 bộ** | **548/548** |
+| **Tổng headless** | **19 bộ** | **685/685** |
+| archipelago_route --base-tank | **Bình cơ bản, tính riêng** | **124/124** |
+| archipelago_route --base-tank --miss-return-vent | **Bỏ qua cột khí lượt về, tính riêng** | 124/124 |
 | windowed_verify | **Có cửa sổ, tính riêng** | **17/17** |
 
 Chạy cửa sổ 1280 × 720 trên X11, GL Compatibility, Mesa llvmpipe, độ phân giải 3D ở tỷ lệ 0,5. Có cảnh báo driver không hỗ trợ đổi V-Sync. Kiểm tra ảnh kết xuất, tải lại nhà và trạm, va chạm, cắt cửa rồi bơi vào khoang. Hai dự án độc lập cũng qua kiểm tra, `game3d` 4/4 và `npm test` 6/6.
@@ -78,8 +121,15 @@ qa=$(mktemp -d)
   for file in VucXanh/tests/*_test.gd
   do
     test "${file##*/}" != windowed_verify_test.gd || continue
-    godot --headless --path VucXanh --script "res://tests/${file##*/}"
+    if test "${file##*/}" = archipelago_route_test.gd
+    then
+      godot --headless --path VucXanh --fixed-fps 15 --script "res://tests/${file##*/}"
+    else
+      godot --headless --path VucXanh --script "res://tests/${file##*/}"
+    fi
   done
+  godot --headless --path VucXanh --fixed-fps 15 --script res://tests/archipelago_route_test.gd -- --base-tank
+  godot --headless --path VucXanh --fixed-fps 15 --script res://tests/archipelago_route_test.gd -- --base-tank --miss-return-vent
   # Chạy phần này trong phiên X11 có màn hình 1280 × 720.
   godot --path VucXanh --display-driver x11 --rendering-method gl_compatibility \
     --audio-driver Dummy --script res://tests/windowed_verify_test.gd -- --software-renderer
@@ -102,27 +152,8 @@ node VucXanh/tools/check-web.cjs VucXanh/build/web-audit http://127.0.0.1:4177/
 
 Để kiểm tra bản công khai, thay thư mục đầu tiên bằng thư mục checkout riêng của `gh-pages` và dùng URL `https://anthonynguyen93.github.io/VucXanhCraft/`. Bài thử so SHA-256 của HTML, JS, PCK, WASM nén, kiểm tra con trỏ khi mở bảng, di chuyển và đọc ván v2 sau F5. Hồ sơ trình duyệt đóng sau mỗi lần chạy.
 
-## Bản Web và giới hạn
+## Kiểm chứng Web và giới hạn
 
-### Xác nhận trực tiếp trên GitHub Pages
+Xuất bằng Godot 4.7.2, WebGL 2 không luồng. Chromium mở bản cục bộ ở 960 × 540. HTML, JS, PCK và WebAssembly nén trả HTTP 200 và trùng SHA-256 với bản xuất. Bài thử mở Chơi mới, kiểm tra bảng không khóa con trỏ, bấm vào cảnh, đi bằng W và lưu F5. Đọc IndexedDB thấy ván v2, rương khởi đầu và nhân vật đã di chuyển. Không có lỗi trình duyệt.
 
-[Quy trình xuất và thử Chrome](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/51310016989) dùng mã `68df191`. [Pages](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/51310139292) báo thành công lúc 10:32:01 UTC ngày 23/12/2026 với gói [b52e353](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/b52e3533f23c83d432c94d7b8fd434eaff908e8e). Môi trường Cloud không truy cập được tên miền Pages qua proxy. Vì vậy, [Chrome trên GitHub Actions](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/51310016989/job/158506898495) thực hiện phép thử trực tiếp tại [URL công khai](https://anthonynguyen93.github.io/VucXanhCraft/) trong một job riêng có quyền đọc.
-
-| Tệp thực tải | HTTP | SHA-256 khớp `gh-pages` |
-| --- | ---: | --- |
-| index.html | 200 | `15593f975645c01a1b8a36cc67120b424d6d1fb35d52584a2f5428d1f607d26a` |
-| index.js | 200 | `ccfa65f05509599b5aabf7e0ba6debd0a367576125d6cb83d0d089426a3b3972` |
-| index.pck | 200 | `8ac64c3bb5e9095774c9dd70415f524b7b4178abc803ef5549aae0e94f383423` |
-| index.wasm-gzip.bin | 200 | `40bf0caf55796cf82c9e68b92c8286b5e6495ebb31d4bd09b1f6b07dc99cfc95` |
-
-Kết quả `WEB PASS` lúc 10:33:47 UTC. Chrome mở ván mới, xác nhận bảng nhiệm vụ không khóa con trỏ, bấm bắt đầu, giữ W rồi nhấn F5. Đọc lại IndexedDB thấy phiên bản 2, rương `starter_chest` và tọa độ x từ −15,40 tới −6,26 m. Không ghi nhận sự kiện lỗi trang hay lỗi console. Cùng bài thử cũng đạt trên máy chủ cục bộ dùng chính checkout của `gh-pages`.
-
-**Iframe chặn Pointer Lock.** Với chính gói `b52e353` chạy qua HTTP cục bộ, mở `audit-no-pointer-lock.html`, xác nhận không có phần tử khóa con trỏ rồi bấm B. [Kéo chuột phải](docs/audit-20261223/iframe-drag.png) đổi hướng từ 72° tới 101° trong khi bảng xây còn mở. Đóng bằng B rồi nhấn F5. Giá trị `yaw` đọc từ IndexedDB chuyển từ −1,257 sang −1,755 radian. Không ghi nhận lỗi trang hoặc console trong lượt thử này.
-
-Sau khi hai quy trình thành công, [PR #11](https://github.com/AnthonyNguyen93/VucXanhCraft/pull/11) đã hợp nhất tại `c16082e`. Cây tệp Git tại commit hợp nhất và `68df191` có cùng mã `2c3b12a95d73ecf5b21eda8bdfde2faf7ae7aa93`.
-
-### Đối chiếu hai lần xuất
-
-Bản xuất Linux dùng Node.js 24.22.3 và Web không luồng. SHA-256 cục bộ của `index.pck` là `11c0858e854d313487737e7f46ae1388605dbc390f92d957da11f30cae1d63bc`. Đối chiếu bản công khai theo chính tệp do GitHub Actions phát hành, vì lần xuất khác có thể thay đổi dữ liệu đóng gói. Hai gói có cùng 316 đường dẫn nội bộ. Cả 24 script đã biên dịch đều giống từng byte. Chênh lệch duy nhất trong nội dung tài nguyên nằm ở 4 byte `node_ids` của `main.scn`. Tất cả tệp ngoài PCK trong thư mục xuất cục bộ khớp bản phát hành.
-
-Các bài thử không đo FPS trên Windows hoặc GPU rời, không đánh giá chất lượng âm thanh bằng tai và chưa đo một lượt chơi tay liên tục 2–3 giờ. Mốc thời lượng vẫn là mục tiêu thiết kế.
+Đường chơi tự động mất khoảng 9 phút 35 giây mô phỏng vì biết trước đích và công thức. Kết quả không ước lượng thời gian người mới khám phá, không chứng minh mốc 2–3 giờ, không đo FPS trên GPU rời hay Windows và không đánh giá âm thanh bằng tai. Các lượt trọn tuyến dùng Godot trên Linux. Bài kiểm tra trình duyệt tập trung vào khởi động, thao tác và lưu ván.

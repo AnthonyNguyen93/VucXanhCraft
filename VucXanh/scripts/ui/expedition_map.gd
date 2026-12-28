@@ -95,12 +95,10 @@ func _draw_chart() -> void:
 					_chart.draw_rect(Rect2(position + Vector2(u, v) * tile * 0.25, tile * 0.25 + Vector2(0.3, 0.3)), tint)
 			_chart.draw_rect(Rect2(position, tile), Color(0.77, 0.92, 0.87, 0.14), false, 1.0)
 	for id: String in ExpeditionWorld.SITES:
-		var at: Vector2 = ExpeditionWorld.SITES[id]
-		var visited := exp.explored.has(ExpeditionWorld.cell_at(at))
-		var sighted := id in ["survey", "observatory"] and exp.charts.has(ExpeditionWorld.COASTAL_CHART)
-		if not visited and not sighted:
+		if not exp.knows_site(id):
 			continue
-		var pixel := _pixel(at)
+		var visited := exp.explored.has(ExpeditionWorld.cell_at(ExpeditionWorld.SITES[id]))
+		var pixel := _pixel(exp.approach(id))
 		var color := DiveTheme.SHELL if visited else DiveTheme.MIST
 		var text := String(ExpeditionWorld.SITE_NAMES[id]) if visited else "≈ " + String(ExpeditionWorld.SITE_NAMES[id])
 		_chart.draw_circle(pixel, 3.5, color)

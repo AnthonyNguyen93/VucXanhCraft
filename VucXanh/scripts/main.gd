@@ -99,8 +99,12 @@ func continue_saved_game() -> void:
 	var off_shore := world.expedition.piloting and not ExpeditionWorld.in_home_waters(diver.global_position)
 	var pause_on_load := diver.is_submerged or off_shore
 	if pause_on_load:
-		var description := "Đã tải ở %.1f m dưới nước." % diver.survival.depth_meters if diver.is_submerged else "Đã tải trên bè ngoài khơi."
-		hud.show_pause_context("%s Còn %.0f giây O2 dự trữ. Chọn Tiếp tục khi sẵn sàng." % [description, diver.survival.get_total_o2_seconds()])
+		var air := diver.survival
+		var description := "Đã tải trên bè ngoài khơi. Bình O2 còn %.0f%%." % (100.0 * air.tank_air_seconds / air.max_tank_air_seconds)
+		if diver.is_submerged:
+			var seconds := diver.normal_swim_seconds(air.get_total_o2_seconds(), air.depth_meters)
+			description = "Đã tải ở %.1f m dưới nước. O2 còn khoảng %.0f giây bơi thường ở độ sâu này." % [air.depth_meters, seconds]
+		hud.show_pause_context("%s Chọn Tiếp tục khi sẵn sàng." % description)
 	diver.set_paused(pause_on_load)
 	if bool(res.get("used_backup", false)):
 		hud.show_toast(String(res.get("message", "Đã khôi phục từ bản sao lưu (.bak).")), 5.5)

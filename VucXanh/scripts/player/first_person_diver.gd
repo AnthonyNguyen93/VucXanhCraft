@@ -528,9 +528,8 @@ func select_cutter_tool() -> void:
 		cancel_build_mode()
 	if equipped_slot != 4:
 		vm_equip_drop = 1.0
+	# The cutter supports the same shoulder light as the other diving tools.
 	equipped_slot = 4
-	torch_lit = false
-	dive_light.visible = false
 	_emit_state()
 
 
@@ -1107,7 +1106,10 @@ func _physics_process(delta: float) -> void:
 				sound_cue.emit("danger")
 	if is_submerged and survival.get_total_o2_seconds() < survival.get_max_total_o2_seconds() * 0.30 and _o2_guide_toast <= 0.0:
 		_o2_guide_toast = 12.0
-		status_toast.emit("O2 thấp! [Space] trồi lên, hoặc tới cột bọt khí gần nhất (mốc 'Bọt khí O2' trên la bàn) để nạp thêm khí.")
+		if _under_cave_roof():
+			status_toast.emit("O2 thấp! Bơi về Tây đến cửa hang trước khi trồi lên.")
+		else:
+			status_toast.emit("O2 thấp! Ra khỏi khoang rồi trồi lên [Space] hoặc tìm cột bọt khí.")
 	_quest_check_timer -= delta
 	if _quest_check_timer <= 0.0:
 		_quest_check_timer = 0.5
@@ -1215,6 +1217,10 @@ func _update_look_ray() -> void:
 		return
 	look_ray.force_raycast_update()
 	var col := look_ray.get_collider() if not build_mode_active and look_ray.is_colliding() else null
+	if col is StaticBody3D and world_ref != null and near_station("raft") and head_pivot.global_position.y >= -0.5:
+		var boarding := world_ref.expedition.boarding_target(col)
+		if boarding != null:
+			col = boarding
 	if is_instance_valid(previous) and previous is PickupItem and previous != col:
 		previous.set_targeted(false)
 	if col is PickupItem:
@@ -1243,6 +1249,8 @@ func _update_look_ray() -> void:
 		current_target = col
 		var marker := col as ExpeditionMarker
 		current_prompt = marker.prompt
+		if world_ref.expedition.charts.has(marker.marker_id):
+			current_prompt = "Đã ghi lại · [J] Xem Nhật ký"
 		if marker.marker_id == "pier_mooring_post" and not world_ref.expedition.can_recall_raft():
 			current_prompt = "Cọc neo · Dùng khi bè ở cách bến hơn 18 m"
 		if marker.marker_id in [ExpeditionWorld.COASTAL_SUPPLIES, "recovery"] and not _within_pickup_reach():
@@ -1305,6 +1313,8 @@ func get_hud_state() -> Dictionary:
 		var core_cache := _pending_core_cache()
 		if core_cache and not quest.signal_repaired:
 			obj = {"text": "Thu hồi Lõi tín hiệu rồi trở về đảo chính an toàn.", "target": "Phao Lõi tín hiệu", "destination": Vector2(core_cache.position.x, core_cache.position.z)}
+		elif obj["id"] == "repair_tower" and _under_cave_roof():
+			obj = {"text": "Đã lấy lõi. Bơi về Tây dọc lối cũ ở độ sâu 50–55 m. Qua cửa hang mới trồi lên [Space].", "target": "Cửa hang phía Tây", "destination": ExpeditionWorld.CAVE_ENTRY}
 		elif obj["id"] in ["claim_core", "cut_wreck_hatch"]:
 			obj = _expedition_objective()
 		elif obj["id"] == "build_camp" and (not unlocked_gear.has("stone_axe") or not unlocked_gear.has("stone_pick")):
@@ -1326,6 +1336,7 @@ func get_hud_state() -> Dictionary:
 		"tank_seconds": survival.tank_air_seconds,
 		"max_tank_seconds": survival.max_tank_air_seconds,
 		"has_air_pump": has_station("air_pump"),
+		"in_cave": _under_cave_roof(),
 		"pressure_risk": survival.depth_meters > 42.0 and not unlocked_gear.has("deep_suit"),
 		"tool_icon": _tool_icon(),
 		"forged_tool": (equipped_slot == 6 and unlocked_gear.has("iron_axe")) or (equipped_slot == 7 and unlocked_gear.has("alloy_pick")),
@@ -1389,7 +1400,8 @@ func _get_waypoints() -> Array[Dictionary]:
 		for vent in vents:
 			if (vent - pos).length() < (nearest - pos).length():
 				nearest = vent
-		markers.append({"name": "Bọt khí O2", "offset": nearest - pos, "priority": 3 if is_submerged else 1})
+		var wait := world_ref.expedition.vent_cooldown(nearest) if world_ref != null and world_ref.expedition != null else 0.0
+		markers.append({"name": "Bọt khí O2", "offset": nearest - pos, "priority": 3 if is_submerged else 1, "cooldown": wait})
 	if not is_submerged and survival.tank_air_seconds < survival.max_tank_air_seconds * 0.45:
 		var pump_offset := Vector2.INF
 		for piece in world_ref.placed_pieces if world_ref != null else []:
@@ -1406,9 +1418,8 @@ func _get_waypoints() -> Array[Dictionary]:
 	if world_ref != null and not world_ref.legacy_route:
 		var exp := world_ref.expedition
 		for key: String in ["survey", "observatory", "reef", "freighter", "cave"]:
-			var site: Vector2 = ExpeditionWorld.SITES[key]
-			if exp.explored.has(ExpeditionWorld.cell_at(site)) or (key in ["survey", "observatory"] and (exp.raft_unlocked or exp.charts.has(ExpeditionWorld.COASTAL_CHART))) or (key == "freighter" and exp.charts.has("survey_journal")):
-				markers.append({"name": ExpeditionWorld.SITE_NAMES[key], "offset": site - pos})
+			if exp.knows_site(key):
+				markers.append({"name": ExpeditionWorld.SITE_NAMES[key], "offset": exp.approach(key) - pos})
 		for i in exp.buoys.size():
 			var buoy := exp.buoys[i]
 			markers.append({"name": "Phao %d" % (i + 1), "offset": Vector2(buoy.x, buoy.z) - pos})
@@ -1891,7 +1902,9 @@ func _interact_expedition(marker: ExpeditionMarker) -> bool:
 				return false
 			exp.piloting = true
 			exp.sail(0.0, Vector2.ZERO, self)
-			status_toast.emit("[W/S] Tiến/lùi · [A/D] Lái · [K] Hàng · [E] Rời tay lái")
+			rotation.y = world_ref._dock_raft.rotation.y
+			pitch = 0.0
+			head_pivot.rotation.x = pitch
 		"pier_mooring_post":
 			if not exp.recall_raft():
 				status_toast.emit("Cọc neo dùng để kéo bè khi bè ở cách bến hơn 18 m.")
@@ -2025,16 +2038,45 @@ func _expedition_objective() -> Dictionary:
 	if not exp.raft_unlocked:
 		return {"text": "Chế Bè buồm ở Bàn chế tạo (cần 5 gỗ trôi — chặt Thân gỗ dạt ở rừng phía Tây bằng Rìu [7]), rồi lấy bè tại cầu tàu.", "target": "Cầu tàu", "destination": Vector2(ExpeditionWorld.DOCK.x, ExpeditionWorld.DOCK.z)}
 	if not exp.charts.has("survey_journal"):
-		return {"text": "Lái bè tới Đảo Đông Bắc và đọc nhật ký khảo sát [E]. Thùng gỗ và Gỗ già trên đảo cho sắt và gỗ cứng — đồ nặng thì cất vào khoang bè [K].", "target": "Đảo Đông Bắc", "destination": GameConfig.NORTHEAST_ISLAND}
+		return {"text": "Lái bè tới Đảo Đông Bắc và đọc nhật ký khảo sát [E]. Dùng Rìu [7] phá thùng xác thuyền lấy sắt, gỗ cứng và cao su. Cất đồ nặng vào khoang bè [K].", "target": "Đảo Đông Bắc", "destination": GameConfig.NORTHEAST_ISLAND}
 	if not exp.charts.has("observatory_blueprint"):
 		return {"text": "Ghé Đảo Đá Nam lấy bản vẽ Bình khí lớn, Chân vịt và Balo.", "target": "Đảo Đá Nam", "destination": GameConfig.SOUTH_ISLAND}
 	if not unlocked_gear.has("thermal_cutter"):
-		return {"text": "Chế Chân vịt, Bình khí lớn và Balo ở Bàn chế tạo rồi chế Máy cắt nhiệt. Sắt trong thùng gỗ Đảo Đông Bắc, đồng và thạch anh ở rạn.", "target": "Rạn Ngoài", "destination": GameConfig.OUTER_REEF}
+		return {"text": "Chế Chân vịt, Bình khí lớn và Balo ở Bàn chế tạo rồi chế Máy cắt nhiệt. Tìm đồng và cao su ở rạn. Thiếu cao su, dùng Rìu [7] phá thùng xác thuyền trên Đảo Đông Bắc.", "target": "Rạn Ngoài", "destination": GameConfig.OUTER_REEF}
 	if not exp.charts.has("pressure_blueprint"):
-		return {"text": "Nạp đầy bình, cầm Máy cắt nhiệt [5] và mang đèn. Cắt cửa đầu nam Tàu Hàng ở 33 m (giữ [E] 2,2 giây), lấy pin, linh kiện và bản vẽ ở cuối khoang, thoát bằng chốt phía Bắc. Bọt khí Rạn Ngoài nạp thêm khí trên đường đi.", "target": "Tàu Hàng", "destination": ExpeditionWorld.SITES["freighter"]}
+		if exp.thermal_hatch.is_cut:
+			if not exp.inside_freighter(head_pivot.global_position):
+				return {"text": "Cửa Nam đã mở. Lặn xuống 33 m rồi bơi về Bắc vào khoang.", "target": "Tàu Hàng", "destination": exp.approach("freighter")}
+			var plan := exp.pressure_blueprint.global_position
+			return {"text": "Qua cửa Nam đã mở, bơi dọc khoang về Bắc. Lấy pin, linh kiện và bản vẽ áp suất [E].", "target": "Bản vẽ áp suất", "destination": Vector2(plan.x, plan.z)}
+		return {"text": "Lặn tới 33 m ngoài cửa Nam, nhìn về Bắc. Giữ [E] 2,2 giây với Máy cắt nhiệt [5]. Lấy pin, linh kiện, bản vẽ. Mở chốt phía Bắc để thoát. Bọt khí ở Rạn Ngoài.", "target": "Tàu Hàng", "destination": exp.approach("freighter")}
+	if exp.inside_freighter(head_pivot.global_position):
+		var hatch := exp.return_hatch.global_position
+		var instruction := "Kiểm tra pin và 2 linh kiện. Mở chốt phía Bắc từ trong khoang [E] rồi bơi ra trước khi trồi lên."
+		if exp.return_hatch.is_cut:
+			instruction = "Bơi qua cửa Bắc đã mở trước khi trồi lên [Space]."
+		return {"text": instruction, "target": "Cửa Bắc", "destination": Vector2(hatch.x, hatch.z)}
 	if not unlocked_gear.has("deep_suit"):
 		return {"text": "Dựng Bàn nghiên cứu [B] (gỗ trôi 4 + đồng 1 + thạch anh 1) rồi chế Đồ chịu áp suất sâu từ pin và linh kiện trong tàu hàng. Chế phao ở Túi [Tab], thả bằng [G] ở cửa hang."}
-	return {"text": "Nạp đầy bình ở trạm bơm, mang đèn và phao. Hang Ngầm sâu ~55 m, khí đầy chỉ đủ ~70 giây — bọt khí ở cửa hang nạp thêm 18 giây. Lõi tín hiệu ở nhánh phải; Titan và tinh thể nhánh trái chỉ để chế Đai ổn định, không bắt buộc.", "target": "Hang Ngầm", "destination": ExpeditionWorld.SITES["cave"]}
+	if _under_cave_roof():
+		return {"text": "Bơi về Đông theo nhánh phải tới bệ Lõi tín hiệu. Giữ độ sâu 50–55 m. Lối ra ở phía Tây.", "target": "Lõi tín hiệu", "destination": ExpeditionWorld.CAVE_CORE}
+	var budget := floori(normal_swim_seconds(survival.get_max_total_o2_seconds(), 55.0))
+	return {"text": "Bơm đầy bình. Lặn xuống 50 m ở cửa Tây, bơi về Đông theo nhánh phải. Ở 55 m, cả bình và hơi thở đủ khoảng %d giây bơi thường. Titan không bắt buộc." % budget, "target": "Hang Ngầm", "destination": exp.approach("cave")}
+
+
+func _under_cave_roof() -> bool:
+	return is_submerged and world_ref != null and not world_ref.legacy_route and world_ref.expedition.inside_cave(head_pivot.global_position)
+
+
+func take_vent_air(amount: float) -> bool:
+	var before := survival.tank_air_seconds
+	if not survival.receive_vent_air(amount):
+		return false
+	var rate := SurvivalModel.air_use_per_second_at_depth(survival.depth_meters) * _air_multiplier()
+	var extra := (survival.tank_air_seconds - before) / rate
+	status_toast.emit("Bọt khí O2 · Thêm khoảng %.1f giây ở độ sâu và tốc độ hiện tại." % extra)
+	sound_cue.emit("surface")
+	return true
 
 
 func sync_dive_state() -> void:
@@ -2045,9 +2087,16 @@ func sync_dive_state() -> void:
 	survival.depth_meters = depth if is_submerged else 0.0
 
 
+func normal_swim_seconds(oxygen: float, depth: float) -> float:
+	return oxygen / (SurvivalModel.air_use_per_second_at_depth(depth) * _gear_air_factor())
+
+
+func _gear_air_factor() -> float:
+	return 0.85 if unlocked_gear.has("trim_ballast") else 1.0
+
+
 func _air_multiplier() -> float:
-	var gear_factor := 0.85 if unlocked_gear.has("trim_ballast") else 1.0
-	return gear_factor * (GameConfig.FAST_SWIM_AIR_MULTIPLIER if fast_active and is_submerged else 1.0)
+	return _gear_air_factor() * (GameConfig.FAST_SWIM_AIR_MULTIPLIER if fast_active and is_submerged else 1.0)
 
 
 func _step_breathing(delta: float) -> void:

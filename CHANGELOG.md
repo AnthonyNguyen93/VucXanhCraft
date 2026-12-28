@@ -2,6 +2,23 @@
 
 [Chơi trên Web](https://anthonynguyen93.github.io/VucXanhCraft/) · [Cách chơi](VucXanh/README.md) · [Báo cáo kiểm thử](AUDIT_REPORT.md) · [Bàn giao](HANDOFF.md)
 
+## 28/12/2026 · Lặn theo cửa vào và trở về với Lõi tín hiệu
+
+### Thay đổi trong game
+
+- La bàn và bản đồ đặt mốc lặn ngoài cửa Nam của Tàu Hàng và cửa Tây của Hang Ngầm. Vào khoang, mục tiêu chuyển sang bản vẽ rồi sang chốt thoát. Khi mang lõi dưới trần hang, hướng dẫn chỉ đường về Tây trước khi trồi lên.
+- Khi ở sát bè trên mặt nước, có thể ngắm vào mạn hoặc sàn rồi nhấn **E** để lái. Trước đây phần va chạm của bè có thể che điểm tương tác.
+- Khi nhận lái, góc nhìn hướng ra mũi bè và đường chân trời. Lúc rẽ, camera quay theo thân bè, vẫn cho phép nhìn sang hai bên. Gỡ dòng hướng dẫn bị lặp.
+- Chọn máy cắt bằng phím **5** giữ nguyên đèn vai đang bật. Lời nhắc của bản vẽ đã lấy chuyển sang xem lại trong Nhật ký **J**.
+- Thông báo nạp khí tính theo lượng khí thực nhận, độ sâu, trang bị và tốc độ bơi. La bàn báo thời gian chờ của cột bọt. Mục tiêu hang hiển thị mức dự trữ theo loại bình và đai lặn. Màn hình tiếp tục dưới nước ước tính thời gian theo độ sâu đã lưu.
+- Mỗi thùng xác thuyền trên Đảo Đông Bắc cho thêm một cao su khi phá bằng rìu. Thùng hồi theo chu kỳ 180 giây có sẵn. Nhật ký và bảng chế tạo chỉ nơi tìm thêm khi thiếu. Giữ nguyên chi phí công thức, dung tích bình, tốc độ tiêu hao và ngưỡng áp suất 42 m.
+
+### Kiểm chứng
+
+- Thêm [bài chơi trọn tuyến](VucXanh/tests/archipelago_route_test.gd) từ Chơi mới đến sửa tháp. Lượt bình lớn và lượt bình cơ bản cùng dừng 30 giây ở bệ lõi. Lượt thử thứ ba dùng bình cơ bản và bơi lệch khỏi cột khí khi về. Cả ba đều nhận đủ bảy phần thưởng và tự lưu sau chiến thắng.
+- Kiểm tra bằng tia thẳng đứng tại các mốc cũ và mới, khối lượng thùng kể cả nhựa cây, cao su và lượng oxy hiển thị sau khi tiếp tục.
+- Phiên bản dữ liệu vẫn là v2. Ván cũ theo tuyến ven bờ được giữ nguyên. Hai dự án độc lập ở `game3d/` và thư mục gốc giữ nguyên mã.
+
 ## 23/12/2026 · Sửa lỗi sau đợt 10
 
 Đã hợp nhất [PR #11](https://github.com/AnthonyNguyen93/VucXanhCraft/pull/11) vào `main` tại `c16082e`. [Bản Web b52e353](https://anthonynguyen93.github.io/VucXanhCraft/) đã qua [kiểm tra trực tiếp bằng Chrome](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/51310016989/job/158506898495).

@@ -39,14 +39,17 @@ Mỗi lần đẩy lên `feat/vucxanh-visual-playtest`, [GitHub Actions](../.git
    - Đứng cách rương tối đa 3,5 m rồi nhấn `E`. Bấm hoặc kéo để chuyển cả chồng. Giữ `Shift` khi bấm để chuyển một món. Túi thu hồi chỉ cho lấy đồ. Nếu thưởng nhiệm vụ chưa vừa túi và rương, dọn chỗ để tự nhận.
    - `J` xem mục tiêu, tài liệu và điều khiển. `H` dùng gel sơ cứu, `Q` thả một cá tươi làm mồi khi đang lặn. Cầm máy cắt `5` và giữ `E` hoặc chuột trái trong 2,2 giây để cắt cửa khoang.
    - `7` / `8` / `9` / `0` trang bị rìu, cuốc, lao cá, dao lặn. Ngắm rồi bấm chuột trái để đánh. Bản nâng cấp tự thay vào ô dụng cụ cũ.
-   - `M` mở bản đồ. `G` đặt phao khi lặn. `N` ngủ dưới mái vào ban đêm. Trên bè, `W/S` tiến/lùi, `A/D` lái, `E` lên/xuống và `K` mở khoang hàng.
+   - Nhấn `F` khi đang cầm máy cắt hoặc dụng cụ để bật đèn vai. Đổi sang máy cắt vẫn giữ đèn. Nhớ bật lại đèn sau khi xây dựng.
+   - `M` mở bản đồ. `G` đặt phao khi lặn. `N` ngủ dưới mái vào ban đêm. Trên bè, `W/S` tiến/lùi, `A/D` lái, `E` lên/xuống và `K` mở khoang hàng. Từ mặt nước, bơi sát mạn, ngắm vào bè và bấm `E`. Góc nhìn sẽ hướng về mũi bè, có thể dùng chuột nhìn sang bên trong khi rẽ.
 2. **Tuyến quần đảo trong ván mới**
-   - **Bờ đảo.** Tìm gỗ trôi theo vệt triều, đá cuội ở chân vách và sợi dừa dưới tán cọ. Có thể chế rìu/cuốc ngay trong túi. Chặt bụi cọ lấy sợi dừa, đập đá lấy đá lửa. Dựng nền, rương và bếp. Có thể uống nước tại suối Tây Bắc.
+   - **Bờ đảo.** Tìm gỗ trôi theo vệt triều, đá cuội ở chân vách và sợi dừa dưới tán cọ. Có thể chế rìu/cuốc ngay trong túi. Chặt bụi cọ lấy sợi dừa, đập đá lấy đá lửa. Dựng nền và bếp. Dùng rương có sẵn cạnh chòi để giảm tải trước khi đi lặn. Có thể uống nước tại suối Tây Bắc.
    - **Đầm phá 0–10 m.** Từ cầu tàu đến thuyền cứu hộ, tìm hộp mô-đun cắt có nẹp cam trên nền cát trước mũi thuyền. Bơi dọc thuyền lấy đồng và cao su rồi tới vòm đá lấy thạch anh. Dựng bàn chế tạo và trạm bơm. Mặt nước hồi hơi thở, còn khí nén cần trạm bơm hoặc cột bọt dưới biển.
    - **Tàu đắm ven bờ.** Lấy hộp vật tư và hải đồ trong khoang sau cửa khóa. Đọc lại hải đồ trong Nhật ký [J].
-   - **Quần đảo rộng 1.050 × 1.050 m.** Chế bè sau khi thu hồi vật tư và hải đồ. Đảo Đông Bắc và Đảo Đá Nam đều cách trung tâm đảo chính khoảng 450 m. Đọc nhật ký ở Đảo Đông Bắc và lấy gỗ cứng, sắt. Đọc bản vẽ ở Đảo Đá Nam để mở chân vịt, balo và bình lớn. Hai đảo nhỏ ven bờ là Đảo Bụi Sim và Bãi Đá Nam. Rạn Ngoài có đồng, thạch anh, san hô và cột bọt khí.
-   - **Tàu Hàng 25–42 m.** Chế máy cắt nhiệt, nạp đầy bình và mang đèn. Cắt cửa ở đầu nam, thu pin, linh kiện và bản vẽ chịu áp suất. Mở chốt thoát ở đầu bắc từ bên trong.
-   - **Hang Ngầm dưới 42 m.** Dùng bàn nghiên cứu chế đồ chịu áp suất. Mang theo phao và đèn, dùng cuốc hợp kim nếu muốn khai thác Titan. Mang Lõi tín hiệu từ nhánh phải về tháp trên đảo chính. Sau khi sửa tháp, có thể tiếp tục xây dựng và khám phá.
+   - **Quần đảo rộng 1.050 × 1.050 m.** Chế bè sau khi thu hồi vật tư và hải đồ. Đảo Đông Bắc và Đảo Đá Nam đều cách trung tâm đảo chính khoảng 450 m. Đọc nhật ký ở Đảo Đông Bắc. Dùng rìu đá phá thùng xác thuyền để lấy gỗ cứng, sắt, nhựa cây và cao su. Hai thùng nặng 11,4 kg. Cất hàng trên bè bằng `K`. Thùng xuất hiện lại sau 3 phút mô phỏng. Đọc bản vẽ ở Đảo Đá Nam để mở chân vịt, balo và bình lớn. Hai đảo nhỏ ven bờ là Đảo Bụi Sim và Bãi Đá Nam. Rạn Ngoài có đồng, thạch anh, san hô và cột bọt khí.
+   - **Tàu Hàng 25–42 m.** Nạp đầy bình, mang đèn và máy cắt nhiệt. Lặn theo mốc đến 33 m ngoài cửa Nam rồi nhìn về Bắc. Giữ `E` với máy cắt `5` trong 2,2 giây. Thu pin, linh kiện và bản vẽ chịu áp suất. Mở chốt Bắc từ bên trong rồi bơi ra trước khi trồi lên.
+   - **Hang Ngầm dưới 42 m.** Chế đồ chịu áp suất ở bàn nghiên cứu. Nên mang chân vịt và bình lớn. Lặn đến 50 m theo mốc cửa Tây, đánh dấu bằng `G`, rồi bơi về Đông theo nhánh phải ở độ sâu 50–55 m. Sau khi lấy lõi, quay về Tây theo lối cũ tới vùng nước trống mới giữ `Space`. Mang lõi về tháp trên đồi Tây đảo chính, bấm `E` để sửa và tiếp tục chơi tự do.
+
+**Dự trù oxy.** Ở 55 m, bình cơ bản đầy và hơi thở cho khoảng 42 giây bơi thường. Bình lớn nâng mức này lên khoảng 71 giây. Đó là thời gian nếu đã ở độ sâu đó với toàn bộ lượng khí ban đầu. Chuyến lặn xuống và bơi ra cũng tốn khí. Ở 51 m, cột bọt trong hang chỉ bù thêm khoảng 5,5 giây và cần 34 giây để hồi. La bàn hiển thị thời gian chờ. Trong lượt thử dừng 30 giây cạnh lõi với bình cơ bản, bơi lệch khỏi cột lúc về khiến oxy còn chưa đủ một giây khi sắp nổi. Tránh phụ thuộc vào lần nạp thứ hai.
 
 Kho căn cứ mở rộng từ 18 lên 36 ô khi dựng Kho đồ lớn. Khoang bè có 8 ô riêng. Túi đồ rơi có dấu trên bản đồ, còn trang bị đã chế vẫn theo người chơi. Khi ngất ngoài khơi, tìm phao Lõi tín hiệu riêng cạnh túi trôi. Save v2 cũ giữ tuyến lấy lõi trong tàu đắm ven bờ. Chọn **Chơi mới** để bắt đầu tuyến lấy lõi trong hang.
 
@@ -68,9 +71,16 @@ Reproduced and resolved the baseline pass-through and doorway/stair blockers bef
 
 ## Kiểm tra trên Godot 4.7.2
 
-[Báo cáo ngày 23/12/2026](../AUDIT_REPORT.md) ghi cách chạy 18 bộ headless (548 ca), 17 ca có cửa sổ và bài thử Chromium/WebGL 2. Hai bộ mới kiểm tra hành trình lặn đầu từ ván mới và các lỗi về tương tác, kho, nhiệm vụ, phao và lưu ván. Dùng thư mục dữ liệu riêng cho kiểm thử.
+[Báo cáo ngày 28/12/2026](../AUDIT_REPORT.md) ghi cách chạy 19 bộ headless, 17 ca cửa sổ và bài thử Chromium/WebGL 2. Từ thư mục gốc, chạy lượt đi trọn tuyến với từng loại bình bằng các lệnh sau.
 
-Mốc 2–3 giờ là mục tiêu thiết kế. Chưa đo thời lượng bằng một lượt chơi liên tục từ đầu tới tháp.
+```sh
+godot --headless --path VucXanh --import
+godot --headless --path VucXanh --fixed-fps 15 --script res://tests/archipelago_route_test.gd
+godot --headless --path VucXanh --fixed-fps 15 --script res://tests/archipelago_route_test.gd -- --base-tank
+godot --headless --path VucXanh --fixed-fps 15 --script res://tests/archipelago_route_test.gd -- --base-tank --miss-return-vent
+```
+
+Mỗi lệnh chơi bắt đầu một ván mới trong thư mục kiểm thử riêng. Kịch bản đi theo tọa độ đã biết, dừng 30 giây ở bệ lõi, sửa tháp, kiểm tra màn thắng và đọc lại tệp tự lưu. Thời gian mô phỏng khoảng 9 phút 35 giây cho tuyến này. Mốc 2–3 giờ vẫn là mục tiêu thiết kế cho người tự khám phá.
 
 ## Xuất bản Windows
 

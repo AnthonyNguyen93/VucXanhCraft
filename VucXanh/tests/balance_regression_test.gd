@@ -172,6 +172,8 @@ func _check_recovery_and_load(main: MainScene) -> void:
 	d._physics_process(2.0)
 	_check(d.is_submerged and d.is_paused and air == d.survival.get_total_o2_seconds() and "O2" in main.hud._pause_context.text,
 		"Continuing underwater pauses with depth and oxygen before simulation advances")
+	var seconds := air / SurvivalModel.air_use_per_second_at_depth(d.survival.depth_meters)
+	_check(("%.0f giây bơi thường" % seconds) in main.hud._pause_context.text, "Resume estimates air at saved depth")
 	_check(d._pending_core_cache() != null and d.custom_respawn_uid == v2["custom_respawn_uid"], "Priority marker and selected hammock survive restore")
 	var offshore := v2.duplicate(true)
 	offshore["pos"] = [99.0, 0.75, 30.0]
