@@ -41,11 +41,11 @@ const clockText=h=>[Math.floor(h),Math.floor(h%1*60)].map(v=>('0'+v).slice(-2)).
 const help=`<div class="stack">
   <div class="line">${icon('compass')}<p><b>Di chuyển</b><br>WASD, phím mũi tên hoặc chạm đất. Giữ Shift để chạy. Trên điện thoại, kéo nửa trái màn hình để đi.</p></div>
   <div class="line">${icon('hand')}<p><b>Nhặt và sử dụng</b><br>Đến gần, nhấn E hoặc chạm thẳng vào vật. Đứng yên đến khi thanh thu hoạch đầy. Chạm nguyên liệu trong công thức để tìm nhanh. Nhặt cành khô, đá cuội và bông trắng để làm rìu.</p></div>
-  <div class="line">${icon('build')}<p><b>Dựng làng</b><br>Nhấn C để chế đồ, B để xây rồi chọn đất trống gần An. Mở công trình để di chuyển miễn phí. Bàn mộc và bếp mở công thức trong C ở mọi nơi.</p></div>
+  <div class="line">${icon('build')}<p><b>Dựng làng</b><br>Chọn Chế tạo (C) để làm đồ, Xây dựng (B) để đặt nhà trên đất trống gần An. Mở công trình để di chuyển miễn phí. Có bàn mộc và bếp, bạn có thể chế đồ ở mọi nơi.</p></div>
   <div class="line">${icon('heart')}<p><b>Sống sót</b><br>1 ăn, 2 uống, 3 hồi máu. Cũng có thể chạm thanh chỉ số. Hái quả, chặt dừa, lấy nước ở suối. Cạn thức ăn hay nước sẽ mất máu. Lửa và nhà giúp hồi phục.</p></div>
   <div class="line">${icon('attack')}<p><b>Đi săn</b><br>V mở Vũ khí. Chế dao phát từ gỗ, đá và sợi. F tấn công thú trong tầm, chạm trực tiếp để nhắm một con. Lao và đinh ba có thể chặn lợn rừng. Dùng Space để né đường lao màu đỏ. Khi kiệt sức, An trở về trại, mất tối đa một phần mỗi loại dừa, nước, quả và đồ nướng nếu chưa có kho.</p></div>
-  <div class="line">${icon('map')}<p><b>Đi biển</b><br>Nút Ra khơi luôn chỉ bước tiếp theo. Chọn Đi tới để An đi bộ. Chọn Chỉ đường để tự đi theo dấu vàng. Thả câu ở biểu tượng cá hoặc bến. Nhấn E khi phao chạy vào vùng vàng. Lắp buồm ở bến trong chương 3. Quay về từ thuyền ở bờ tây hai hòn đảo.</p></div>
-  <div class="line">${icon('book')}<p><b>Hành trình</b><br>J mở nhật ký. M mở bản đồ. Dấu thoi vàng chỉ đích. Gieo hạt và tưới từng luống, chờ 69 giây. Gặp dân làng để nhận hàng. Mở Khôi phục trong nhật ký để xây các điểm cắm cờ. Đến bến để tự lái thuyền làm hải trình. Một ngày dài 8 phút. Xong chương có thể ngủ ở nhà để sang ngày mới.</p></div>
+  <div class="line">${icon('map')}<p><b>Đi biển</b><br>Nút Ra khơi luôn chỉ bước tiếp theo. Chọn Đi tới để An đi bộ. Chọn Chỉ đường để tự đi theo dấu vàng. Thả câu ở biểu tượng cá hoặc bến. Chạm Kéo cần hoặc nhấn E khi phao vào vùng vàng. Lắp buồm ở bến trong chương 3. Quay về từ thuyền ở bờ tây hai hòn đảo.</p></div>
+  <div class="line">${icon('book')}<p><b>Hành trình</b><br>Thanh dưới có Nhật ký (J) và Hải đồ (M). Dấu thoi vàng chỉ đích. Gieo hạt và tưới từng luống, chờ 69 giây. Gặp dân làng để nhận hàng. Mở Khôi phục trong nhật ký để xây các điểm cắm cờ. Đến bến để tự lái thuyền làm hải trình. Một ngày dài 8 phút. Xong chương có thể ngủ ở nhà để sang ngày mới.</p></div>
   <div class="line">${icon('save')}<p><b>Lưu và tạm dừng</b><br>Esc đóng bảng hoặc tạm dừng. Game tự lưu trên trình duyệt. Xuất tệp từ menu trước khi đổi máy hoặc mở bằng đường dẫn khác.</p></div>
 </div>`;
 
@@ -238,7 +238,7 @@ export class UI {
     if(g.receiver(o)){
       const load=type==='pier'&&s.chapter===2;
       if(load&&g.goal?.[0]!=='boat'&&g.goal?.[0]!=='catch')html+=this.hint(g,focusStep(g));
-      else if(load&&g.goal?.[0]==='catch')html+='<p>Đã câu '+g.stat('catch')+'/5 mẻ. Chờ phao vào vạch vàng rồi nhấn E. Sau đó nướng cá và may buồm.</p>';
+      else if(load&&g.goal?.[0]==='catch')html+='<p>Đã câu '+g.stat('catch')+'/5 mẻ. Khi phao vào vạch vàng, chạm Kéo cần hoặc nhấn E. Sau đó nướng cá và may buồm.</p>';
       else html+=card('<strong>'+g.story.name+'</strong>'+this.cost(g,g.story.cost)+
         btn('deliver',load?'Lắp buồm và chất lương':'Giao vật phẩm','bag','primary'));
     }
@@ -336,7 +336,7 @@ export class UI {
         title=ch.name;
         html='<div class="eyebrow">Chương '+(g.s.chapter+1)+' · '+(done?'Hoàn thành':'Ngày '+g.day)+'</div>'+
           (done?'<p class="story">'+ch.end+'</p>'+(g.s.ending?card(ending(g)):g.s.chapter===2?'<small>Chọn Đến Hòn Mầm ở bến. Chuyến đi qua đêm mở chương 4.</small>':'<small>Bạn có thể về nhà ngủ để sang chương sau hoặc tiếp tục làm việc tới sáng.</small>'):
-          intro(ch)+'<strong>'+focusStep(g).label+'</strong>'+(g.s.chapter===0?'<small>Chạm mục tiêu bên trái hoặc nhấn J. Chọn Đi tới để An đi đến gần, rồi nhấn E để tương tác. Nút Ra khơi chỉ đường đóng thuyền.</small>':''))+
+          intro(ch)+'<strong>'+focusStep(g).label+'</strong>'+(g.s.chapter===0?'<small>Chạm mục tiêu bên trái hoặc nhấn J. Chọn Đi tới. Khi An dừng, chạm nút Xác tàu hoặc nhấn E. Nút Ra khơi chỉ đường đóng thuyền.</small>':''))+
           (done&&g.s.chapter===2?btn('panel departure','Ra khơi tìm Mai','compass','primary'):'')+btn('close',g.s.ending?'Tiếp tục xây làng':done?'Trở lại đảo':'Lên đường','compass',done&&g.s.chapter===2?'':'primary');
         break;
       }
@@ -351,6 +351,7 @@ export class UI {
       case 'map':html='<canvas width="960" height="740" id="chart"></canvas><small>Chấm đỏ là An. Màu vàng chỉ mục tiêu, chấm cam là điểm khôi phục. Chạm bản đồ để ghim đường đi. Cần thuyền để đi giữa các đảo.</small>'+
         actions(btn('pin spring','Suối','drop'),g.stat('home')?btn('pin '+g.building('home').id,'Nhà','build'):'',btn('unpin','Theo nhiệm vụ','compass'));break;
     }
+    if($('shade').hidden)$('message').hidden=true;
     $('shade').hidden=false;
     $('panel').className=['menu','story','site','thanks','departure','note','new','confirm','rescue'].includes(id)?'compact':'';
     $('panel').innerHTML=`<header>${icon(k)}<h2>${title}</h2>${circle('close','Đóng','close')}</header><div class="content">${html}</div>`;

@@ -132,8 +132,9 @@ h1{font:700 clamp(68px,8.6vw,150px)/1.17 Georgia,'Times New Roman',serif;letter-
 .circle{width:37px;height:37px}#climate{top:13px;padding:7px 9px;gap:5px;font-size:11px;left:54%}#climate svg{width:15px;height:15px}
 #task{top:69px;max-width:202px;padding:7px 10px}#task div{font-size:12px}#task small{font-size:10px}
 #dock{bottom:max(11px,env(safe-area-inset-bottom));border-radius:17px;gap:0;padding:3px}
-#dock button{min-height:37px;padding:5px 12px;font-size:0;gap:0}
-#dock svg{width:22px;height:22px}
+#dock button{flex-direction:column;width:min(17.5vw,65px);min-height:45px;padding:3px 0;font-size:clamp(9px,2.65vw,11px);gap:2px}
+#dock svg{width:20px;height:20px}
+#dock kbd,#prompt kbd{display:none}
 #prompt,#fish{bottom:74px}#prompt button{font-size:12px;padding:7px 12px}
 #touch{display:flex;flex-direction:column;right:var(--pad);bottom:80px;gap:9px}
 #touch .circle{width:48px;height:48px}

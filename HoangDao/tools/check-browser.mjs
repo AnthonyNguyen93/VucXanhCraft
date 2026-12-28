@@ -95,7 +95,22 @@ async function play(mobile) {
   await shot('weapons');await doIt('close');
   await doIt('panel journal');assert.match(await p.locator('#panel').innerText(),/túi đồ ở xác tàu/);
   await doIt('close');
-  assert.ok((await clickWorld(2830,3790,96,1700)).count.wreck);
+  if(mobile){
+    const tap=selector=>p.locator(selector).first().tap({timeout:6000});
+    await tap('#task');await tap('[data-do="walk wreck"]');
+    await tap('#prompt [data-do="stop"]');
+    await tap('#task');await tap('[data-do="walk wreck"]');
+    await p.locator('#prompt [data-do="interact"]').waitFor({state:'visible'});
+    assert.match(await p.locator('#prompt').innerText(),/Xác tàu/);
+    await tap('#prompt [data-do="interact"]');
+    await p.locator('#message').filter({hasText:'Chạm Hải đồ'}).waitFor({state:'visible'});
+    await tap('#dock [data-do="panel map"]');
+    await p.locator('#chart').waitFor({state:'visible'});
+    assert.equal(await p.locator('#message').isVisible(),false);
+    await tap('#panel [data-do="close"]');
+    assert.ok((await save()).count.wreck);
+    console.log('Touch navigation, stop, pickup and chart passed');
+  }else assert.ok((await clickWorld(2830,3790,96,1700)).count.wreck);
   assert.equal((await clickWorld(2645,3749,21,1200)).inv.stone,3);
   await doIt('panel craft');await doIt('craft axe 1');await p.keyboard.press('Escape');
   assert.ok((await save()).tools.axe);

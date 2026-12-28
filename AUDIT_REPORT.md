@@ -2,7 +2,7 @@
 
 ## Từ Bãi Trăng đến Hòn Mầm
 
-[Chơi trực tuyến](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/) · [Mã kiểm tra hành trình](HoangDao/tools/play-to-mai.mjs) · [Bản phát hành be60f55](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/be60f5505b3f03bd6586112d71ecb15cbe195ddc)
+[Chơi trực tuyến](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/) · [Mã kiểm tra hành trình](HoangDao/tools/play-to-mai.mjs) · [Bản phát hành 2dab986](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/2dab986217bbca36ba210db04cee06983909c7b2)
 
 Bắt đầu trong Chrome với hồ sơ trống. Bài chơi tự động đọc nhật ký, nút bấm, chấm trên hải đồ và vạch phao câu được vẽ trên màn hình. Chỉ điều khiển bằng chuột và bàn phím. Không nạp tiến độ, đọc biến trò chơi, truyền tọa độ thế giới hoặc đổi tốc độ thời gian. Bài thử kiểm tra xem có thể hoàn thành hành trình bằng thông tin người chơi nhìn thấy. Cần quan sát thêm người mới để đo mức dễ hiểu thực tế.
 
@@ -13,13 +13,17 @@ Bắt đầu trong Chrome với hồ sơ trống. Bài chơi tự động đọc
 | Nhãn trên hải đồ đè chấm. Từ bờ vịnh, đi thẳng về dấu có thể vướng nước | Tách nhãn khỏi chấm. Trong nhật ký và Ra khơi, **Đi tới** đi vòng trên đất và dừng gần đích. **Chỉ đường** giữ quyền tự đi |
 | Đứng cạnh vật liệu lại được nhắc săn cua khi chưa có vũ khí | Bỏ gợi ý săn khi tay trống |
 | Chưa rõ cần bện, dệt hoặc nướng bao nhiêu để đi tiếp | Hiện số còn thiếu, mục đích và nút **Làm đủ**. Kiểm tra việc nướng 4 phần cá sau 5 mẻ câu |
+| Thanh dưới trên điện thoại chỉ có biểu tượng, trong khi thông báo tìm được hải đồ yêu cầu nhấn M. Thông báo có thể che nhật ký vừa mở | Thêm tên cho các nút, hướng dẫn chạm khi lấy đồ và câu cá. Đóng thông báo cũ khi mở bảng |
 | Dễ chuyển sang chế lao trước khi gặp Mai, giao xong lại được chỉ đi tìm đá | Ưu tiên gặp Mai. Bảy và Mai xác nhận đã nhận đồ. Sau khi giao, chỉ đến thuyền bờ tây để về Đảo Trăng |
 
-## Kiểm tra trước khi xuất bản
+## Kiểm tra v1.2
+
+- [Lượt công khai đầu tiên](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52260224641) trên `be60f55` đã qua xác tàu, dựng trại, giúp bác Bảy, đóng bến, câu 5 mẻ, nướng 4 phần, may buồm và sang Hòn Mầm. Mai nhận đủ đồ. Sau lời đáp, nhật ký đánh dấu “Vượt biển và đón Mai” 1/1 và chỉ ra thuyền. An về đến Bãi Trăng lúc 07 giờ ngày 4.
 
 - Đạt 28/28 bài kiểm tra, gồm 3 lượt mô phỏng trọn 15 chương. Bản thử trên máy đi từ ván mới đến lúc Mai nhận đồ và chỉ đường về.
 - Chrome mở tệp đã đóng gói ở khổ máy tính và điện thoại mô phỏng. Đã kiểm tra chuyển động bìa, chế độ giảm chuyển động, điều khiển, lưu và tải lại. Không tải tài nguyên phụ. Chưa thử trên điện thoại thật.
-- [HTML tự chứa](HoangDao/dist/Hoang-Dao-v1.html) có 4.000.613 byte. SHA-256 là `3e5a60a044cb97c1c6fb1f49c006a4d8ff49743b7314cb1492bbf436eff9a1d9`. So với `11487bf`, nhánh `gh-pages` chỉ thay `HoangDao/index.html`.
+- Nạp và lưu lại 30 bản lưu thử từ v1.0 và v1.1, mỗi phiên bản 15 mốc. Sau khi mở lại, chương, thời gian, đồ đạc, bộ đếm nhiệm vụ và trang bị đều khớp. Thử riêng với ván mới khi kiểm tra hành trình.
+- [HTML tự chứa](HoangDao/dist/Hoang-Dao-v1.html) có 4.001.061 byte. SHA-256 là `39b0df51513b0eea424809ac4129e7f42d51a792ab2b3fe3f06788ab72d3dcb9`. So với `11487bf`, nhánh `gh-pages` chỉ thay `HoangDao/index.html`.
 
 ---
 

@@ -274,7 +274,7 @@ export class Game {
     } else if(o.sheet==='fish')return this.cast(o);
     else if(o.id==='wreck'&&!this.stat('wreck')){
       this.gesture('lift',.9,o);this.give({wood:3,fiber:3,water:2,fruit:2},o);this.bump('wreck');
-      this.say('Trong xác tàu có hải đồ. Nhấn M để xem.');
+      this.say('Đã nhặt hải đồ. Chạm Hải đồ ở thanh dưới hoặc nhấn M để xem.');
     } else if(o.id.startsWith('note')){
       const i=+o.id.slice(4);this.s.notes.push(i);
       this.give([{rope:2,cloth:1},{herb:3,water:2},{ore:4,wood:5}][i%3],o);this.emit('note',i);
@@ -397,7 +397,7 @@ export class Game {
   attack(target) {
     const w=this.weapon,{p,s}=this;
     if(s.voyage||this.fishing||this.cool>0||this.dash>0)return false;
-    if(!w)return this.say('Cần vũ khí. Nhấn V để chế dao phát hoặc chọn vũ khí.');
+    if(!w)return this.say('Mở Vũ khí (V) để chế dao phát hoặc chọn vũ khí.');
     if(p.energy<w.energy)return this.say('Thiếu thể lực. Lùi lại để hồi sức.');
     const valid=a=>a.kind==='animal'&&this.visible(a)&&a.hp>0&&dist(a,p)<=w.reach;
     const priority=a=>dist(p,a)-(a.type==='boar'&&a.phase==='aim'?100:0);

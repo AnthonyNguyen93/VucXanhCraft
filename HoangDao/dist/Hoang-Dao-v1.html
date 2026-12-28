@@ -140,8 +140,9 @@ h1{font:700 clamp(68px,8.6vw,150px)/1.17 Georgia,'Times New Roman',serif;letter-
 .circle{width:37px;height:37px}#climate{top:13px;padding:7px 9px;gap:5px;font-size:11px;left:54%}#climate svg{width:15px;height:15px}
 #task{top:69px;max-width:202px;padding:7px 10px}#task div{font-size:12px}#task small{font-size:10px}
 #dock{bottom:max(11px,env(safe-area-inset-bottom));border-radius:17px;gap:0;padding:3px}
-#dock button{min-height:37px;padding:5px 12px;font-size:0;gap:0}
-#dock svg{width:22px;height:22px}
+#dock button{flex-direction:column;width:min(17.5vw,65px);min-height:45px;padding:3px 0;font-size:clamp(9px,2.65vw,11px);gap:2px}
+#dock svg{width:20px;height:20px}
+#dock kbd,#prompt kbd{display:none}
 #prompt,#fish{bottom:74px}#prompt button{font-size:12px;padding:7px 12px}
 #touch{display:flex;flex-direction:column;right:var(--pad);bottom:80px;gap:9px}
 #touch .circle{width:48px;height:48px}
@@ -808,14 +809,14 @@ function focusStep(g) {
       if(boat){
         const name=islandId?'Về Đảo Trăng':destination===1?'Đến Hòn Mầm':'Đến Hòn Mắt';
         return item(name+' · '+(islandId?'thuyền bờ tây':'tại bến'),g.closeTo(boat)?'use '+boat.id:'pin '+boat.id,
-          (islandId?'Tìm thuyền ở bờ tây. ':'Dùng E tại bến, chọn “'+name+'”. ')+detail,boat);
+          (islandId?'Tìm thuyền ở bờ tây. ':'Mở Bến thuyền (E), chọn “'+name+'”. ')+detail,boat);
       }
     }
     return item(verb,g.closeTo(o)?'use '+o.id:'pin '+o.id,detail,o);
   };
   if(g.s.ending)return item('Tiếp tục dựng xóm','panel journal 4','Tìm cờ đỏ và khôi phục các công trình trên đảo.');
   if(g.s.done&&g.s.chapter===2&&g.stat('boat'))return point(g.building('pier'),'Lên thuyền đến Hòn Mầm','Chọn Đến Hòn Mầm tại bến. An qua đêm trên thuyền, mở chương 4 khi cập bờ.');
-  if(g.s.done)return point(g.building('home'),'Về nhà ngủ để sang chương '+(g.s.chapter+2),'Dùng E ở nhà, chọn Ngủ đến sáng. Bạn cũng có thể ở lại làm việc đến bình minh.');
+  if(g.s.done)return point(g.building('home'),'Về nhà ngủ để sang chương '+(g.s.chapter+2),'Chạm mái trú hoặc nhấn E rồi chọn Ngủ đến sáng. Bạn cũng có thể ở lại làm việc đến bình minh.');
   const plan=(id,visited=new Set(),quantity=1,purpose='')=>{
     if(visited.has(id))return null;
     visited.add(id);
@@ -836,7 +837,7 @@ function focusStep(g) {
     const task=(build||tool||recipe)[0]+(batch>1?' ×'+batch:'');
     const missing=ingredient(total,visited,task);
     if(missing)return missing;
-    if(id==='pier'&&shore(g.p.x,g.p.y)>330)return item('Đến bờ cát để đóng bến','berth','Theo dấu vàng tới Bãi Trăng, bấm B và chọn Bến thuyền. Dùng Đặt tự động để đặt sát mép nước.',BERTH);
+    if(id==='pier'&&shore(g.p.x,g.p.y)>330)return item('Đến bờ cát để đóng bến','berth','Theo dấu vàng tới Bãi Trăng, mở Xây dựng (B) và chọn Bến thuyền. Dùng Đặt tự động để đặt sát mép nước.',BERTH);
     if(build)return item('Xây '+build[0].toLowerCase(),'focus '+id,build[4]);
     if(tool)return item('Chế '+tool[0].toLowerCase(),'focus '+id,tool[3]);
     const why=purpose?'Chuẩn bị cho '+purpose+'. ':'';
@@ -865,7 +866,7 @@ function focusStep(g) {
   }
   if(g.s.chapter===3&&g.stat('mai')&&islandId===1)
     return point(g.site('boat1'),'Về Đảo Trăng gặp lại Mai','Đến thuyền ở bờ tây rồi chọn Về Đảo Trăng. Tiếp tục dựng vườn ở xóm.');
-  if(key==='spring')return point(g.site('spring'),'Lấy nước ở suối Lưng Đồi','Tới suối rồi nhấn E để uống và lấy nước. Bác Bảy cần 2 nước, 4 quả rừng và 2 dây thừng.');
+  if(key==='spring')return point(g.site('spring'),'Lấy nước ở suối Lưng Đồi','Đến gần rồi chạm suối hoặc nhấn E để uống và lấy nước. Bác Bảy cần 2 nước, 4 quả rừng và 2 dây thừng.');
   if(key==='harvest'){
     const plot=g.supply('crop');
     if(!plot)return plan('plot');
@@ -873,10 +874,10 @@ function focusStep(g) {
     if(plot.crop==='dry'&&!g.s.inv.water)return ingredient({water:1});
     return point(plot,plot.crop==='dry'?'Tưới nước cho rau':!plot.crop?'Gieo hạt ở vườn rau':plot.crop<=g.s.time?'Thu hoạch rau':'Chờ rau lớn','Gieo hạt rồi tưới nước. Đóng bảng để cây lớn trong 69 giây.');
   }
-  if(key==='catch')return point(g.building('pier')||g.site('shoal'),'Thả câu ở bến · '+g.stat(key)+'/'+goal[1],'Đến bến, chọn Thả câu rồi nhấn E lúc phao vào vùng vàng.');
-  if(key==='boar'&&!g.weapon)return item('Trang bị lao trước khi săn','panel weapons','Chọn lao hoặc đinh ba rồi bấm F khi lợn rừng lấy đà.');
+  if(key==='catch')return point(g.building('pier')||g.site('shoal'),'Thả câu ở bến · '+g.stat(key)+'/'+goal[1],'Tại bến, chọn Thả câu. Khi phao vào vùng vàng, chạm Kéo cần hoặc nhấn E.');
+  if(key==='boar'&&!g.weapon)return item('Trang bị lao trước khi săn','panel weapons','Chọn lao hoặc đinh ba. Chạm vào lợn rừng hoặc bấm F khi nó lấy đà.');
   if(key==='mai'&&!islandId&&g.can(g.story.cost))return point(g.site('mai'),'Đến Hòn Mầm tìm Mai','Mang thuốc, vải và dừa tới cho Mai.');
-  if(key==='level')return ingredient(UPGRADES[g.s.level])||point(g.building('home'),goal[2],'Dùng E tại nhà để nâng cấp.');
+  if(key==='level')return ingredient(UPGRADES[g.s.level])||point(g.building('home'),goal[2],'Chạm vào nhà hoặc nhấn E để nâng cấp.');
   if(key==='repair')return ingredient({wood:4,stone:3,rope:1})||point(g.marker(),goal[2],'Sửa từng công trình được đánh dấu.');
   if(g.story.cost&&key===(g.story.flag||g.story.receiver)){
     const receiver=g.site(g.story.receiver)||g.building(g.story.receiver);
@@ -893,7 +894,7 @@ function seaStep(g) {
   const target=g.s.chapter>=9&&g.goal?.[0]!=='buoy1'?'Hòn Mắt':'Hòn Mầm';
   return {target:o,action:g.closeTo(o)?'use '+o.id:'pin '+o.id,
     label:id?'Về bến Đảo Trăng':g.closeTo(o)?'Mở bến thuyền':'Chỉ đường đến bến',
-    detail:id?'Chiếc thuyền ở mé tây đảo sẽ đưa An về xóm.':'Dùng E ở bến. Chọn Đến '+target+' để qua đảo, hoặc Hải trình nếu muốn tự lái.'};
+    detail:id?'Chiếc thuyền ở mé tây đảo sẽ đưa An về xóm.':'Mở Bến thuyền (E). Chọn Đến '+target+' để qua đảo, hoặc Hải trình nếu muốn tự lái.'};
 }
 
 
@@ -1170,7 +1171,7 @@ class Game {
     } else if(o.sheet==='fish')return this.cast(o);
     else if(o.id==='wreck'&&!this.stat('wreck')){
       this.gesture('lift',.9,o);this.give({wood:3,fiber:3,water:2,fruit:2},o);this.bump('wreck');
-      this.say('Trong xác tàu có hải đồ. Nhấn M để xem.');
+      this.say('Đã nhặt hải đồ. Chạm Hải đồ ở thanh dưới hoặc nhấn M để xem.');
     } else if(o.id.startsWith('note')){
       const i=+o.id.slice(4);this.s.notes.push(i);
       this.give([{rope:2,cloth:1},{herb:3,water:2},{ore:4,wood:5}][i%3],o);this.emit('note',i);
@@ -1293,7 +1294,7 @@ class Game {
   attack(target) {
     const w=this.weapon,{p,s}=this;
     if(s.voyage||this.fishing||this.cool>0||this.dash>0)return false;
-    if(!w)return this.say('Cần vũ khí. Nhấn V để chế dao phát hoặc chọn vũ khí.');
+    if(!w)return this.say('Mở Vũ khí (V) để chế dao phát hoặc chọn vũ khí.');
     if(p.energy<w.energy)return this.say('Thiếu thể lực. Lùi lại để hồi sức.');
     const valid=a=>a.kind==='animal'&&this.visible(a)&&a.hp>0&&dist(a,p)<=w.reach;
     const priority=a=>dist(p,a)-(a.type==='boar'&&a.phase==='aim'?100:0);
@@ -2105,11 +2106,11 @@ const clockText=h=>[Math.floor(h),Math.floor(h%1*60)].map(v=>('0'+v).slice(-2)).
 const help=`<div class="stack">
   <div class="line">${icon('compass')}<p><b>Di chuyển</b><br>WASD, phím mũi tên hoặc chạm đất. Giữ Shift để chạy. Trên điện thoại, kéo nửa trái màn hình để đi.</p></div>
   <div class="line">${icon('hand')}<p><b>Nhặt và sử dụng</b><br>Đến gần, nhấn E hoặc chạm thẳng vào vật. Đứng yên đến khi thanh thu hoạch đầy. Chạm nguyên liệu trong công thức để tìm nhanh. Nhặt cành khô, đá cuội và bông trắng để làm rìu.</p></div>
-  <div class="line">${icon('build')}<p><b>Dựng làng</b><br>Nhấn C để chế đồ, B để xây rồi chọn đất trống gần An. Mở công trình để di chuyển miễn phí. Bàn mộc và bếp mở công thức trong C ở mọi nơi.</p></div>
+  <div class="line">${icon('build')}<p><b>Dựng làng</b><br>Chọn Chế tạo (C) để làm đồ, Xây dựng (B) để đặt nhà trên đất trống gần An. Mở công trình để di chuyển miễn phí. Có bàn mộc và bếp, bạn có thể chế đồ ở mọi nơi.</p></div>
   <div class="line">${icon('heart')}<p><b>Sống sót</b><br>1 ăn, 2 uống, 3 hồi máu. Cũng có thể chạm thanh chỉ số. Hái quả, chặt dừa, lấy nước ở suối. Cạn thức ăn hay nước sẽ mất máu. Lửa và nhà giúp hồi phục.</p></div>
   <div class="line">${icon('attack')}<p><b>Đi săn</b><br>V mở Vũ khí. Chế dao phát từ gỗ, đá và sợi. F tấn công thú trong tầm, chạm trực tiếp để nhắm một con. Lao và đinh ba có thể chặn lợn rừng. Dùng Space để né đường lao màu đỏ. Khi kiệt sức, An trở về trại, mất tối đa một phần mỗi loại dừa, nước, quả và đồ nướng nếu chưa có kho.</p></div>
-  <div class="line">${icon('map')}<p><b>Đi biển</b><br>Nút Ra khơi luôn chỉ bước tiếp theo. Chọn Đi tới để An đi bộ. Chọn Chỉ đường để tự đi theo dấu vàng. Thả câu ở biểu tượng cá hoặc bến. Nhấn E khi phao chạy vào vùng vàng. Lắp buồm ở bến trong chương 3. Quay về từ thuyền ở bờ tây hai hòn đảo.</p></div>
-  <div class="line">${icon('book')}<p><b>Hành trình</b><br>J mở nhật ký. M mở bản đồ. Dấu thoi vàng chỉ đích. Gieo hạt và tưới từng luống, chờ 69 giây. Gặp dân làng để nhận hàng. Mở Khôi phục trong nhật ký để xây các điểm cắm cờ. Đến bến để tự lái thuyền làm hải trình. Một ngày dài 8 phút. Xong chương có thể ngủ ở nhà để sang ngày mới.</p></div>
+  <div class="line">${icon('map')}<p><b>Đi biển</b><br>Nút Ra khơi luôn chỉ bước tiếp theo. Chọn Đi tới để An đi bộ. Chọn Chỉ đường để tự đi theo dấu vàng. Thả câu ở biểu tượng cá hoặc bến. Chạm Kéo cần hoặc nhấn E khi phao vào vùng vàng. Lắp buồm ở bến trong chương 3. Quay về từ thuyền ở bờ tây hai hòn đảo.</p></div>
+  <div class="line">${icon('book')}<p><b>Hành trình</b><br>Thanh dưới có Nhật ký (J) và Hải đồ (M). Dấu thoi vàng chỉ đích. Gieo hạt và tưới từng luống, chờ 69 giây. Gặp dân làng để nhận hàng. Mở Khôi phục trong nhật ký để xây các điểm cắm cờ. Đến bến để tự lái thuyền làm hải trình. Một ngày dài 8 phút. Xong chương có thể ngủ ở nhà để sang ngày mới.</p></div>
   <div class="line">${icon('save')}<p><b>Lưu và tạm dừng</b><br>Esc đóng bảng hoặc tạm dừng. Game tự lưu trên trình duyệt. Xuất tệp từ menu trước khi đổi máy hoặc mở bằng đường dẫn khác.</p></div>
 </div>`;
 
@@ -2302,7 +2303,7 @@ class UI {
     if(g.receiver(o)){
       const load=type==='pier'&&s.chapter===2;
       if(load&&g.goal?.[0]!=='boat'&&g.goal?.[0]!=='catch')html+=this.hint(g,focusStep(g));
-      else if(load&&g.goal?.[0]==='catch')html+='<p>Đã câu '+g.stat('catch')+'/5 mẻ. Chờ phao vào vạch vàng rồi nhấn E. Sau đó nướng cá và may buồm.</p>';
+      else if(load&&g.goal?.[0]==='catch')html+='<p>Đã câu '+g.stat('catch')+'/5 mẻ. Khi phao vào vạch vàng, chạm Kéo cần hoặc nhấn E. Sau đó nướng cá và may buồm.</p>';
       else html+=card('<strong>'+g.story.name+'</strong>'+this.cost(g,g.story.cost)+
         btn('deliver',load?'Lắp buồm và chất lương':'Giao vật phẩm','bag','primary'));
     }
@@ -2400,7 +2401,7 @@ class UI {
         title=ch.name;
         html='<div class="eyebrow">Chương '+(g.s.chapter+1)+' · '+(done?'Hoàn thành':'Ngày '+g.day)+'</div>'+
           (done?'<p class="story">'+ch.end+'</p>'+(g.s.ending?card(ending(g)):g.s.chapter===2?'<small>Chọn Đến Hòn Mầm ở bến. Chuyến đi qua đêm mở chương 4.</small>':'<small>Bạn có thể về nhà ngủ để sang chương sau hoặc tiếp tục làm việc tới sáng.</small>'):
-          intro(ch)+'<strong>'+focusStep(g).label+'</strong>'+(g.s.chapter===0?'<small>Chạm mục tiêu bên trái hoặc nhấn J. Chọn Đi tới để An đi đến gần, rồi nhấn E để tương tác. Nút Ra khơi chỉ đường đóng thuyền.</small>':''))+
+          intro(ch)+'<strong>'+focusStep(g).label+'</strong>'+(g.s.chapter===0?'<small>Chạm mục tiêu bên trái hoặc nhấn J. Chọn Đi tới. Khi An dừng, chạm nút Xác tàu hoặc nhấn E. Nút Ra khơi chỉ đường đóng thuyền.</small>':''))+
           (done&&g.s.chapter===2?btn('panel departure','Ra khơi tìm Mai','compass','primary'):'')+btn('close',g.s.ending?'Tiếp tục xây làng':done?'Trở lại đảo':'Lên đường','compass',done&&g.s.chapter===2?'':'primary');
         break;
       }
@@ -2415,6 +2416,7 @@ class UI {
       case 'map':html='<canvas width="960" height="740" id="chart"></canvas><small>Chấm đỏ là An. Màu vàng chỉ mục tiêu, chấm cam là điểm khôi phục. Chạm bản đồ để ghim đường đi. Cần thuyền để đi giữa các đảo.</small>'+
         actions(btn('pin spring','Suối','drop'),g.stat('home')?btn('pin '+g.building('home').id,'Nhà','build'):'',btn('unpin','Theo nhiệm vụ','compass'));break;
     }
+    if($('shade').hidden)$('message').hidden=true;
     $('shade').hidden=false;
     $('panel').className=['menu','story','site','thanks','departure','note','new','confirm','rescue'].includes(id)?'compact':'';
     $('panel').innerHTML=`<header>${icon(k)}<h2>${title}</h2>${circle('close','Đóng','close')}</header><div class="content">${html}</div>`;
@@ -2911,7 +2913,7 @@ function input(){
     if(d<(t.guide.kind?game.reach(t.guide)*.74:22)){
       ui.dest=null;
       if(!t.guide.kind)ui.pin=null;
-      ui.toast(t.guide.kind?'Đã tới · '+game.prompt(t.guide)+' (E)':'Đã tới bờ cát. Chọn Bến thuyền rồi Đặt tự động.');
+      ui.toast(t.guide.kind?'Đã tới · '+game.prompt(t.guide)+(matchMedia('(pointer: coarse)').matches?' · Chạm nút bên dưới':' (E)'):'Đã tới bờ cát. Chọn Bến thuyền rồi Đặt tự động.');
       return {};
     }
   }

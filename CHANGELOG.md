@@ -7,6 +7,7 @@
 - Hải đồ giữ tên đích và chấm vị trí khi ghim. An không còn được nhắc săn cua lúc tay trống.
 - Khi bện dây, dệt vải và nướng cá theo nhiệm vụ, game cho biết số còn thiếu, nguyên liệu và mục đích. **Làm đủ** chế đúng lượng cho bước đó.
 - Bác Bảy và Mai có lời đáp khi nhận đồ. Nhiệm vụ gặp Mai đứng trước chế lao. Sau khi giao hàng trên Hòn Mầm, dấu vàng dẫn về thuyền bờ tây.
+- Trên điện thoại, thanh dưới có tên từng nút. Chỉ dẫn nêu cả thao tác chạm khi nhặt túi, mở hải đồ, lấy nước, xây bến và kéo cần. Mở bảng sẽ cất thông báo cũ.
 - Giữ định dạng lưu và đường dẫn hiện tại. Thêm bài chơi từ ván mới đến gặp Mai trên GitHub Pages.
 
 ---

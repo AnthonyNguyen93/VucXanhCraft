@@ -6,18 +6,19 @@
 
 ## Phát hành thử trên GitHub Pages
 
-Chỉ chép `HoangDao/dist/Hoang-Dao-v1.html` vào `HoangDao/index.html` trên nhánh `gh-pages`. Mốc trước khi cập nhật là [11487bf](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/11487bfad6447be64c7d20e019fc32ac5289742d). Thư mục này tách khỏi [Vực Xanh 3D ở trang gốc](https://anthonynguyen93.github.io/VucXanhCraft/). Đã kiểm tra 28/28 bài Hoang Đảo và đối chiếu tệp HTML tự chứa. Khi phát hành lại, kiểm tra cả hai đường dẫn, giữ `keep_files: true` trong quy trình xuất Vực Xanh và chỉ cập nhật đúng thư mục trò chơi.
+Chỉ chép `HoangDao/dist/Hoang-Dao-v1.html` vào `HoangDao/index.html` trên nhánh `gh-pages`. [Bản hiện tại 2dab986](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/2dab986217bbca36ba210db04cee06983909c7b2) có thanh công cụ cảm ứng với tên từng nút. Mốc trước khi cập nhật là [11487bf](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/11487bfad6447be64c7d20e019fc32ac5289742d). Thư mục này tách khỏi [Vực Xanh 3D ở trang gốc](https://anthonynguyen93.github.io/VucXanhCraft/). Đã kiểm tra 28/28 bài Hoang Đảo và đối chiếu tệp HTML tự chứa. Khi phát hành lại, kiểm tra cả hai đường dẫn, giữ `keep_files: true` trong quy trình xuất Vực Xanh và chỉ cập nhật đúng thư mục trò chơi.
 
 Để kiểm tra bản công khai sau khi GitHub Pages triển khai xong, chạy `node HoangDao/tools/check-browser.mjs --pages`. Trên `feat/hoang-dao-v1`, thêm `[check-pages]` vào thông điệp commit cuối của lần đẩy để GitHub Actions chạy Chrome với cả hai trò chơi. Tác vụ này chỉ đọc. Bài thử đối chiếu bản HTML với mã nguồn rồi thử điều khiển và lưu. Lần sau nên kiểm tra lưu trên thiết bị cảm ứng thật.
 
 ## Chơi thử theo chỉ dẫn
 
-Dùng `node HoangDao/tools/play-to-mai.mjs` với Chrome và Playwright Core hoặc đẩy commit có `[story-pages]` trên nhánh Hoang Đảo để thử bản công khai. Lượt thử bắt đầu từ màn hình chính trên hồ sơ mới, dùng chữ trong nhật ký, chấm màu trên hải đồ, nút thao tác và phao câu. Không đọc trạng thái trong game hay nạp tệp lưu. Đã đi từ ván mới đến giao đồ cho Mai trên [v1.1 công khai](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52258992588). Sau khi chỉnh, hãy kiểm tra cả câu trả lời của Mai và thuyền về. Trên v1.2 có thêm nút Đi tới. Lệnh thử ưu tiên nút này, vẫn để người chơi tự bấm tương tác.
+Dùng `node HoangDao/tools/play-to-mai.mjs` với Chrome và Playwright Core hoặc đẩy commit có `[story-pages]` trên nhánh Hoang Đảo để thử bản công khai. Lượt thử bắt đầu từ màn hình chính trên hồ sơ mới, dùng chữ trong nhật ký, chấm màu trên hải đồ, nút thao tác và phao câu. Không đọc trạng thái trong game hay nạp tệp lưu. Đã đi từ ván mới đến giao đồ cho Mai trên [v1.1 công khai](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52258992588). [Lượt v1.2 đầu tiên](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52260224641) đã xác nhận lời đáp của Mai, nhật ký ghi 1/1 và thuyền về Bãi Trăng lúc 07 giờ ngày 4. Trên v1.2 có thêm nút Đi tới. Lệnh thử ưu tiên nút này, vẫn để người chơi tự bấm tương tác.
 
 ## Thay đổi v1.2
 
 - `src/title.js` vẽ lớp chuyển động khớp vị trí tranh bìa. Tôn trọng tùy chọn giảm chuyển động. `tools/pack.mjs` đóng gói cả lớp mới. Nếu thay tranh, cần căn lại mốc sóng, vách và hải đăng.
 - `src/guide.js` tính chỉ dẫn và lượng cần chế, chọn điểm đi vòng trên đất liền. `src/main.js` xử lý Đi tới, dừng khi điều khiển thủ công. `src/ui.js` tách nhãn trên hải đồ, thêm phản hồi của Bảy và Mai, nút Làm đủ cho công thức.
+- Đã kiểm tra 30 bản lưu thử của v1.0 và v1.1. Trên màn hình cảm ứng mô phỏng, kiểm tra nút Đi tới, Dừng lại, chạm Xác tàu và tên nút Hải đồ ở thanh dưới. Khi mở nhật ký, lời nhắc của lần nhặt trước sẽ ẩn.
 - Kiểm tra tiếp trên điện thoại thật với người chưa từng chơi. Lượt thử bằng Chrome dùng nút và vị trí hiển thị, chưa đo độ dễ hiểu qua quan sát người mới.
 
 ## Nội dung đã bàn giao

@@ -26,8 +26,8 @@ Chọn **Ra khơi** hoặc nhấn **R** bất cứ lúc nào trên bờ. Chạm 
 
 1. **Dạt vào Bãi Trăng**. Lục xác tàu, làm rìu, dựng mái trú và lửa trại. Về mái trú chọn **Ngủ đến sáng**.
 2. **Người vá lưới**. Lấy nước ở suối Lưng Đồi, dựng bàn mộc, mang 2 nước, 4 quả và 2 dây thừng đến cho bác Bảy. Làm cần câu rồi ngủ ở nhà.
-3. **Con nước bạc**. Dựng bến trên cát sát nước. Có thể dùng **Đặt tự động** gần dấu vàng ở Bãi Trăng. Tại bến, chọn **Thả câu**. Nhấn E mỗi khi phao vào vạch vàng. Câu thành công 5 mẻ, vào **Chế tạo → Nấu ăn** để nướng 4 phần cá rồi **Vật liệu → May buồm**. Mang 1 buồm, 4 phần đồ nướng và 3 nước tới bến. Chọn **Lắp buồm và chất lương**.
-4. **Sang Hòn Mầm**. Mở lại bến và chọn **Đến Hòn Mầm**. Chuyến đầu qua đêm mở chương 4. Mai cần 4 lá thuốc, 2 vải và 3 dừa. Có thể tìm thêm trên đảo. Giao đồ cho Mai để nhận 5 hạt giống và 3 nước. Khi trở về, chế lao tre để phòng thân. Muốn về làng, nhấn R để tìm thuyền ở bờ tây, chọn **Về Đảo Trăng**.
+3. **Con nước bạc**. Dựng bến trên cát sát nước. Có thể dùng **Đặt tự động** gần dấu vàng ở Bãi Trăng. Tại bến, chọn **Thả câu**. Chạm **Kéo cần** hoặc nhấn **E** mỗi khi phao vào vạch vàng. Câu thành công 5 mẻ, vào **Chế tạo → Nấu ăn** để nướng 4 phần cá rồi **Vật liệu → May buồm**. Mang 1 buồm, 4 phần đồ nướng và 3 nước tới bến. Chọn **Lắp buồm và chất lương**.
+4. **Sang Hòn Mầm**. Mở lại bến và chọn **Đến Hòn Mầm**. Chuyến đầu qua đêm mở chương 4. Mai cần 4 lá thuốc, 2 vải và 3 dừa. Có thể tìm thêm trên đảo. Giao đồ cho Mai để nhận 5 hạt giống và 3 nước. Chọn **Đi tới** ở cuối lời nhắn của Mai để ra thuyền bờ tây, sau đó chọn **Về Đảo Trăng**. Khi về xóm, chế lao tre để phòng thân.
 
 **Hải trình phụ** cho phép tự lái qua phao và đá ngầm. Bến mở tuyến đến Hòn Mắt ở chương 10.
 
@@ -53,8 +53,8 @@ Nhấn **V** để xem hình, cấp, tầm đánh, sát thương và hao sức. 
 | Hướng dẫn đi biển, đổi vũ khí | R, V | Ra khơi, Vũ khí |
 | Săn và né | F, Space | Chạm thú hoặc nút kiếm, nút chạy để né |
 | Ăn, uống, hồi máu | 1, 2, 3 | Chạm thanh no, nước, máu |
-| Túi đồ, chế tạo, xây dựng | I, C, B | Ba nút đầu trên thanh công cụ |
-| Nhật ký, bản đồ | J, M | Nút sổ và bản đồ. Chạm bản đồ để ghim |
+| Túi đồ, chế tạo, xây dựng | I, C, B | Chạm Túi đồ, Chế tạo hoặc Xây dựng ở thanh dưới |
+| Nhật ký, bản đồ | J, M | Chạm Nhật ký hoặc Hải đồ ở thanh dưới. Chạm bản đồ để ghim |
 | Tạm dừng, đóng | Esc | Nút menu hoặc dấu đóng |
 | Câu cá | E khi phao vào vùng vàng | Chạm Kéo cần |
 | Lái thuyền | WASD, Shift tăng tốc | Chạm đích hoặc kéo hướng đi |

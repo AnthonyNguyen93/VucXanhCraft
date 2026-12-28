@@ -327,7 +327,7 @@ function input(){
     if(d<(t.guide.kind?game.reach(t.guide)*.74:22)){
       ui.dest=null;
       if(!t.guide.kind)ui.pin=null;
-      ui.toast(t.guide.kind?'Đã tới · '+game.prompt(t.guide)+' (E)':'Đã tới bờ cát. Chọn Bến thuyền rồi Đặt tự động.');
+      ui.toast(t.guide.kind?'Đã tới · '+game.prompt(t.guide)+(matchMedia('(pointer: coarse)').matches?' · Chạm nút bên dưới':' (E)'):'Đã tới bờ cát. Chọn Bến thuyền rồi Đặt tự động.');
       return {};
     }
   }
