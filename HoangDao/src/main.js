@@ -208,14 +208,12 @@ function command(spec){
     case 'job':if(g.job(o,+key))refresh();break;
     case 'trade':if(g.trade(o,+key))refresh();break;
     case 'contract':if(g.contract(o,+key))refresh();break;
-    case 'deliver':{
-      const welcome=(o.id==='mai'||o.id==='bay')&&!g.stat(o.id);
+    case 'deliver':
       if(g.deliver(o)){
         ui.close();ui.pin=null;
-        if(welcome)show('thanks',0,o.id);
+        if(g.story.reply&&!g.s.done)show('thanks');
       }
       break;
-    }
     case 'end':if(g.end(o,key))ui.close();break;
     case 'cast':if(g.cast(o))ui.close();break;
     case 'sail':if(g.travel(o,+key))ui.close();break;

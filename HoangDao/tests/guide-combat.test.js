@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../src/game.js';
+import { UI } from '../src/ui.js';
 import { BUILD, DAY, STORY, TOOL_ART, TOOLS, WEAPONS } from '../src/data.js';
 import { focusStep, seaStep, BERTH, inlandTurn } from '../src/guide.js';
 import { island, NODES, shore } from '../src/world.js';
@@ -37,6 +38,19 @@ test('a new player gets a real resource, recipe, building and sleep prompt in tu
   place(g,'fire');assert.equal(seaStep(g).target,home);
   approach(g,home);assert.ok(g.sleep());
   assert.equal(focusStep(g).target,g.site('spring'));
+});
+
+test('a completed handoff replaces the request in the journal without a second toast',()=>{
+  for(const chapter of [1,3]){
+    const g=new Game();g.s.chapter=chapter;g.s.time=chapter*DAY;
+    const ch=g.story,person=g.site(ch.receiver);
+    const journal=()=>UI.prototype.journal(g,0);
+    assert.ok(journal().includes(ch.text));assert.equal(journal().includes(ch.reply.journal),false);
+    approach(g,person);g.give(ch.cost);g.events.length=0;
+    assert.ok(g.deliver(person));
+    assert.ok(journal().includes(ch.reply.journal));assert.equal(journal().includes(ch.text),false);
+    assert.equal(g.events.some(e=>e.type==='say'),false);
+  }
 });
 
 test('ready materials lead to a beach, fishing, cooking, sail, first crossing, Mai and return',()=>{

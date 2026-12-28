@@ -212,6 +212,7 @@ export class UI {
   }
   journal(g,tab){
     const s=g.s,ch=g.story;
+    const entry=ch.reply&&g.stat(ch.receiver)?{voice:'An',text:ch.reply.journal}:ch;
     const change=tabs('journal',tab,['Hành trình','Xóm chài','Thư ('+s.notes.length+'/12)','Đã qua','Khôi phục']);
     if(tab===4)return change+'<h3>Chung tay dựng đảo · '+Object.keys(s.projects).length+' / 15</h3><p>Mỗi chương mở thêm một công trình có cờ đỏ. Mang vật liệu đến tận nơi để mở mẫu trang trí và thu sản vật mỗi 6 phút.</p>'+
       WORKS.slice(0,s.chapter+1).map(([name,,,frame,who,story,cost,goods],i)=>card(
@@ -223,7 +224,7 @@ export class UI {
     if(tab===2)return change+'<p>Các lá thư cất trong rương gỗ trên ba đảo. Tìm rương có dấu sáng nhỏ trên nắp.</p>'+
       [...s.notes].sort((a,b)=>a-b).map(i=>card('<b>Lá thư '+(i+1)+'</b>'+NOTES[i])).join('');
     if(tab===3)return change+(STORY.slice(0,s.chapter+Number(s.done)).map((c,i)=>card('<strong>'+(i+1)+'. '+c.name+'</strong><p>'+c.text+'</p>'+c.end)).join('')||'Chưa có chương đã hoàn thành.');
-    return change+'<div class="eyebrow">Chương '+(s.chapter+1)+' / '+STORY.length+'</div><h2>'+ch.name+'</h2>'+this.hint(g,focusStep(g))+intro(ch)+
+    return change+'<div class="eyebrow">Chương '+(s.chapter+1)+' / '+STORY.length+'</div><h2>'+ch.name+'</h2>'+this.hint(g,focusStep(g))+intro(entry)+
       '<div>'+tasks(g)+'</div>'+(ch.cost&&!g.stat(ch.flag||ch.receiver)?card('<b>Giao tại '+destinations[ch.receiver]+'</b>'+this.cost(g,ch.cost)):'')+
       (s.done?card(ch.end+(s.ending?'<p>'+ending(g)+'</p>':s.chapter===2?btn('panel departure','Ra khơi tìm Mai','compass','primary'):'<strong>Đến nhà để ngủ, hoặc chờ bình minh.</strong>')):'')+actions(btn('panel map','Xem hải đồ','map'),btn('panel craft','Chế tạo','craft'));
   }
@@ -300,10 +301,8 @@ export class UI {
     let [title,k]=titles[id],html='';
     switch(id){
       case 'thanks':{
-        const mai=ref==='mai';
-        title=mai?'Mai và chum hạt giống':'Lời hẹn với bác Bảy';
-        html=intro(mai?{voice:'Mai',text:'Vải này vừa đủ bọc chum hạt. Chị giữ lấy năm hạt giống và ba bình nước nhé. Em về xóm trước, chị ra thuyền ở bờ tây rồi về cùng trồng rau!'}:
-          {voice:'Bảy',text:'Đủ dây vá lưới rồi! Bác về xóm chuẩn bị thuyền. Cháu làm cần câu ở mục Chế tạo, rồi về mái trú ngủ. Sáng mai ta ra bờ cát.'})+
+        title=g.story.reply.title;
+        html=intro(g.story.reply)+
           this.hint(g,focusStep(g))+btn('close','Tiếp tục khám phá','compass');
         break;
       }

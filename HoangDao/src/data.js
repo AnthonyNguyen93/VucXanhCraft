@@ -111,6 +111,9 @@ export const STORY = [
     text:'Có tiếng ai đập mái chèo vào đá. Mình nên mang ít nước và trái cây đến. Có thể người đó đã thấy mẹ trên đường rời đảo.',
     goals:[['spring',1,'Lấy nước ở suối Lưng Đồi','spring'],['bench',1,'Dựng bàn mộc'],['bay',1,'Tiếp tế cho bác Bảy','bay'],['rod',1,'Chế cần câu']],
     receiver:'bay', cost:{water:2,fruit:4,rope:2},
+    reply:{voice:'Bảy',title:'Lời hẹn với bác Bảy',
+      text:'Đủ dây vá lưới rồi! Bác về xóm chuẩn bị thuyền. Cháu làm cần câu ở mục Chế tạo, rồi về mái trú ngủ. Sáng mai ta ra bờ cát.',
+      journal:'Bác Bảy đã nhận đồ tiếp tế. Sáng mai bác sẽ giúp mình đóng bến ở bờ cát.'},
     end:'“Mẹ cháu là người đóng cửa trạm đèn cuối cùng. Bác còn nợ bà ấy một chuyến đò.” Bảy mang lưới về trại. “Sáng mai, cháu ra bờ cát, bác sẽ chỉ cách đóng bến.”',
   },{
     name:'Con nước bạc', voice:'Bảy',
@@ -123,6 +126,9 @@ export const STORY = [
     text:'Mai đang cứu vườn giống ở giữa Hòn Mầm. Cháu mang 4 lá thuốc, 2 vải và 3 dừa đến cho cô ấy. Thiếu vải thì hái bông trên đảo để dệt. Nhớ chế lao tre phòng thân.',
     goals:[['mai',1,'Vượt biển và đón Mai','mai'],['spear',1,'Chế lao tre ở bàn mộc'],['tank',1,'Đặt bể hứng nước'],['plot',2,'Lập hai luống rau']],
     receiver:'mai',cost:{herb:4,cloth:2,coco:3},
+    reply:{voice:'Mai',title:'Mai và chum hạt giống',
+      text:'Vải này vừa đủ bọc chum hạt. Chị giữ lấy năm hạt giống và ba bình nước nhé. Em về xóm trước, chị ra thuyền ở bờ tây rồi về cùng trồng rau!',
+      journal:'Mai đã nhận đủ đồ. Cô ấy gửi mình năm hạt giống và ba bình nước để cùng gây lại vườn rau ở xóm.'},
     end:'Mai mở chiếc chum men nâu. Trong đó có cả túi hạt và cuốn sổ của người giữ đèn, ướt mất nửa đầu.',
   },{
     name:'Bữa cơm ba người', voice:'Mai',

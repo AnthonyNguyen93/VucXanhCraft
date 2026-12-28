@@ -345,7 +345,9 @@ export class Game {
     if(!this.pay(c.cost))return false;
     this.bump(k);
     if(k==='mai')this.give({seed:5,water:3});
-    this.sync();this.emit('sound','build');this.say('Đã giao đủ vật phẩm.');this.checkStory();this.emit('save');return true;
+    this.sync();this.emit('sound','build');this.checkStory();
+    if(!c.reply&&!this.s.done)this.say('Đã giao đủ vật phẩm.');
+    this.emit('save');return true;
   }
   puzzle(o) {
     const s=this.s.chapter;

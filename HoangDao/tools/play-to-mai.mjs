@@ -171,6 +171,10 @@ async function play(){
       console.log('Delivery:',flat(await panel.innerText()).slice(0,240));
       await capture('give-'+turn);await button('Giao vật phẩm').click();
       if(title==='Mai'){
+        if(!version.endsWith('v1.1')){
+          assert.ok(await open(),'Mai acknowledges the delivery');
+          assert.equal(await ui('#message').isVisible(),false,'reply must not be covered');
+        }
         if(await open()){
           console.log('Mai:',flat(await panel.innerText()));
           await capture('mai-reply');
@@ -182,6 +186,8 @@ async function play(){
         await capture('mai-complete');
         if(!version.endsWith('v1.1')){
           assert.match(journal,/Về Đảo Trăng gặp lại Mai/);
+          assert.match(journal,/Mai đã nhận đủ đồ/);
+          assert.doesNotMatch(journal,/Cháu mang 4 lá thuốc/);
           assert.match(await ui('#climate').innerText(),/Hòn Mầm/);
           await button('Đi tới',hint).click();
           await button('Dừng lại',ui('#prompt')).waitFor({state:'hidden',timeout:45000});
