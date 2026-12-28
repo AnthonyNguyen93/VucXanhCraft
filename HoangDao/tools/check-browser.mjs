@@ -59,11 +59,23 @@ async function play(mobile) {
   await doIt('close');
   const fps=await p.evaluate(async()=>{
     const start=performance.now();let count=0;
-    while(performance.now()<2300){await new Promise(resolve=>requestAnimationFrame(resolve));count++;}
+    while(performance.now()-start<2000){await new Promise(resolve=>requestAnimationFrame(resolve));count++;}
     return Math.round(count*1000/(performance.now()-start));
   });
   console.log({mobile,metrics,fps});
   await shot('bay');
+  assert.ok(await p.evaluate(()=>{
+    const [a,b,c]=['gear','dock','departure'].map(id=>document.getElementById(id).getBoundingClientRect());
+    return [b,c].every(o=>o.right<=a.left||o.left>=a.right||o.top>=a.bottom||o.bottom<=a.top);
+  }),'equipment button must be reachable');
+  if(mobile)await p.locator('#departure').tap();else await p.keyboard.press('r');
+  assert.match(await p.locator('#panel').innerText(),/Mở biển ở chương 3/);
+  await shot('departure');await doIt('pin wreck');
+  if(mobile)await p.locator('#gear').tap();else await p.keyboard.press('f');
+  assert.equal(await p.locator('#panel [data-key] .grade').count(),4);
+  await shot('weapons');await doIt('close');
+  await doIt('panel journal');assert.match(await p.locator('#panel').innerText(),/túi đồ ở xác tàu/);
+  await doIt('close');
   assert.ok((await clickWorld(2830,3790,96,1700)).count.wreck);
   assert.equal((await clickWorld(2645,3749,21,1200)).inv.stone,3);
   await doIt('panel craft');await doIt('craft axe 1');await p.keyboard.press('Escape');

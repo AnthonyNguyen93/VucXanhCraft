@@ -1,14 +1,16 @@
-import { ITEMS, BUILD, NO_LIMIT, TOOLS, RECIPES, NOTES, PUZZLES, DEALS, JOBS, CONTRACTS, STORY, UPGRADES, HOUSES } from './data.js';
-import { SIZE, ISLANDS, clamp, zone } from './world.js';
+import { ITEMS, TOOL_ART, TOOL_RANK, WEAPONS, BUILD, NO_LIMIT, TOOLS, RECIPES, NOTES, PUZZLES, DEALS, JOBS, CONTRACTS, STORY, UPGRADES, HOUSES } from './data.js';
+import { SIZE, ISLANDS, clamp, zone, shore, island, landMetres } from './world.js';
 import { amount, describe } from './game.js';
 import { btn, circle, icon, art } from './icons.js';
 import { ellipse } from './terrain.js';
 
 import { WORKS, builtHere } from './projects.js';
+import { focusStep, seaStep, departureSteps } from './guide.js';
 import { VOYAGES } from './sea.js';
 
 export const $=id=>document.getElementById(id);
 const titles={
+  departure:['Ra khơi','compass'],weapons:['Vũ khí','attack'],
   runs:['Hải trình','compass'],land:['Cập bến','compass'],
   bag:['Túi đồ','bag'],craft:['Chế tạo','craft'],build:['Xây dựng','build'],map:['Hải đồ','map'],
   journal:['Nhật ký','book'],menu:['Tạm dừng','menu'],help:['Cách chơi','help'],
@@ -16,6 +18,15 @@ const titles={
   rescue:['Dạt về bờ','heart'],site:['Trại','build'],confirm:['Thay bản lưu','save'],
 };
 const destinations={bay:'Bác Bảy',mai:'Mai',pier:'Bến thuyền',light:'Hải đăng',mill:'Cối xay gió',store:'Kho tiếp tế',tower:'Chòi canh'};
+const grade=(key)=>{
+  const n=WEAPONS[key]?.rank||TOOL_RANK[key];
+  return n?'<span class="grade g'+n+'">Cấp '+['','I','II','III'][n]+'</span>':'';
+};
+const gearArt=(key,size=50)=>art('kit',TOOL_ART[key],size);
+const stats=key=>{
+  const w=WEAPONS[key];
+  return w?`<div class="combatStats"><b>${w.damage} sát thương</b> · ${landMetres(w.reach)} m · ${w.energy} sức</div>`:'';
+};
 const tasks=(g)=>g.story.goals.map(([key,n,text])=>`<div class="line ${g.stat(key)>=n?'ok':''}">${icon(g.stat(key)>=n?'check':'compass')}<div class="grow">${text}</div><b>${Math.min(n,g.stat(key))} / ${n}</b></div>`).join('');
 const itemArt=(key,n=34)=>art('i',ITEMS[key][1],n);
 const card=(inside)=>'<div class="card">'+inside+'</div>';
@@ -32,8 +43,8 @@ const help=`<div class="stack">
   <div class="line">${icon('hand')}<p><b>Nhặt và sử dụng</b><br>Đến gần, nhấn E hoặc chạm thẳng vào vật. Đứng yên đến khi thanh thu hoạch đầy. Chạm nguyên liệu trong công thức để tìm nhanh. Nhặt cành khô, đá cuội và bông trắng để làm rìu.</p></div>
   <div class="line">${icon('build')}<p><b>Dựng làng</b><br>Nhấn C để chế đồ, B để xây rồi chọn đất trống gần An. Mở công trình để di chuyển miễn phí. Bàn mộc và bếp mở công thức trong C ở mọi nơi.</p></div>
   <div class="line">${icon('heart')}<p><b>Sống sót</b><br>1 ăn, 2 uống, 3 hồi máu. Cũng có thể chạm thanh chỉ số. Hái quả, chặt dừa, lấy nước ở suối. Cạn thức ăn hay nước sẽ mất máu. Lửa và nhà giúp hồi phục.</p></div>
-  <div class="line">${icon('attack')}<p><b>Đi săn</b><br>F tấn công con gần nhất. Dùng Space để né đường lao màu đỏ. Khi kiệt sức, An trở về trại, mất tối đa một phần mỗi loại dừa, nước, quả và đồ nướng nếu chưa có kho.</p></div>
-  <div class="line">${icon('map')}<p><b>Đi biển</b><br>Thả câu ở biểu tượng cá hoặc bến. Nhấn E khi phao chạy vào vùng vàng. Lắp buồm ở bến trong chương 3. Quay về từ thuyền ở bờ tây hai hòn đảo.</p></div>
+  <div class="line">${icon('attack')}<p><b>Đi săn</b><br>V mở Vũ khí. Chế dao phát từ gỗ, đá và sợi. F tấn công thú trong tầm, chạm trực tiếp để nhắm một con. Lao và đinh ba có thể chặn lợn rừng. Dùng Space để né đường lao màu đỏ. Khi kiệt sức, An trở về trại, mất tối đa một phần mỗi loại dừa, nước, quả và đồ nướng nếu chưa có kho.</p></div>
+  <div class="line">${icon('map')}<p><b>Đi biển</b><br>Nút Ra khơi luôn chỉ bước tiếp theo. Thả câu ở biểu tượng cá hoặc bến. Nhấn E khi phao chạy vào vùng vàng. Lắp buồm ở bến trong chương 3. Quay về từ thuyền ở bờ tây hai hòn đảo.</p></div>
   <div class="line">${icon('book')}<p><b>Hành trình</b><br>J mở nhật ký. M mở bản đồ. Dấu thoi vàng chỉ đích. Gieo hạt và tưới từng luống, chờ 69 giây. Gặp dân làng để nhận hàng. Mở Khôi phục trong nhật ký để xây các điểm cắm cờ. Đến bến để tự lái thuyền làm hải trình. Một ngày dài 8 phút. Xong chương có thể ngủ ở nhà để sang ngày mới.</p></div>
   <div class="line">${icon('save')}<p><b>Lưu và tạm dừng</b><br>Esc đóng bảng hoặc tạm dừng. Game tự lưu trên trình duyệt. Xuất tệp từ menu trước khi đổi máy hoặc mở bằng đường dẫn khác.</p></div>
 </div>`;
@@ -42,6 +53,7 @@ export class UI {
   constructor(){
     this.page=null;this.tab=0;this.lastToast=0;
     this.cursor={x:0,y:0};this.pin=null;this.dest=null;
+    $('departure').innerHTML=art('kit',14,32)+'Ra khơi<kbd>R</kbd>';
     $('dock').innerHTML=['bag','craft','build','journal','map'].map((id,i)=>{
       const [title,k]=titles[id],key='ICBJM'[i];
       return `<button data-do="panel ${id}" aria-label="${title}" title="${title} (${key})">${icon(k)}${title}<kbd>${key}</kbd></button>`;
@@ -75,6 +87,12 @@ export class UI {
       $('v-'+k).parentNode.parentNode.title=({hp:'Máu',water:'Nước',food:'Độ no',energy:'Thể lực'})[k]+' · '+n+'%';
     }
     const boat=s.voyage;
+    $('departure').hidden=!!boat;
+    $('gear').hidden=!!boat;
+    const armed=s.weapon;
+    const display=armed?gearArt(armed,34)+'<span>'+TOOLS[armed][0]+' '+grade(armed)+'</span>':icon('attack')+'Vũ khí';
+    if(this.loadout!==display){$('gear').innerHTML=display+'<kbd>V</kbd>';this.loadout=display;}
+    $('departure').classList.toggle('coast',!boat&&shore(p.x,p.y)<85);
     $('dock').hidden=!!boat;$('touch').hidden=!!boat;
     $('climate').innerHTML=icon(g.weather!=='Nắng'?'rain':g.night?'moon':'sun')+
       '<b>Ngày '+g.day+'</b>'+clockText(g.hour)+'<span>'+(boat?'Ngoài khơi':zone(p.x,p.y))+'</span>';
@@ -85,10 +103,12 @@ export class UI {
       if(this.lastPrompt!==msg){$('prompt').innerHTML=msg;this.lastPrompt=msg;}
       return;
     }
+    this.step=focusStep(g);
+    if(this.pin===this.step.target&&this.pin?.id&&g.closeTo(this.pin))this.pin=null;
     const q=g.goal;
-    const subt=s.ending?'Chơi tự do':s.done?'Về nhà ngủ đến bình minh':q?.[2]||g.story.name;
-    $('task').innerHTML=`<small>${icon('book')} ${s.ending?'Xóm Trăng':g.story.name}</small><div>${subt}${q&&q[1]>1?' · '+g.stat(q[0])+'/'+q[1]:''}</div>`;
-    const near=g.nearby(),f=g.fishing;
+    const subt=s.ending?'Chơi tự do':this.step.label;
+    $('task').innerHTML=`<small>${icon('book')} ${s.ending?'Xóm Trăng':(s.chapter+1)+' · '+g.story.name}</small><div>${subt}${q&&q[1]>1&&q[0]!=='catch'&&g.stat(q[0])>0?' · '+g.stat(q[0])+'/'+q[1]:''}</div>`;
+    const near=g.nearby(this.pin||this.step.target),f=g.fishing;
     const msg=this.placing?btn('cancel','Hủy','close')+btn('place','Đặt tự động','build','primary'):
       f||g.work?'':near?btn('interact','<kbd>E</kbd>'+g.prompt(near)):this.pin?btn('unpin','Bỏ ghim','close'):'';
     if(this.lastPrompt!==msg){$('prompt').innerHTML=msg;this.lastPrompt=msg;}
@@ -105,34 +125,74 @@ export class UI {
       return `<button data-do="find ${key}" class="${have<n?'low':'ok'}" title="Tìm ${ITEMS[key][0].toLowerCase()}">${itemArt(key,23)}${ITEMS[key][0]} ${have}/${n}</button>`;
     }).join('')+'</div>';
   }
+  hint(g,step){
+    const target=step.target,close=target?.id&&g.closeTo(target);
+    const verb=step.action.startsWith('pin ')?'Chỉ đường':close?g.prompt(target):
+      step.action.startsWith('focus ')?(BUILD[step.action.slice(6)]?'Mở xây dựng':'Mở công thức'):step.action==='berth'?'Tìm bãi đóng bến':'Xem ngay';
+    return `<div class="hint"><div class="eyebrow">Việc tiếp theo</div><h3>${step.label}</h3><p>${step.detail}</p>${btn(step.action,verb,close?'hand':'compass','primary')}</div>`;
+  }
+  suppliesForMai(g){
+    if(g.s.chapter>3||g.stat('mai')||island(g.p.x,g.p.y))return '';
+    const items=STORY[3].cost;
+    return card('<b>'+(g.can(items)?'Đã đủ đồ cho Mai':'Nên mang theo cho Mai')+'</b>'+this.cost(g,items)+
+      '<small>Thiếu gì, chạm nguyên liệu để tìm. Trên Hòn Mầm cũng có lá thuốc, bông và dừa.</small>'+
+      (!g.stat('spear')?btn('focus spear','Chế lao tre phòng thân','attack'):''));
+  }
+  departure(g){
+    const sea=seaStep(g),away=island(g.p.x,g.p.y);
+    const prologue=g.s.chapter<2?'Chiếc tàu đã vỡ. Muốn tìm mẹ, An cần nhờ bác Bảy đóng một chiếc thuyền khác.':
+      'Bảy sẽ chở An ra Hòn Mầm tìm Mai. Những chuyến tự lái có phao vàng là việc phụ.';
+    const ready=g.stat('boat');
+    return heading(away?'Đường về xóm':ready?'Thuyền đã sẵn sàng':'Đóng thuyền cùng bác Bảy',art('kit',14,65),
+      ready?'Hòn Mầm · Hòn Mắt mở ở chương 10':'Mở biển ở chương 3 · Đang ở chương '+(g.s.chapter+1))+
+      (ready?'':'<p>'+prologue+'</p>')+this.hint(g,sea)+
+      (ready?this.suppliesForMai(g)+'<p class="sub">Khi qua đảo, tìm thuyền ở bờ tây để về nhà. Có thể mở lại Ra khơi từ bất kỳ đâu trên bờ.</p>':
+      '<div class="route">'+departureSteps.map(([key,name,n=1],i)=>{
+        const done=g.stat(key)>=n;
+        return `<div class="line ${done?'ok':''}">${done?icon('check'):'<b>'+(i+1)+'</b>'}${name}</div>`;
+      }).join('')+'</div>'+card('<b>Chuyến đi đầu tiên</b>'+this.cost(g,STORY[2].cost)+'<small>May buồm trong Chế tạo → Vật liệu. Đem buồm, đồ nướng và nước đến bến. Chọn Lắp buồm và chất lương.</small>'))+
+      btn('panel journal','Mở nhật ký','book');
+  }
+  weapons(g){
+    return '<p>Chế một lần để sử dụng lâu dài. Bấm F trong tầm đánh hoặc chạm vào thú. Không thể săn bằng tay không.</p><div class="grid">'+
+      Object.keys(WEAPONS).map(k=>this.gearCard(g,k)).join('')+'</div>';
+  }
+  gearCard(g,key){
+    const [name,,cost,info,req]=TOOLS[key],w=WEAPONS[key],done=g.stat(key),active=key===g.s.weapon;
+    const need=g.requires(req);
+    const equip=active?'<b class="ok">Đang cầm</b>':btn('equip '+key,'Trang bị','attack');
+    const upgrade=({axe:'bronze',pick:'drill',rod:'hook'})[key];
+    return '<div data-key="'+key+'" class="card '+(active?'done':'')+'">'+
+      heading(name,gearArt(key,55),grade(key)+(w?' '+w.use:''))+stats(key)+'<p>'+info+'</p>'+
+      (done?w?equip:'<span class="ok">'+(upgrade&&g.stat(upgrade)?'Đã nâng cấp':'Tự dùng khi làm việc')+'</span>':
+        this.cost(g,cost)+btn(need?'focus '+req:'craft '+key+' 1',need||'Chế tạo',need?'build':'craft',!need&&g.can(cost)?'primary':''))+'</div>';
+  }
   crafting(g,tab){
-    const list=tab?Object.entries(RECIPES).filter(([,r])=>['fire','kitchen'].includes(r[4])===(tab===2)):Object.entries(TOOLS);
-    return tabs('craft',tab,['Dụng cụ','Vật liệu','Nấu ăn'])+'<small>Chạm nguyên liệu để tìm trên đảo hoặc xem cách làm. Mở bảng sẽ tạm dừng thời gian.</small>'+
-      '<div class="grid">'+list.map(([key,r])=>{
-        const need=g.requires(r[4]),done=!tab&&g.stat(key),cost=tab?r[3]:r[2];
-        const title=tab&&r[2]>1?r[0]+' ×'+r[2]:r[0];
-        const sub=tab?('Đang có '+amount(g.s.inv,r[1])+' '+ITEMS[r[1]][0].toLowerCase()):r[3];
-        const can=g.can(cost);
-        return card(heading(title,tab?itemArt(r[1],48):art('i',r[1],48))+'<p>'+sub+'</p>'+
-          (done?'<span class="ok">Đã trang bị</span>':this.cost(g,cost)+actions(
-            btn('craft '+key+' 1',need||'Chế tạo',need?'':'craft',need||!can?'':'primary',!!need),
-            tab&&!need?btn('craft '+key+' 5','×5','','',!g.can(cost,5)):'')));
-      }).join('')+'</div>';
+    const nav=tabs('craft',tab,['Dụng cụ','Vật liệu','Nấu ăn','Vũ khí']);
+    if(tab===3)return nav+this.weapons(g);
+    const info='<small>Chạm vào nguyên liệu còn thiếu để tìm nguồn. Thời gian dừng khi mở bảng.</small>';
+    if(!tab)return nav+info+'<div class="grid">'+Object.keys(TOOLS).filter(k=>!WEAPONS[k]).map(k=>this.gearCard(g,k)).join('')+'</div>';
+    return nav+info+'<div class="grid">'+Object.entries(RECIPES).filter(([,r])=>['fire','kitchen'].includes(r[4])===(tab===2)).map(([key,r])=>{
+      const need=g.requires(r[4]),cost=r[3],title=r[2]>1?r[0]+' ×'+r[2]:r[0];
+      return '<div data-key="'+key+'" class="card">'+heading(title,itemArt(r[1],48))+'<p>Đang có '+amount(g.s.inv,r[1])+' '+ITEMS[r[1]][0].toLowerCase()+'</p>'+
+        this.cost(g,cost)+actions(btn(need?'focus '+r[4]:'craft '+key+' 1',need||'Chế tạo',need?'build':'craft',need||!g.can(cost)?'':'primary'),
+        !need?btn('craft '+key+' 5','×5','','',!g.can(cost,5)):'')+'</div>';
+    }).join('')+'</div>';
   }
   building(g){
     return tabs('build',this.tab,['Công trình','Trang trí'])+'<div class="grid">'+Object.entries(BUILD).filter(([key])=>key.startsWith('decor')===!!this.tab).map(([key,[name,frame,,cost,info,requires]])=>{
       const need=g.requires(requires),have=g.stat(key),done=have&&!NO_LIMIT.includes(key);
-      return card(heading(name,art(this.tab?'s':'v',frame,67),have?'Đã xây '+have:'')+'<p>'+info+'</p>'+
+      return '<div data-key="'+key+'" class="card">'+heading(name,art(this.tab?'s':'v',frame,67),have?'Đã xây '+have:'')+'<p>'+info+'</p>'+
         (done?btn('pin '+g.building(key).id,'Tìm trên đảo','compass'):
-        this.cost(g,cost)+btn('build '+key,need||'Chọn vị trí',need?'':'build',need||!g.can(cost)?'':'primary',!!need)));
+        this.cost(g,cost)+btn('build '+key,need||'Chọn vị trí',need?'':'build',need||!g.can(cost)?'':'primary',!!need))+'</div>';
     }).join('')+'</div>';
   }
   inventory(g) {
     const list=Object.entries(ITEMS).filter(([k])=>g.s.inv[k]>0).sort((a,b)=>(b[1].length>2)-(a[1].length>2));
     return '<div class="grid">'+list.map(([key,item])=>
       card(heading(item[0]+' ×'+g.s.inv[key],itemArt(key,44),desc(item))+(item.length>2?btn('eat '+key,'Dùng một phần'):''))
-    ).join('')+'</div><h3>Đang trang bị</h3><div class="tags">'+
-      (Object.keys(g.s.tools).map(k=>'<span>'+TOOLS[k][0]+'</span>').join('')||'Chưa có dụng cụ')+'</div>'+btn('panel craft','Chế tạo','craft');
+    ).join('')+'</div><h3>Trang bị đã chế</h3><div class="tags">'+
+      (Object.keys(g.s.tools).map(k=>'<span>'+gearArt(k,26)+TOOLS[k][0]+grade(k)+'</span>').join('')||'Chưa có dụng cụ')+'</div>'+actions(btn('panel craft','Chế tạo','craft'),btn('panel weapons','Đổi vũ khí','attack'));
   }
   journal(g,tab){
     const s=g.s,ch=g.story;
@@ -147,9 +207,9 @@ export class UI {
     if(tab===2)return change+'<p>Các lá thư cất trong rương gỗ trên ba đảo. Tìm rương có dấu sáng nhỏ trên nắp.</p>'+
       [...s.notes].sort((a,b)=>a-b).map(i=>card('<b>Lá thư '+(i+1)+'</b>'+NOTES[i])).join('');
     if(tab===3)return change+(STORY.slice(0,s.chapter+Number(s.done)).map((c,i)=>card('<strong>'+(i+1)+'. '+c.name+'</strong><p>'+c.text+'</p>'+c.end)).join('')||'Chưa có chương đã hoàn thành.');
-    return change+'<div class="eyebrow">Chương '+(s.chapter+1)+' / '+STORY.length+'</div><h2>'+ch.name+'</h2>'+intro(ch)+
+    return change+'<div class="eyebrow">Chương '+(s.chapter+1)+' / '+STORY.length+'</div><h2>'+ch.name+'</h2>'+this.hint(g,focusStep(g))+intro(ch)+
       '<div>'+tasks(g)+'</div>'+(ch.cost&&!g.stat(ch.flag||ch.receiver)?card('<b>Giao tại '+destinations[ch.receiver]+'</b>'+this.cost(g,ch.cost)):'')+
-      (s.done?card(ch.end+(s.ending?'<p>'+ending(g)+'</p>':'<strong>Đến nhà để ngủ, hoặc chờ bình minh.</strong>')):'')+actions(btn('panel map','Xem hải đồ','map'),btn('panel craft','Chế tạo','craft'));
+      (s.done?card(ch.end+(s.ending?'<p>'+ending(g)+'</p>':s.chapter===2?btn('panel departure','Ra khơi tìm Mai','compass','primary'):'<strong>Đến nhà để ngủ, hoặc chờ bình minh.</strong>')):'')+actions(btn('panel map','Xem hải đồ','map'),btn('panel craft','Chế tạo','craft'));
   }
   site(g,o) {
     let html='',s=g.s;
@@ -159,7 +219,13 @@ export class UI {
       const [name,question]=PUZZLES[key];
       html+=card('<h3>'+name+'</h3><p>'+question+'</p>'+actions('<input aria-label="Nhập mã" inputmode="numeric" id="code" class="grow" maxlength="6" autocomplete="off" placeholder="Nhập mã">',btn('solve','Thử mã','','primary')));
     }
-    if(g.receiver(o))html+=card('<strong>'+g.story.name+'</strong>'+this.cost(g,g.story.cost)+btn('deliver','Giao vật phẩm','bag','primary'));
+    if(g.receiver(o)){
+      const load=type==='pier'&&s.chapter===2;
+      if(load&&g.goal?.[0]!=='boat'&&g.goal?.[0]!=='catch')html+=this.hint(g,focusStep(g));
+      else if(load&&g.goal?.[0]==='catch')html+='<p>Đã câu '+g.stat('catch')+'/5 mẻ. Chờ phao vào vạch vàng rồi nhấn E. Sau đó nướng cá và may buồm.</p>';
+      else html+=card('<strong>'+g.story.name+'</strong>'+this.cost(g,g.story.cost)+
+        btn('deliver',load?'Lắp buồm và chất lương':'Giao vật phẩm','bag','primary'));
+    }
     if(type==='light'&&g.stat('fuel')&&!s.ending)
       html+=card('<h3>Thắp sáng hải đăng</h3><p>An muốn làm gì khi đoàn thuyền cập bến? Cả hai lựa chọn đều cho phép tiếp tục xây làng.</p>'+
         btn('end stay','Ở lại giữ đèn','sun','primary')+btn('end sail','Cùng mẹ đi vẽ hải đồ','map'));
@@ -177,9 +243,11 @@ export class UI {
         this.cost(g,cost)+btn('work','Khôi phục','build','primary'));
     }
     if(type==='pier'){
-      if(g.stat('boat'))html+=btn('panel runs','Hải trình · Tự lái thuyền','compass');
+      if(!g.stat('boat')&&s.chapter!==2)html+=btn('panel departure','Cần làm gì để ra biển?','compass');
+      if(g.stat('boat'))html+='<b>Đi theo cốt truyện</b><small>'+(s.chapter===2?'Đi Hòn Mầm qua đêm để sang chương 4.':'Chọn đảo, bác Bảy sẽ đưa bạn sang bờ bên kia.')+'</small>';
       if(g.stat('boat'))html+=actions(btn('sail 1','Đến Hòn Mầm','compass','primary'),btn('sail 2',s.chapter<9?'Hòn Mắt · Chương 10':'Đến Hòn Mắt','compass','',s.chapter<9));
-      html+=btn('cast','Thả câu','hand')+'<h3>Đổi hàng ở bến</h3>'+DEALS.map(([cost,reward],i)=>card(this.cost(g,cost)+btn('trade '+i,'Đổi lấy '+describe(reward)))).join('');
+      if(g.stat('boat'))html+=this.suppliesForMai(g)+btn('panel runs','Hải trình phụ · Tự lái thuyền','compass');
+      html+=btn('cast','Thả câu','hand',g.goal?.[0]==='catch'?'primary':'')+'<h3>Đổi hàng ở bến</h3>'+DEALS.map(([cost,reward],i)=>card(this.cost(g,cost)+btn('trade '+i,'Đổi lấy '+describe(reward)))).join('');
     }
     if(type.startsWith('boat'))html+=btn('sail 0','Về Đảo Trăng','compass','primary');
     if(type==='plot'){
@@ -215,6 +283,8 @@ export class UI {
     this.page=id;this.tab=+tab;this.ref=ref;this.dest=null;this.hover=null;
     let [title,k]=titles[id],html='';
     switch(id){
+      case 'weapons':html=this.weapons(g);break;
+      case 'departure':html=this.departure(g);break;
       case 'land':{
         const {i,prize,time}=this.result;
         html=heading(VOYAGES[i][0],art('s',0,85),time+' giây · Kỷ lục '+g.s.runs[i]+' giây')+
@@ -241,8 +311,9 @@ export class UI {
         const ch=g.story,done=g.s.done;
         title=ch.name;
         html='<div class="eyebrow">Chương '+(g.s.chapter+1)+' · '+(done?'Hoàn thành':'Ngày '+g.day)+'</div>'+
-          (done?'<p class="story">'+ch.end+'</p>'+(g.s.ending?card(ending(g)):'<small>Bạn có thể về nhà ngủ để sang chương sau hoặc tiếp tục làm việc tới sáng.</small>'):
-          intro(ch)+'<strong>'+ch.goals[0][2]+'</strong>')+btn('close',g.s.ending?'Tiếp tục xây làng':done?'Trở lại đảo':'Lên đường','compass','primary');
+          (done?'<p class="story">'+ch.end+'</p>'+(g.s.ending?card(ending(g)):g.s.chapter===2?'<small>Chọn Đến Hòn Mầm ở bến. Chuyến đi qua đêm mở chương 4.</small>':'<small>Bạn có thể về nhà ngủ để sang chương sau hoặc tiếp tục làm việc tới sáng.</small>'):
+          intro(ch)+'<strong>'+focusStep(g).label+'</strong>'+(g.s.chapter===0?'<small>Chạm mục tiêu bên trái để xem từng bước. Nút Ra khơi bên phải chỉ đường đóng thuyền.</small>':''))+
+          (done&&g.s.chapter===2?btn('panel departure','Ra khơi tìm Mai','compass','primary'):'')+btn('close',g.s.ending?'Tiếp tục xây làng':done?'Trở lại đảo':'Lên đường','compass',done&&g.s.chapter===2?'':'primary');
         break;
       }
       case 'note':html='<div class="eyebrow">Lá thư thứ '+(+tab+1)+'</div><p class="story">'+NOTES[tab]+'</p>'+btn('close','Cất vào nhật ký','book','primary');break;
@@ -257,14 +328,14 @@ export class UI {
         actions(btn('pin spring','Suối','drop'),g.stat('home')?btn('pin '+g.building('home').id,'Nhà','build'):'',btn('unpin','Theo nhiệm vụ','compass'));break;
     }
     $('shade').hidden=false;
-    $('panel').className=['menu','story','site','note','new','confirm','rescue'].includes(id)?'compact':'';
+    $('panel').className=['menu','story','site','departure','note','new','confirm','rescue'].includes(id)?'compact':'';
     $('panel').innerHTML=`<header>${icon(k)}<h2>${title}</h2>${circle('close','Đóng','close')}</header><div class="content">${html}</div>`;
     if(scroll)$('panel').querySelector('.content').scrollTop=scroll;
   }
   drawMap(g,renderer){
     const c=$('chart').getContext('2d');
     c.drawImage(renderer.terrain.canvas,0,0,960,740);
-    const target=g.marker();
+    const target=this.pin||focusStep(g).target;
     function point({x,y},name,color='#fffbde'){
       x/=6;y/=6;ellipse(c,x,y,8,8,'#0d373c');ellipse(c,x,y,5,5,color);
       if(!name)return;

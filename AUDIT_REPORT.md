@@ -1,3 +1,47 @@
+# Hoang Đảo v1.1 · 28/12/2026
+
+Mốc đối chiếu là [v1.0 tại b972455](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/b97245582c42ed626a27e79057e2c39148c8e9ed). Phạm vi thay đổi gồm `HoangDao/` và tài liệu ở gốc trên `feat/hoang-dao-v1`. [Bản HTML](HoangDao/dist/Hoang-Dao-v1.html) có 3.989.085 byte, 10 ảnh WebP và 2 phông. SHA-256 là `6065b2499155a3c5431128ab7a0420b79f70c5587f901c19c380052d38531654`.
+
+## Kết quả và bằng chứng
+
+| Vấn đề khi chơi | Thay đổi | Cách kiểm tra |
+|---|---|---|
+| Cây, vật liệu, trang trí lấn nhau | Giảm từ 610 xuống 250 điểm khai thác và từ 2.123 xuống 75 cụm trang trí. Điều chỉnh sản lượng gỗ và thời gian tái tạo | [Bãi Trăng](HoangDao/docs/bai-trang.webp) có 9 điểm tài nguyên trong bán kính 460 đơn vị. Ba tuyến vẫn hoàn thành |
+| Khó đọc động tác | Ba bộ hình gồm 48 tư thế. Mỗi loại việc có chuỗi hình và mốc tác động. Lưỡi đồng có màu riêng | Xem từng khung cúi nhặt, uống, chặt bằng hai cấp rìu, chạy và chiến đấu. Đếm số lần phát mảnh gỗ theo nhịp bổ, kiểm tra ngắt khi di chuyển |
+| Đi bộ đến biển rồi mắc kẹt | R hoặc chạm nước mở [Ra khơi](HoangDao/docs/ra-khoi.webp). Nhắc bước theo nguyên liệu và địa điểm. Bến tách tự lái và sang đảo | Từ bản lưu ngày 3, ghim bến, đi bộ, chọn Hòn Mầm, kiểm tra [chương 4](HoangDao/docs/hon-mam.webp) cùng gợi ý dệt vải cho Mai. Đi thuyền bờ tây về lại bến |
+| Mở chương mới nhưng vẫn thấy bến cũ | Vẽ lại đảo đích trước khi tạm dừng để đọc thoại | Kiểm tra nền phía sau hộp thoại của Bảy khi vừa cập Hòn Mầm |
+| Đấm tay hạ được thú, khó phân biệt trang bị | [Vũ khí](HoangDao/docs/vu-khi.webp) có hình, cấp, tầm và hao sức. Bỏ sát thương tay không | Thử khóa công thức, trừ nguyên liệu, chém vòng, phát tre, đỡ đòn, tầm bắn, hủy đòn, giới hạn thể lực và nạp lựa chọn |
+| Nút vũ khí đè lên thanh công cụ ở màn hình hẹp | Tách nút dưới Ra khơi trên điện thoại | So sánh vùng bấm và chạm mở cả hai bảng ở 390 × 844 |
+
+## Bộ kiểm tra
+
+**25/25 bài Hoang Đảo đạt**, gồm 15 bài luật chung, 7 bài mới về chỉ dẫn và thao tác, 3 tuyến qua đủ 15 chương. Bộ `npm test` ở gốc đạt 6/6. Game Vực Xanh và bản phát hành của nó giữ nguyên trong vòng này.
+
+| Tuyến mô phỏng | Thời gian chạy | Đi bộ | Làm việc và câu cá | Tự lái | Công trình |
+|---|---:|---:|---:|---:|---:|
+| Đủ ngày, làm nhiệm vụ phụ | 7.200 s | 1.370 s | 250 s | 1.600 s | 17 |
+| Ngủ sớm, kết truyện khác | 1.331 s | 775 s | 268 s | 0 s | 17 |
+| Mở rộng xóm, khai thác và giao thương | 7.454 s | 4.131 s | 1.232 s | 1.899 s | 25 |
+
+Các tuyến chạy tăng tốc theo bước 0,1 giây với đầu vào mô phỏng. Thời gian làm tròn đến giây, không tính nhảy giờ do ngủ. Hai lượt đầy đủ qua 12 hải trình, 15 điểm khôi phục, 8 đơn và 12 thư. Tuyến nhanh vẫn sang các đảo bằng bến. Không lượt nào phải cứu An về trại. Thời lượng chơi tay của người mới còn phụ thuộc cách khám phá.
+
+**Tương thích bản lưu**. Đọc lại 15 tệp từ v1.0 bằng `new Game(json)`, ghi ra rồi nạp lần nữa. Tất cả giữ nguyên chương và thời gian chơi. Trên Chromium còn kiểm tra ngủ sang chương 2, qua bến và về xóm, đổi đinh ba thành lao tre ở ván ngày 12, tải lại và chọn kết thúc ở lại giữ đèn. Các ca này dùng tệp kiểm tra có sẵn từ v1.0. Chúng độc lập với các tuyến tự chơi từ ván mới.
+
+**Giao diện**. Dùng Playwright Core và Chromium 156 trên Linux. Mở bản HTML tự chứa qua HTTP cục bộ ở 1440 × 900 và 390 × 844 mô phỏng cảm ứng. Chơi mở đầu, mở Ra khơi, Vũ khí, Nhật ký, nhặt đồ, chế rìu, chặt dừa, mở bản đồ, xuất, thử tệp lỗi, nhập lại và tải lại. Ở màn hình lớn còn dựng mái trú, chạm nguyên liệu thiếu và xem điểm khôi phục. Không ghi nhận lỗi JavaScript hoặc tải tài nguyên bên ngoài. Chưa thử điện thoại thật, mở trực tiếp bằng `file://` trên Windows hay đo khả năng tự tìm đường của người mới. Chạm đất vẫn đi theo đường thẳng.
+
+## Chạy lại từ gốc kho
+
+```sh
+node HoangDao/tools/pack.mjs HoangDao/dist/Hoang-Dao-v1.html
+node --test HoangDao/tests/*.test.js
+npm test
+node HoangDao/tools/check-browser.mjs
+```
+
+Lệnh cuối cần Chromium và Playwright Core trên máy kiểm tra. Có thể đặt `CHROMIUM`, `PLAYWRIGHT_CORE` và `HOANG_CAPTURE` như trong [hướng dẫn](HoangDao/README.md). Chọn thư mục mới khi ghi ảnh và bản lưu để giữ dữ liệu đối chiếu phiên bản trước.
+
+---
+
 # Hoang Đảo v1.0 · 28/12/2026
 
 Phạm vi gồm toàn bộ trò chơi mới trong [HoangDao](HoangDao/) trên nhánh `feat/hoang-dao-v1` từ `118bc4d`. Bản chơi là [một tệp HTML](HoangDao/dist/Hoang-Dao-v1.html) dài 2.813.580 byte, gồm cả 6 ảnh WebP, 2 phông, giấy phép và mã nguồn. Có thể tái tạo bằng Node.js. SHA-256 của tệp là `262e1a2ba3ae326ad434d7f0059eab79716e5d93697e91fbb539a14cca4e528c`.

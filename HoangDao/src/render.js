@@ -1,9 +1,9 @@
-import { BUILD } from './data.js';
-import { STRETCH, SIZE, clamp, dist, random, shore } from './world.js';
+import { BUILD, TOOL_ART, TOOLS, WEAPONS } from './data.js';
+import { STRETCH, SIZE, clamp, dist, random, shore, landMetres } from './world.js';
 import { WATER_SIZE } from './sea.js';
 import { surface, ellipse, paintIsland } from './terrain.js';
 
-export const sources={s:'assets/sea.webp',l:'assets/life.webp',v:'assets/village.webp',f:'assets/flora.webp',i:'assets/icons.webp'};
+export const sources={kit:'assets/kit.webp',motion:'assets/motion.webp',battle:'assets/battle.webp',extra:'assets/extra.webp',s:'assets/sea.webp',l:'assets/life.webp',v:'assets/village.webp',f:'assets/flora.webp',i:'assets/icons.webp'};
 export function loadArt(){
   return Promise.all(Object.entries(sources).map(async ([k,path])=>{
     const pic=new Image();pic.src=path;await pic.decode();return [k,pic];
@@ -12,6 +12,15 @@ export function loadArt(){
 function frameBox(sheet,index) {
   const x=index%4,y=index>>2;
   let left=x*313.5,top=y*313.5,right=left+313.5,bottom=top+313.5;
+  if(sheet==='battle'){
+    // Outstretched weapons use extra space to the right of the front foot.
+    const cuts=[[0,312,627,980,1254],[0,312,627,976,1254],[0,312,627,940,1254],[0,312,627,973,1254]][y];
+    left=cuts[x];right=cuts[x+1];
+    if(index===2||index===6)right=1005;
+    if(index===3||index===7)left=1005;
+    if(index===10||index===11)top=621;
+    if(index===12||index===13)top=934;
+  }
   if(sheet==='f'&&index===2){left=619;right=946;}
   if(sheet==='f'&&index===1)right=614;
   if(sheet==='f'&&index===3)left=947;
@@ -47,9 +56,28 @@ function label(c,x,y,text,ink='#fff8de',size=14){
   const w=c.measureText(text).width+24;
   round(c,x-w/2,y-15,w,30,15,'#0e2f32e6');c.fillStyle=ink;c.fillText(text,x,y);
 }
+// The eight axe and pick poses share a grip. Tint only their blades once,
+// keeping highlights, motion and tool alignment identical across grades.
+function copperPoses(image){
+  const canvas=surface(image.width,image.height),c=canvas.getContext('2d');
+  c.drawImage(image,0,0);
+  const heads=[[106,65,12,16],[34,11,11,13],[118,93,10,14],[118,107,11,14],
+    [103,65,14,23],[34,12,10,19],[115,88,11,22],[117,112,10,19]];
+  c.scale(image.width/540,image.height/540);
+  c.globalCompositeOperation='source-atop';
+  heads.forEach(([x,y,w,h],i)=>{
+    x+=i%4*135;y+=(i>>2)*135;
+    const grad=c.createLinearGradient(x-w,y-h,x+w,y+h);
+    grad.addColorStop(0,'#9f350ac9');grad.addColorStop(.48,'#ffab47be');
+    grad.addColorStop(.65,'#ffe5a5db');grad.addColorStop(1,'#b34207c9');
+    c.beginPath();c.ellipse(x,y,w,h,-.17,0,Math.PI*2);c.fillStyle=grad;c.fill();
+  });
+  return canvas;
+}
 export class Renderer {
   constructor(canvas,art){
     this.el=canvas;this.c=canvas.getContext('2d',{alpha:false});this.art=art;
+    this.copper={motion:copperPoses(art.motion)};
     this.terrain=paintIsland();this.fx=[];this.zoom=1;this.t=0;this.hits=[];
     // Mirror the four edges of a small patch of deep water to make one
     // continuous repeated texture, even outside the playable chart.
@@ -75,6 +103,11 @@ export class Renderer {
     this.el.width=Math.round(this.w*d);this.el.height=Math.round(this.h*d);
     this.scale=clamp(Math.min(this.w/1190,this.h/780),.66,1.18)*this.zoom;
     this.cx=this.w/2;this.cy=this.h*.54;
+    this.shade=surface(384,Math.round(384*this.h/this.w));
+    const sc=this.shade.getContext('2d'),sw=this.shade.width,sh=this.shade.height;
+    const grad=sc.createRadialGradient(sw/2,sh*.54,Math.min(sw,sh)*.3,sw/2,sh*.54,Math.max(sw,sh)*.67);
+    grad.addColorStop(0,'#00201a00');grad.addColorStop(1,'#00201a45');
+    sc.fillStyle=grad;sc.fillRect(0,0,sw,sh);
   }
   pos(x,y){return [(x-this.x)*this.scale+this.cx,(y-this.y)*this.scale*STRETCH+this.cy];}
   world(x,y){return {x:(x-this.cx)/this.scale+this.x,y:(y-this.cy)/(this.scale*STRETCH)+this.y};}
@@ -82,8 +115,8 @@ export class Renderer {
     return this.hits.filter(h=>x>=h.x-h.w&&x<=h.x+h.w&&y<=h.y+10&&y>=h.y-h.h)
       .sort((a,b)=>Math.hypot(a.x-x,a.y-a.h*.4-y)-Math.hypot(b.x-x,b.y-b.h*.4-y))[0]?.o;
   }
-  effect(o,text){
-    this.fx.push({x:o.x,y:o.y,text,t:this.t});
+  effect(o,text,chips=false){
+    this.fx.push({x:o.x,y:o.y,text,t:this.t,chips,grey:o.type==='ore'||o.type==='rock'});
   }
   sailing(g,ui){
     const {c,w,h,cx,cy,dpr,t}=this,b=g.s.voyage,goal=g.chart.marks[b.index];
@@ -145,6 +178,71 @@ export class Renderer {
     label(c,x,y+31,Math.ceil(dist(b,goal)/10)+' m');
     if(ui.dest)diamond(c,...xy(ui.dest),8,'#ffffffab');
   }
+  drawActor(g,x,y,size){
+    const {c,t,scale:z,art}=this,{p,work,pose,fishing}=g;
+    let sheet='l',idx=g.moving?Math.floor(t*(g.dash?21:10))%4:p.look<0?5:4;
+    let d=p.dir,lift=g.moving?Math.abs(Math.sin(t*15))*3:Math.sin(t*3)*1.3;
+    const phase=(frames,progress)=>frames[Math.min(frames.length-1,Math.floor(progress*frames.length))];
+    if(work){
+      const u=1-work.left/work.time,v=(u*work.cycles)%1,o=work.o;
+      const taking=work.kind==='lift';
+      sheet=taking&&o.type!=='stick'?'extra':work.kind==='blade'?'battle':'motion';
+      idx=taking?8+phase([0,1,2,2,3],u):
+        (work.kind==='blade'?12:work.kind==='pick'?4:0)+phase([0,1,1,2,3,3,2],v);
+      const lean=clamp(Math.min(u,1-u)*5,0,1);
+      const trunk=o.frame===0?(o.flip?1:-1)*o.size*.22:0;
+      x+=clamp(o.x-p.x+trunk-d*(taking?28:54),-33,33)*z*lean;
+      y+=clamp((o.y-p.y)*STRETCH,-32,32)*z*lean;
+      lift=0;
+    }else if(fishing){
+      sheet='extra';idx=fishing.t<.54?phase([0,1,2],fishing.t/.54):2;
+      lift=Math.sin(t*4)*1.8;
+    }else if(pose){
+      const u=pose.t/pose.duration;
+      d=pose.dir;lift=0;
+      if(pose.strike){
+        sheet='battle';
+        idx=WEAPONS[pose.kind].row*4+phase(pose.kind==='bow'?[0,1,2,2,3,3,3]:[0,1,2,2,3],u);
+        if(pose.kind!=='bow'){
+          const [tx,ty]=this.pos(pose.target.x,pose.target.y);
+          const lean=Math.sin(u*Math.PI);
+          x+=clamp(tx-x-d*64*z,-44*z,44*z)*lean;
+          y+=clamp(ty-y,-43*z,43*z)*lean;
+          if(pose.kind==='blade'&&u>.26&&u<.75){
+            c.save();c.beginPath();c.strokeStyle='#fff2b9a8';c.lineWidth=3*z;
+            c.ellipse(x,y-34*z,62*z,23*z,0,Math.PI*(u*3-1.1),Math.PI*(u*3+.1));
+            c.stroke();c.restore();
+          }
+        }
+        if(pose.kind==='bow'&&u>.56&&u<.70){
+          const [tx,ty]=this.pos(pose.target.x,pose.target.y);
+          const dx=tx-x,dy=ty-y+41*z,a=clamp((u-.56)/.13,0,1);
+          c.save();c.translate(x+dx*a,y-69*z+dy*a);c.rotate(Math.atan2(dy,dx)+Math.PI/4);
+          sprite(c,art,'kit',15,0,16*z,32*z);c.restore();
+        }
+      }else if(pose.kind==='drink'){
+        sheet='motion';idx=12+phase([0,1,2,3,3,2,1],u);
+      }else{
+        sheet='extra';
+        idx=pose.kind==='lift'?8+phase([0,1,2,2,3],u):pose.kind==='eat'?4+phase([0,1,2,2,3],u):
+          pose.kind==='hammer'?12+phase([0,1,2,3,1,2,3],u):3;
+      }
+    }else if(!g.moving&&g.weapon){
+      sheet='battle';idx=g.weapon.row*4;
+    }
+    if(g.invul>0&&Math.floor(t*10)%2)c.globalAlpha=.61;
+    // Some extended poses extend outside the standard 1/4 width cell.
+    // Keep a constant projected height and plant the feet at the same level.
+    const box=frameBox(sheet,idx);
+    const width=size*box[2]/box[3];
+    if(g.moving&&g.weapon&&sheet==='l'){
+      const carried={blade:45,spear:78,bow:61,harpoon:76}[g.s.weapon];
+      sprite(c,art,'kit',TOOL_ART[g.s.weapon],x-d*13*z,y-(60-carried/2+lift)*z,carried*z,d>0);
+    }
+    const upgraded=work&&((work.kind==='axe'&&g.stat('bronze'))||(work.kind==='pick'&&g.stat('drill')));
+    sprite(c,upgraded?this.copper:art,sheet,idx,x+(sheet==='battle'&&box[2]>330?d*7*z:0),y-lift*z,width,d<0);
+    c.globalAlpha=1;
+  }
   frame(g,ui,dt){
     const {p,s}=g,{w,h,dpr,c,scale:z,cx,cy}=this;
     this.t+=dt;
@@ -173,9 +271,9 @@ export class Renderer {
       if(o.id&&!g.visible(o))return;
       objects.push(o);
     }
-    for(const o of g.world.decor)add(o);
+    for(const o of g.world.decor)if(!s.buildings.some(b=>dist(o,b)<b.size*.7))add(o);
     for(const o of g.objects)add(o);
-    objects.push({x:p.x,y:p.y,kind:'self',size:96});
+    objects.push({x:p.x,y:p.y,kind:'self',size:107});
     // Keep the survivor readable under tall roofs and canopies.
     objects.sort((a,b)=>(a.kind==='self')-(b.kind==='self')||a.y-b.y);
     for(const o of objects){
@@ -189,7 +287,7 @@ export class Renderer {
         round(c,0,-32,260,64,27,'#d73b217f');round(c,11,-3,236,6,2,'#ffdda1d6');c.restore();
       }
     }
-    const near=g.nearby(),marker=ui.pin||g.marker();
+    const marker=ui.pin||ui.step?.target,near=g.nearby(marker);
     let anchor;
     for(const o of objects){
       const [x,y]=this.pos(o.x,o.y),size=o.size*z;
@@ -201,26 +299,13 @@ export class Renderer {
         c.fillStyle='#ffe8974d';c.fill();
       }
       if(me){
-        const walk=g.moving,act=g.work||g.cool>.19;
-        const idx=walk?Math.floor(t*(g.dash?21:10))%4:p.look<0?5:4;
-        const lift=walk?Math.abs(Math.sin(t*15))*3:Math.sin(t*3)*1.3;
-        if(g.invul>0&&Math.floor(t*10)%2)c.globalAlpha=.61;
-        sprite(c,this.art,'l',idx,x,y-lift*z,size,p.dir<0,act?.1*Math.sin(t*17):0);
-        c.globalAlpha=1;
-        if(act) {
-          const d=p.dir,q=g.work?.o;
-          if(q&&q.x!==p.x)p.dir=q.x<p.x?-1:1;
-          if(q&&['palm','bamboo','wood','rock','ore'].includes(q.type))
-            sprite(c,this.art,'i',12,x+d*29*z,y-23*z,51*z,d<0,Math.sin(t*13)*.49);
-          if(!q){
-            c.beginPath();c.arc(x,y-37*z,72*z,d>0?-1.1:2.05,d>0?1.1:4.24);
-            c.strokeStyle='#ffeda1d9';c.lineWidth=5*z;c.stroke();
-          }
-        }
+        this.drawActor(g,x,y,size);
         continue;
       }
       const bob=animal?Math.sin(t*(o.run?16:5)+o.x*.1)*z*2:0;
-      const angle=dec||o.sheet==='f'&&o.size>130?.012*Math.sin(t*1.7+o.x):0;
+      const swing=g.work?.o===o&&g.work.kind!=='lift'?((1-g.work.left/g.work.time)*g.work.cycles)%1:0;
+      const angle=swing>.68?-.049*Math.sin((swing-.68)*19)*p.dir*(o.flip?-1:1):
+        dec||o.sheet==='f'&&o.size>130?.009*Math.sin(t*1.7+o.x):0;
       if(o.y>=p.y&&Math.abs(x-cx)<size*.41&&y-cy<size*.9&&!dec)c.globalAlpha=.61;
       else if(o.hit>0)c.globalAlpha=.57;
       if(o.sheet==='well'){
@@ -238,7 +323,10 @@ export class Renderer {
       if(dec)continue;
       this.hits.push({o,x,y,w:Math.max(17,size*(o.sheet==='l'&&!animal?.26:.42)),h:Math.max(26,size*(animal?.67:.87))});
       if(o.id==='mai'||o.id==='bay')label(c,x,y-size-13,o.name,'#ffeead',12);
-      if(o.phase==='aim'||animal&&o.type==='boar'&&dist(p,o)<320)label(c,x,y-size*.78,'!  '+Math.max(o.hp,0),'#ffc293');
+      if(animal&&(o.phase==='aim'||o.type==='boar'&&dist(p,o)<254||o.hit>0||hover&&g.weapon)){
+        const inRange=g.weapon&&dist(p,o)<=g.weapon.reach;
+        label(c,x,y-size*.83,o.phase==='aim'?(inRange&&['spear','harpoon'].includes(s.weapon)?'Đỡ ngay · F':'Né ngay!'):o.name+' · '+Math.max(0,o.hp)+' HP',inRange?'#ffe39d':'#ffb9a1',12);
+      }
       if(o.type==='fire'||o.sheet==='s'&&o.frame===15||(o.id==='light'&&s.ending))lights.push([x,y-size*(o.type==='fire'?.41:.76)]);
       if(o===marker||hover)anchor=[x,y-size*(animal?.74:1)-9,o];
       if(o.damage)label(c,x,y-size,'Cần sửa','#ffafa0');
@@ -274,30 +362,38 @@ export class Renderer {
         c.strokeStyle='#cceaff7a';c.lineWidth=1.2;c.beginPath();c.moveTo(x,v);c.lineTo(x-5,v+19);c.stroke();
       }else if(seed<2.7&&Math.sin(t+seed*5)>0)ellipse(c,x,y,1.6,1.6,night?'#fff7ac':'#fffcd883');
     }
-    const grad=c.createRadialGradient(cx,cy,Math.min(w,h)*.3,cx,cy,Math.max(w,h)*.67);
-    grad.addColorStop(0,'#00201a00');grad.addColorStop(1,'#00201a45');c.fillStyle=grad;c.fillRect(0,0,w,h);
-    if(marker&&!ui.placing){
+    c.drawImage(this.shade,0,0,w,h);
+    if(marker&&!ui.placing&&!g.work&&!g.fishing){
       const [x,y]=this.pos(marker.x,marker.y);
       const a=Math.atan2(y-cy,x-cx);
       const r=Math.min((w/2-37)/Math.abs(Math.cos(a)),(h*.37-28)/Math.abs(Math.sin(a)));
       const off=Math.hypot(x-cx,y-cy)>r;
-      const u=off?cx+Math.cos(a)*r:x,v=off?cy+Math.sin(a)*r:y-(marker.size||25)*z-24+Math.sin(t*3)*4;
+      const u=off?cx+Math.cos(a)*r:x,v=off?cy+Math.sin(a)*r:Math.max(67,y-(marker.size||25)*z-24+Math.sin(t*3)*4);
       diamond(c,u,v,13,'#f5bf54','#fff4c0');diamond(c,u,v,6,'#77512b');
       if(off){
         c.save();c.translate(u,v);c.rotate(a);c.fillStyle='#fff9c7';
         c.beginPath();c.moveTo(22,0);c.lineTo(12,-6);c.lineTo(12,6);c.fill();c.restore();
-        label(c,clamp(u,70,w-70),v+32,Math.ceil(dist(p,marker)/10)+' m','#ffdf8a',12);
+        label(c,clamp(u,94,w-94),v+32,(marker.name?marker.name+' · ':'')+Math.ceil(landMetres(dist(p,marker)))+' m','#ffdf8a',12);
       }
     }
     if(anchor&&anchor[2]===ui.hover&&!ui.placing)label(c,anchor[0],anchor[1]-37,g.prompt(anchor[2]));
     if(g.work) {
+      const tool=g.work.kind, key=tool==='axe'&&g.stat('bronze')?'bronze':tool==='pick'&&g.stat('drill')?'drill':tool;
+      if(TOOLS[key]){
+        label(c,cx+8,cy+49,TOOLS[key][0],key!==tool?'#ffce75':'#fff6d3',12);
+        sprite(c,this.art,'kit',TOOL_ART[key],cx-47,cy+63,30);
+      }
       round(c,cx-46,cy+17,92,9,5,'#102526a8');round(c,cx-44,cy+19,88*(1-g.work.left/g.work.time),5,4,'#ffe495');
     }
     this.fx=this.fx.filter(f=>t-f.t<1.35);
     for(const f of this.fx) {
       const [x,y]=this.pos(f.x,f.y),k=t-f.t;
       c.globalAlpha=clamp((1.35-k)*2,0,1);
-      if(f.text)label(c,clamp(x,90,w-90),y-70-k*42,f.text,'#ffeca0');
+      if(f.chips){
+        c.globalAlpha=clamp((.48-k)*4,0,1);
+        for(let j=0;j<7;j++)ellipse(c,x+Math.cos(j*2)*k*116*z,y-22*z+(-148*k+285*k*k+Math.sin(j)*k*60)*z,5*z,2*z,
+          f.grey?'#dbe2ef':'#eec57f',j+k*6);
+      }else if(f.text)label(c,clamp(x,90,w-90),y-111-k*53,f.text,'#ffeca0');
       else for(let j=0;j<8;j++)ellipse(c,x+Math.cos(j*3)*k*50,y-78*k+65*k*k+Math.sin(j)*14,3,2,'#ffe18b');
       c.globalAlpha=1;
     }

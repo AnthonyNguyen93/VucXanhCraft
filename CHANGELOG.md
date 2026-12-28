@@ -1,3 +1,23 @@
+# Hoang Đảo v1.1 · 28/12/2026
+
+[Tải game](HoangDao/dist/Hoang-Dao-v1.html) · [Hướng dẫn ra khơi](HoangDao/README.md#ra-biển-lần-đầu) · [Kiểm thử](AUDIT_REPORT.md)
+
+## Thay đổi khi chơi
+
+- Bãi Trăng có thêm khoảng trống giữa cây, đường ra bờ và chỗ dựng trại. Toàn bản đồ còn 250 điểm khai thác và 75 cụm cây trang trí. Một số cây cho nhiều gỗ hơn và mọc lại sớm hơn.
+- An cúi xuống nhặt đồ, nâng bình uống nước, giơ rìu và bổ vào gốc cây. Có động tác riêng cho ăn, câu cá, giơ cuốc, xây và sửa. Lưỡi rìu và cuốc đồng đổi màu. Mảnh gỗ, vụn đá và tiếng va chạm phát theo nhịp tay.
+- **Ra khơi** mở bằng nút trên màn hình, phím R hoặc chạm mặt nước. Nhật ký và dấu vàng dẫn đến vật liệu còn thiếu, công thức, bờ đóng bến, người nhận hoặc thuyền về. Chuyến đầu từ cuối chương 3 đến Hòn Mầm đưa An sang chương 4. Bến tách lựa chọn đi theo truyện và tự lái hải trình.
+- **Vũ khí** mở bằng V hoặc từ mục Chế tạo. Dao phát cấp I chém gần và phát tre. Lao tre và cung săn cấp II dành cho chặn thú và săn xa. Đinh ba đồng cấp III khắc chế lợn rừng. Mỗi loại có hình, tư thế, công thức, tầm đánh và mức hao sức riêng. Khi di chuyển, An đeo vũ khí trên lưng.
+- Cần trang bị vũ khí để gây sát thương. Bấm F khi tay trống sẽ mở danh sách. Tính sát thương khi đòn chạm mục tiêu. Đỡ đúng nhịp sẽ ngắt cú lao. Né trước khi đánh trúng sẽ hủy đòn.
+
+## Sửa lỗi và tương thích
+
+- Nút chọn vũ khí đã tách khỏi thanh công cụ trên màn hình hẹp. Phím E ưu tiên vật được chỉ đường khi đã đến gần. Khi sang đảo, nền sau hộp thoại chương mới chuyển tới nơi cập bờ.
+- Bản v1.1 giữ định dạng lưu, ID các điểm còn lại và thứ tự thú của v1.0. Khi mở ván cũ, An tự trang bị đinh ba hoặc lao nếu có. Game nhớ lựa chọn tiếp theo của người chơi.
+- Giữ tên tệp `Hoang-Dao-v1.html` trong kho để các liên kết tải cũ vẫn dùng được. Xem số phiên bản ở màn hình mở đầu.
+
+---
+
 # Hoang Đảo v1.0 · 28/12/2026
 
 [Game một tệp](HoangDao/dist/Hoang-Dao-v1.html) · [Cách chơi](HoangDao/README.md) · [Kiểm thử](AUDIT_REPORT.md)

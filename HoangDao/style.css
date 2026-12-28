@@ -169,3 +169,47 @@ h1{font-size:9vw}.seal svg{width:51px;height:29px}.subtitle{font-size:11px}
 .tags button{font-size:12px;padding:4px 7px;gap:4px;background:#061f246e;border-radius:8px;border:1px solid #ffffff12}
 .tags button.low{color:#ffbc9a}
 .tags button:hover{border-color:#ffda8780}
+
+.art.kit{background-image:url('assets/kit.webp')}
+#gear,#departure{position:absolute;border:1px solid #fff2b752;border-radius:24px;box-shadow:var(--shadow);background:var(--bar);height:45px;padding:4px 15px 4px 10px;font-size:14px;gap:7px}
+#departure{right:var(--pad);top:77px;color:var(--gold)}
+#gear{bottom:29px;left:var(--pad)}
+#gear:hover,#departure:hover{background:#225451}
+#departure.coast{color:var(--ink);background:var(--gold);border-color:#fff0b5}
+#gear .grade{margin-left:3px}
+.grade{display:inline-flex;align-items:center;vertical-align:middle;border-radius:6px;padding:2px 6px;font-size:11px;letter-spacing:.02em;text-transform:uppercase;font-weight:700}
+.g1{color:#e3e7dc;background:#ceddd028}
+.g2{color:#9deafa;background:#38949c42}
+.g3{color:#ffdd89;background:#ffad492d}
+.combatStats{font-size:13px;color:#cae0d5}
+.combatStats b{color:var(--gold)}
+.hint{display:grid;gap:9px;padding:16px;background:#e3bd5910;border-radius:15px;border:1px solid #eccc7954}
+.hint p{font-size:14px;color:#e0ecdf}
+.hint .primary{justify-self:start;margin:2px 0 3px}
+.route .line{font-size:14px;padding:8px 0}
+.route .line b{min-width:21px;text-align:center;color:var(--gold)}
+.card.focusCard{background:#f2d16d0c;border-color:var(--gold)}
+#message{top:23%;max-width:min(88vw,470px)}
+@media(max-width:1190px){
+#gear kbd,#gear .grade{display:none}
+#gear{bottom:100px}
+}
+@media(max-width:900px),(pointer:coarse){
+#gear{left:auto;bottom:auto;top:105px;right:var(--pad);min-width:0;padding:2px 9px;gap:4px;border-radius:22px;height:36px;font-size:12px}
+#gear i{transform:scale(.82)}
+#gear .grade,#gear kbd,#departure kbd{display:none}
+#gear svg{width:16px}
+#departure{top:62px;height:37px;font-size:12px;padding:3px 10px 3px 5px;gap:3px}
+#departure i{transform:scale(.86)}
+#task{max-width:min(218px,55vw)}
+#task div{white-space:normal}
+}
+@media(min-width:681px) and (max-width:900px) and (pointer:fine){
+#dock button{padding:8px 10px}
+}
+@media(max-width:370px){#dock button{padding:5px 8px}#dock{left:55%}}
+@media(max-height:480px) and (orientation:landscape){#message{top:58px}}
+@media(max-height:460px) and (orientation:landscape){
+#gear{top:12px;right:115px}#gear span{display:none}
+#departure{top:57px}
+}

@@ -1,4 +1,4 @@
-# Bàn giao Hoang Đảo v1 · 28/12/2026
+# Bàn giao Hoang Đảo v1.1 · 28/12/2026
 
 **Nhánh làm việc** `feat/hoang-dao-v1`, tách từ `main` ở [118bc4d](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/118bc4dcedd845793c0a88a399cef9f753f91a60). Kho `AnthonyNguyen93/Game-Promts` hiện mang tên `AnthonyNguyen93/VucXanhCraft`. Game mới độc lập trong [HoangDao/](HoangDao/). Giữ `main` và `gh-pages` cho bản Vực Xanh hiện hành. Trên máy khác, dùng `git fetch origin` rồi `git switch feat/hoang-dao-v1` để tiếp tục.
 
@@ -6,10 +6,18 @@
 
 ## Nội dung đã bàn giao
 
-- Trò sinh tồn Canvas 2D góc nhìn từ trên xuống, dành cho trình duyệt máy tính và điều khiển cảm ứng. Màn đầu dùng tranh vịnh biển. Sáu ảnh WebP gồm bìa, bộ cây, nhân vật và thú, công trình, vật phẩm và bộ đi biển. Dùng Noto Sans trong kho, hiệu ứng âm thanh tổng hợp tại máy.
+- Trò sinh tồn Canvas 2D góc nhìn từ trên xuống, dành cho trình duyệt máy tính và điều khiển cảm ứng. Màn đầu dùng tranh vịnh biển. Mười ảnh WebP gồm bìa, bộ cây, nhân vật và thú, công trình, vật phẩm, đi biển, bộ trang bị và ba bộ động tác. Dùng Noto Sans trong kho, hiệu ứng âm thanh tổng hợp tại máy.
 - An dựng lại làng và tìm mẹ trong 15 chương. Có 58 mục tiêu, 3 đảo, Bảy và Mai, săn, trồng trọt, nấu ăn, chế tạo, nâng nhà, phân công dân làng, 12 hải trình, 15 điểm khôi phục, 8 đơn hàng, 12 lá thư và hai kết truyện. Đã cho phép tiếp tục xây làng sau khi thắp đèn.
 - Vào game từ tệp tải về hoặc chạy `node server.mjs` ở gốc và mở [bản phát triển](http://127.0.0.1:4173/HoangDao/index.html). Thư mục `dist/` có bản đóng gói đồng bộ. Gốc `/` của máy chủ vẫn là game đời trước.
 - Chuyển máy bằng menu → Xuất bản lưu → Mở tệp lưu. Mỗi trình duyệt dùng một ván chính và bản dự phòng. Mã lưu `hoang_dao_v1` độc lập với cả ba trò cũ.
+
+## Điểm mới của v1.1
+
+- Giảm cây và đồ trang trí. Bộ sinh vẫn tạo đủ chuỗi ngẫu nhiên v1.0, sau đó lọc theo khoảng trống. Giữ ID cũ của những cây còn lại. Xem [Bãi Trăng](HoangDao/docs/bai-trang.webp).
+- **R** mở Ra khơi. Theo dấu vàng, giúp Bảy rồi dựng bến ở chương 3. Sau 5 mẻ câu, nướng 4 cá, may 1 buồm và đem thêm 3 nước đến bến. Lắp buồm, chọn Đến Hòn Mầm để mở chương 4, trở về bằng thuyền bờ tây. Hai lựa chọn theo cốt truyện và tự lái đã tách riêng. Xem [bảng chỉ đường](HoangDao/docs/ra-khoi.webp) và [lúc cập đảo](HoangDao/docs/hon-mam.webp).
+- **V** mở [Vũ khí](HoangDao/docs/vu-khi.webp). Dao cấp I phát tre và chém gần. Lao, cung cấp II chuyên chặn lợn rừng hoặc săn xa. Đinh ba cấp III xuyên giáp. An chỉ gây sát thương khi đã trang bị. Nút F đánh trong tầm, Space né và hủy đòn đang chuẩn bị.
+- `src/guide.js` lấy thông tin từ mục tiêu, kho đồ và công thức. Khi thêm chương hoặc công cụ, kiểm tra cả gợi ý khi thiếu nguyên liệu và đường về từ đảo phụ. Dùng `Game.gesture`, `Game.tick` và `Renderer.drawActor` để đồng bộ hoạt ảnh với mốc tác động. Danh sách `WEAPONS` và `TOOL_ART` quy định vai trò và hình của từng vũ khí.
+- Giữ khóa `hoang_dao_v1` và tên tệp trong `dist`. Bản lưu v1.0 tự chọn vũ khí đã có nếu thiếu trường `weapon`. Bản v1.1 có thêm dao, cung, nên trước khi chuyển máy hãy dùng bản HTML mới ở cả hai nơi.
 
 ## Tiếp tục công việc
 
@@ -21,9 +29,9 @@ node --test HoangDao/tests/*.test.js
 node HoangDao/tools/check-browser.mjs
 ```
 
-Lần cuối đạt 18/18, gồm hai kết truyện và một lượt chơi liên tục 7.446 giây mô phỏng. Chromium 1440 × 900 và 390 × 844 đều vượt qua thử nhập, xuất, nạp lại và chơi từ đầu. Đã thử chuyển chương, lái thuyền và chọn kết truyện bằng các trạng thái từ tuyến kiểm tra. Game cũ đạt 6/6, 4/4 và 34/34. Xem báo cáo để phân biệt thời gian mô phỏng, thời gian chủ động và số đo trình duyệt.
+Lần cuối đạt 25/25 bài Hoang Đảo, gồm hai kết truyện và lượt 7.454 giây mô phỏng. Đã nạp 15 bản lưu v1.0. Thử trên Chromium 1440 × 900 và 390 × 844, nhập ván cũ, qua bến và về xóm, đổi vũ khí rồi tải lại. Bộ kiểm thử ở gốc đạt 6/6. Xem [báo cáo](AUDIT_REPORT.md) để phân biệt các lượt mô phỏng với kiểm tra giao diện.
 
-**Việc đáng thử tiếp**. Đo thời lượng khi người chơi mới tự khám phá, kiểm tra thiết bị thật và thao tác mở tệp cục bộ trên Windows. Cân nhắc tìm đường vòng theo bờ cho thao tác chạm xa. Hiện bấm đất đi thẳng và dừng ở mép biển. Mở thêm đảo bằng tuyến bến riêng sau khi đã có kiểm thử chuyển đổi bản lưu. Tài liệu phía dưới lưu lại lịch sử của Vực Xanh.
+**Việc đáng thử tiếp**. Đo xem người chơi mới có tự tìm được bến, chuẩn bị hàng rồi gặp Mai mà không cần hướng dẫn ngoài game hay không. Thử trên điện thoại thật và mở tệp cục bộ trên Windows. Cân nhắc tìm đường vòng theo bờ cho thao tác chạm xa. Hiện chạm đất đi theo đường thẳng và chạm mặt nước mở Ra khơi. Mở thêm đảo bằng tuyến bến riêng sau khi đã có kiểm thử chuyển đổi bản lưu. Tài liệu phía dưới lưu lại lịch sử của Vực Xanh.
 
 ---
 

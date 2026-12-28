@@ -1,6 +1,6 @@
 # Hoang Đảo · Ánh đèn cuối vịnh
 
-[**Tải bản v1 gói trong một tệp HTML**](https://github.com/AnthonyNguyen93/VucXanhCraft/raw/refs/heads/feat/hoang-dao-v1/HoangDao/dist/Hoang-Dao-v1.html) · [Kết quả kiểm tra](../AUDIT_REPORT.md) · [Bàn giao](../HANDOFF.md)
+[**Tải bản v1.1 gói trong một tệp HTML**](https://github.com/AnthonyNguyen93/VucXanhCraft/raw/refs/heads/feat/hoang-dao-v1/HoangDao/dist/Hoang-Dao-v1.html) · [Kết quả kiểm tra](../AUDIT_REPORT.md) · [Bàn giao](../HANDOFF.md)
 
 An, một người vẽ hải đồ, lần theo tín hiệu cuối cùng của mẹ rồi bị đắm tàu ở Bãi Trăng. Đèn biển đã tắt. Trên bờ, một người vá lưới còn giữ mảnh buồm cũ. Ngoài khơi, một chiếc tàu chở 23 người đang tìm đường về. Muốn thắp lại ngọn đèn, An phải gây dựng lại xóm chài từng nuôi mình khôn lớn.
 
@@ -18,12 +18,37 @@ Không cần cài thư viện để chơi. Tệp `HoangDao/index.html` dùng mod
 
 **Năm phút đầu**. Chạm xác tàu gần bờ, nhặt đá cuội rồi mở Chế tạo để làm rìu. Chặt dừa và nhặt bông trắng lấy sợi. Mở Xây dựng, chọn Mái trú rồi chạm đất trống hoặc dùng Đặt tự động. Dọn cành và đá nhỏ nếu thiếu chỗ. Nhóm lửa, về nhà ngủ hoặc tiếp tục khám phá đến sáng.
 
+## Ra biển lần đầu
+
+Chọn **Ra khơi** hoặc nhấn **R** bất cứ lúc nào trên bờ. Chạm vào nước cũng mở bảng này. Mục **Việc tiếp theo** dựa trên số đồ đang có. Chọn **Chỉ đường** để theo dấu vàng hoặc mở đúng công thức. Chạm vào tên nhiệm vụ bên trái hay nhấn **J** để đọc lại lời của nhân vật.
+
+1. **Dạt vào Bãi Trăng**. Lục xác tàu, làm rìu, dựng mái trú và lửa trại. Về mái trú chọn **Ngủ đến sáng**.
+2. **Người vá lưới**. Lấy nước ở suối Lưng Đồi, dựng bàn mộc, mang 2 nước, 4 quả và 2 dây thừng đến cho bác Bảy. Làm cần câu rồi ngủ ở nhà.
+3. **Con nước bạc**. Dựng bến trên cát sát nước. Có thể dùng **Đặt tự động** gần dấu vàng ở Bãi Trăng. Tại bến, chọn **Thả câu**. Nhấn E mỗi khi phao vào vạch vàng. Câu thành công 5 mẻ, vào **Chế tạo → Nấu ăn** để nướng 4 phần cá rồi **Vật liệu → May buồm**. Mang 1 buồm, 4 phần đồ nướng và 3 nước tới bến. Chọn **Lắp buồm và chất lương**.
+4. **Sang Hòn Mầm**. Mở lại bến và chọn **Đến Hòn Mầm**. Chuyến đầu qua đêm mở chương 4. Mai cần 4 lá thuốc, 2 vải và 3 dừa. Có thể tìm thêm trên đảo. Chế lao tre để phòng thân. Muốn về làng, nhấn R để tìm thuyền ở bờ tây, chọn **Về Đảo Trăng**.
+
+**Hải trình phụ** cho phép tự lái qua phao và đá ngầm. Bến mở tuyến đến Hòn Mắt ở chương 10.
+
+## Chế tạo và đổi vũ khí
+
+Nhấn **V** để xem hình, cấp, tầm đánh, sát thương và hao sức. Chế xong, An cầm ngay vũ khí mới. Có thể đổi lại miễn phí. Nhấn **F** khi có thú trong tầm hoặc chạm thẳng vào con muốn đánh. Cần trang bị vũ khí mới gây được sát thương. Rìu, cuốc và cần câu tự dùng khi làm việc.
+
+| Vũ khí | Nơi mở | Vật liệu | Công dụng |
+|---|---|---|---|
+| Dao phát · I | Từ đầu | 2 gỗ, 2 đá, 3 sợi | Chém vòng gần, phát tre lấy thêm 3 sợi |
+| Lao tre · II | Bàn mộc | 7 gỗ, 4 đá, 2 dây | Đỡ lúc lợn rừng lấy đà để chặn cú lao và tăng sát thương |
+| Cung săn · II | Bàn mộc | 8 gỗ, 3 dây, 1 vải, 2 đá | Săn hươu từ xa, hiệu quả thấp với lợn rừng |
+| Đinh ba đồng · III | Lò luyện | 5 thỏi đồng, 2 dây, 7 gỗ | Chặn cú lao, gây 6 sát thương lên lợn rừng |
+
+![Bốn vũ khí và công dụng trong bảng Vũ khí](docs/vu-khi.webp)
+
 ## Điều khiển
 
 | Việc | Bàn phím | Chuột hoặc cảm ứng |
 |---|---|---|
 | Đi, chạy | WASD hoặc mũi tên, giữ Shift | Chạm đất hoặc kéo nửa trái màn hình. Kéo xa để chạy |
 | Tương tác | E | Chạm thẳng vào vật hoặc nút bàn tay |
+| Hướng dẫn đi biển, đổi vũ khí | R, V | Ra khơi, Vũ khí |
 | Săn và né | F, Space | Chạm thú hoặc nút kiếm, nút chạy để né |
 | Ăn, uống, hồi máu | 1, 2, 3 | Chạm thanh no, nước, máu |
 | Túi đồ, chế tạo, xây dựng | I, C, B | Ba nút đầu trên thanh công cụ |
@@ -38,7 +63,7 @@ Không cần cài thư viện để chơi. Tệp `HoangDao/index.html` dùng mod
 - Lời thoại trong nhật ký nhắc lại câu chuyện. Chạm một nguyên liệu trong công thức để tìm nguồn gần nhất hoặc xem cách làm. Dấu thoi vàng chỉ mục tiêu. Bỏ ghim để tiếp tục đi theo truyện.
 - Mái trú nâng thành nhà lá rồi nhà sàn. Có thể dời công trình miễn phí. Bàn mộc, bếp, lò mở công thức trên toàn đảo. Dân làng làm việc mỗi 90 giây chơi. Nhận hàng tại Bảy, Mai hay kho. Cối xay và hai nhà ngư dân đầu tiên tăng sản lượng.
 - Lấy nước ở suối hoặc bể hứng. Gieo rồi tưới từng luống, đóng bảng và quay lại sau 69 giây. Mưa cũng tưới cây. Thú rừng có thể lao theo đường cảnh báo đỏ. Lửa và nhà giúp hồi máu. Khi gục, An được đưa về trại. Có kho sẽ bảo toàn khẩu phần.
-- Bến có hai cách đi biển. Lắp buồm ở chương 3 rồi đến Hòn Mầm. Hòn Mắt mở khi sương tan ở chương 10. Dùng thuyền ở bờ tây để trở lại. Mục **Hải trình** dành cho các chuyến tự lái. Tìm phao vàng, tránh đá ngầm, vớt thùng để sửa tàu. Mở bảng góc trái để bỏ chuyến và về bến.
+- Khi tự lái, tìm phao vàng, tránh đá ngầm, vớt thùng để sửa tàu. Mở bảng góc trái để bỏ chuyến và về bến.
 - Mỗi chương mở thêm một điểm cắm cờ trong **Nhật ký → Khôi phục**. Mang đủ vật liệu đến để sửa điểm đó. Từ đó có thể nhận sản vật mỗi 6 phút chơi và đặt trang trí tương ứng trong làng.
 - Có 8 đơn hàng, 12 thư, 12 chuyến biển, 15 điểm khôi phục và hai kết truyện. Cả hai đều mở chơi tự do. Hai giờ là mục tiêu cho lượt khám phá và phát triển làng. Thời lượng tùy cách chơi, nhất là khi ngủ sớm hoặc bỏ qua việc phụ.
 
@@ -46,7 +71,7 @@ Không cần cài thư viện để chơi. Tệp `HoangDao/index.html` dùng mod
 
 ### Chuyển máy
 
-Game dùng khóa riêng `hoang_dao_v1`, dự phòng `hoang_dao_v1.bak` và tùy chọn `hoang_dao_v1.mute`. Tự lưu sau khoảng 15 giây chơi, ở các mốc truyện, khi xây nhà, khi đổi vùng và lúc chuyển cửa sổ. Đang chặt cây hoặc câu dở thì phải thao tác lại khi nạp. Chuyến biển lưu cả vị trí, tình trạng thuyền, phao và thùng hàng. Bản dự phòng được đọc nếu bản chính không hợp lệ.
+Bản v1.1 mở được bản lưu v1.0. An tự cầm đinh ba đồng hoặc lao tre nếu đã chế từ trước. Game dùng khóa riêng `hoang_dao_v1`, dự phòng `hoang_dao_v1.bak` và tùy chọn `hoang_dao_v1.mute`. Tự lưu sau khoảng 15 giây chơi, ở các mốc truyện, khi xây nhà, khi đổi vùng và lúc chuyển cửa sổ. Đang chặt cây hoặc câu dở thì phải thao tác lại khi nạp. Chuyến biển lưu cả vị trí, tình trạng thuyền, phao và thùng hàng. Bản dự phòng được đọc nếu bản chính không hợp lệ.
 
 Mở menu → **Xuất bản lưu** trước khi đổi trình duyệt, máy, đường dẫn, dùng chế độ riêng tư hoặc tạo ván khác. Trên máy mới chọn **Mở tệp lưu**. Một trình duyệt có thể tách kho dữ liệu theo đường dẫn tệp, tên miền và cổng.
 
@@ -63,11 +88,12 @@ Bài kiểm tra so sánh từng byte bản đóng gói với mã nguồn. Khi s�
 |---|---|
 | Chương truyện, vật phẩm, yêu cầu | `src/data.js` |
 | Địa hình, đảo, thú và tài nguyên | `src/world.js` và `src/terrain.js` |
+| Dẫn truyện, nguyên liệu và đường ra biển | `src/guide.js` |
 | Sinh tồn, chế tạo, chiến đấu và lưu | `src/game.js` |
 | Khôi phục, trang trí và hải trình | `src/projects.js` và `src/sea.js` |
 | Vẽ, bảng, âm thanh, đầu vào | `src/render.js`, `src/ui.js`, `src/icons.js`, `src/audio.js`, `src/main.js` |
-| Tuyến chơi và hồi quy | `tests/campaign.test.js`, `tests/rules.test.js` |
+| Tuyến chơi và hồi quy | `tests/campaign.test.js`, `tests/rules.test.js`, `tests/guide-combat.test.js` |
 
 Mỗi đảo có tâm và bán kính riêng. Khi thêm đảo, cập nhật `SIZE`, `ISLANDS`, hàm chọn vùng `island`, bến về, tuyến `travel` và mục tiêu bản đồ. Giữ ID tài nguyên ổn định hoặc bổ sung chuyển đổi bản lưu khi thay đổi bộ sinh. Các hải trình dùng hạt giống riêng. Thêm mục ở cuối danh sách để duy trì thành tích cũ.
 
-Tranh bìa và năm bộ hình được tạo riêng cho Hoang Đảo bằng công cụ tạo ảnh và đóng gói WebP. Hình trên trang này là ảnh chụp game. Phông Noto Sans được rút gọn từ tài nguyên của kho theo [SIL OFL](assets/OFL.txt). Tiếng sóng, lá, bước chế tạo và hiệu ứng được tổng hợp trực tiếp qua Web Audio.
+Tranh bìa và chín bộ hình được tạo riêng cho Hoang Đảo bằng công cụ tạo ảnh và đóng gói WebP. Hình trên trang này là ảnh chụp game. Phông Noto Sans được rút gọn từ tài nguyên của kho theo [SIL OFL](assets/OFL.txt). Tiếng sóng, lá, bước chế tạo và hiệu ứng được tổng hợp trực tiếp qua Web Audio.

@@ -16,7 +16,10 @@ function advance(g,seconds,fps=30,input={}){
 test('all map objects above water, reproducible map and reef clearance',()=>{
   const a=new Game(),b=new Game();
   assert.deepEqual(a.world.nodes,b.world.nodes);
-  assert.ok(a.world.nodes.length>500);
+  assert.ok(a.world.nodes.length>=200&&a.world.nodes.length<300);
+  assert.ok(a.world.decor.length<=95);
+  assert.equal(a.world.nodes.filter(n=>dist(n,START)<460).length,9);
+  assert.equal(new Set(a.world.nodes.map(n=>n.id)).size,a.world.nodes.length);
   for(const o of a.objects)assert.ok(shore(o.x,o.y)>0,o.id);
   for(const i of VOYAGES.keys()){
     const {marks,reefs,boxes}=chart(i);
@@ -38,7 +41,7 @@ test('collect with E, interrupt by moving, regrow and do not double collect',()=
   assert.equal(o.type,'stick');
   assert.ok(g.interact());assert.ok(!g.interact());
   g.tick(.1,{x:1});assert.ok(!g.work);assert.ok(!g.s.inv.wood);
-  assert.ok(g.interact(o));advance(g,.65);assert.equal(g.s.inv.wood,3);
+  assert.ok(g.interact(o));advance(g,.65);assert.ok(g.work);advance(g,.3);assert.equal(g.s.inv.wood,3);
   assert.ok(!g.interact(o));assert.ok(!g.visible(o));advance(g,106,10);assert.ok(g.visible(o));
 });
 test('failed payments, duplicate tools and invalid batches leave inventory intact',()=>{
@@ -134,7 +137,7 @@ test('offline edition is current and needs no remote scripts, fonts or images',(
   try{
     execFileSync(process.execPath,[fileURLToPath(new URL('../tools/pack.mjs',import.meta.url)),out]);
     const html=readFileSync(out,'utf8');assert.doesNotMatch(html,/\bassets\/|<script[^>]+src=|^import /m);
-    assert.equal(html.match(/data:image\/webp;base64/g).length,6);
+    assert.equal(html.match(/data:image\/webp;base64/g).length,10);
     assert.equal(html,readFileSync(new URL('../dist/Hoang-Dao-v1.html',import.meta.url),'utf8'));
   }finally{rmSync(dir,{recursive:true});}
 });
@@ -143,6 +146,7 @@ test('E favors the nearby shelter over loose cotton when the day is finished',()
   g.s.inv={wood:6,fiber:4};
   assert.ok(g.build('home',2440,3380));g.s.done=true;
   Object.assign(g.p,{x:2382,y:3401});
+  Object.assign(g.world.nodes.find(n=>n.type==='cotton'),{x:2360,y:3400});
   assert.equal(g.nearby().type,'home');
   g.interact();
   assert.ok(g.events.some(e=>e.type==='panel'&&e.data.ref===g.building('home').id));

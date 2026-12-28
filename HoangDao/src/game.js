@@ -1,5 +1,5 @@
-import { DAY, VERSION, ITEMS, BUILD, HOUSES, UPGRADES, NO_LIMIT, TOOLS, RECIPES, DEALS, JOBS, NOTES, PUZZLES, CONTRACTS, STORY } from './data.js';
-import { START, NODES, FAUNA, generate, dist, clamp, island, shore } from './world.js';
+import { DAY, VERSION, ITEMS, WEAPONS, BUILD, HOUSES, UPGRADES, NO_LIMIT, TOOLS, RECIPES, DEALS, JOBS, NOTES, PUZZLES, CONTRACTS, STORY } from './data.js';
+import { START, landMetres, NODES, FAUNA, generate, dist, clamp, island, shore } from './world.js';
 
 import { chart, seaTick, VOYAGES, WATER_SIZE } from './sea.js';
 import { WORKS, builtHere } from './projects.js';
@@ -7,7 +7,7 @@ import { WORKS, builtHere } from './projects.js';
 const initial=()=>({
   version:VERSION,time:0,played:0,chapter:0,after:0,done:false,level:0,ending:null,
   p:{...START,hp:100,food:86,water:81,energy:100,dir:1,look:0},
-  inv:{fruit:2},tools:{},count:{},buildings:[],serial:0,
+  inv:{fruit:2},weapon:null,tools:{},count:{},buildings:[],serial:0,
   projects:{},runs:{},voyage:null,jobs:{bay:0,mai:0},orders:[],stock:{},notes:[],rescues:0,seed:9081,
 });
 export const amount=(obj,k)=>obj[k]||0;
@@ -25,6 +25,16 @@ export class Game {
     this.sync();
   }
   get p(){return this.s.p;}
+  get weapon(){return WEAPONS[this.s.weapon];}
+  equip(key){
+    if(!Object.hasOwn(WEAPONS,key)||!this.s.tools[key]||this.s.voyage)return false;
+    this.s.weapon=key;this.say('Đang cầm '+TOOLS[key][0].toLowerCase());
+    this.emit('save');return true;
+  }
+  gesture(kind,duration,target,extra={}){
+    if(target&&target.x!==this.p.x)this.p.dir=target.x<this.p.x?-1:1;
+    this.pose={kind,duration,t:0,target,dir:this.p.dir,...extra};
+  }
   get day(){return 1+Math.floor(this.s.time/DAY);}
   get hour(){return (6+this.s.time/DAY*24)%24;}
   get night(){return this.hour<5.6||this.hour>=19;}
@@ -83,33 +93,42 @@ export class Game {
     if(o.sheet==='fish')return 'Câu cá';
     return o.name;
   }
-  nearby(){
+  nearby(objective=this.marker()){
+    if(objective?.id&&objective.kind!=='animal'&&this.closeTo(objective)&&this.visible(objective))return objective;
     let found,best=Infinity;
-    const objective=this.marker();
     for(const o of this.objects) {
       if(Math.abs(o.x-this.p.x)>220||Math.abs(o.y-this.p.y)>220||!this.visible(o))continue;
       if(o.kind==='animal'&&o.type!=='crab')continue;
       const d=dist(this.p,o);
       if(d>range(o))continue;
-      const priority=o===objective&&d<103&&o.kind!=='animal'?42:0;
-      const score=d-priority-(o.kind==='node'?0:15)+(o.id==='wreck'&&this.stat('wreck')?120:0);
+      const score=d-(o.kind==='node'?0:15)+(o.id==='wreck'&&this.stat('wreck')?120:0);
       if(score<best){found=o;best=score;}
     }
     return found;
   }
   supply(key) {
-    const type=({wood:this.stat('axe')?'wood':'stick',stone:this.stat('pick')?'rock':'pebble',
-      fiber:'cotton',coco:'palm',fruit:'fruit',herb:'herb',ore:'ore',meat:'crab'})[key];
     if(key==='water')return this.site('spring');
     if(key==='fish')return this.building('pier')||this.site('shoal');
-    if(key==='crop')return this.building('plot');
-    if(type)return (key==='meat'?this.world.animals:this.world.nodes)
-      .filter(o=>o.type===type&&this.visible(o)&&island(o.x,o.y)===island(this.p.x,this.p.y))
-      .sort((a,b)=>dist(this.p,a)-dist(this.p,b))[0];
+    if(key==='crop'){
+      const plots=this.s.buildings.filter(b=>b.type==='plot');
+      return plots.find(b=>b.crop&&b.crop<=this.s.time)||plots.find(b=>b.crop==='dry')||
+        plots.find(b=>!b.crop)||plots.sort((a,b)=>a.crop-b.crop)[0];
+    }
+    const prey=key==='meat';
+    const canUse=o=>{
+      if(prey)return true;
+      const [,,,,items,tool]=NODES[o.type];
+      if(!items[key]||tool&&!this.stat(tool)&&!(o.type==='bamboo'&&this.s.weapon==='blade'))return false;
+      return true;
+    };
+    const score=o=>dist(this.p,o)/(prey?1:Math.sqrt(NODES[o.type][4][key]));
+    return (prey?this.world.animals:this.world.nodes)
+      .filter(o=>canUse(o)&&this.visible(o)&&island(o.x,o.y)===island(this.p.x,this.p.y))
+      .sort((a,b)=>score(a)-score(b))[0];
   }
   marker() {
     if(this.s.ending)return;
-    const id=this.s.done?'home':this.goal?.[3];
+    const id=this.s.done?(this.s.chapter===2?'pier':'home'):this.goal?.[3];
     if(this.s.chapter===11&&this.goal?.[0]==='repair')return this.s.buildings.find(b=>b.damage);
     let t=this.site(id)||this.building(id);
     if(id==='mine')t=this.supply('ore')||t;
@@ -157,7 +176,7 @@ export class Game {
     const need=this.requires((tool||recipe)[4]);
     if(need)return this.say(need);
     if(!this.pay(tool?tool[2]:recipe[3],n))return false;
-    if(tool){this.s.tools[key]=true;this.say('Đã trang bị '+tool[0].toLowerCase());}
+    if(tool){this.s.tools[key]=true;if(WEAPONS[key])this.equip(key);else this.say('Đã trang bị '+tool[0].toLowerCase());}
     else {this.give({[recipe[1]]:recipe[2]*n});this.bump('make:'+key,recipe[2]*n);}
     this.emit('sound','craft');this.checkStory();return true;
   }
@@ -166,6 +185,7 @@ export class Game {
     if(!item||item.length<3||!this.pay({[key]:1}))return false;
     p.food=Math.min(100,p.food+(item[2]||0));p.water=Math.min(100,p.water+(item[3]||0));
     p.hp=Math.min(100,p.hp+(item[4]||0));
+    if(!this.pose?.strike)this.gesture(['water','tonic'].includes(key)?'drink':'eat',1.18,null,{item:key});
     this.say('Đã dùng '+item[0].toLowerCase());this.emit('sound','drink');return true;
   }
   quick(which) {
@@ -211,18 +231,19 @@ export class Game {
       size:plan[2],water:type==='tank'?3:0};
     o.x=x;o.y=y;
     if(!move)this.s.buildings.push(o);
-    this.sync();this.emit('sound','build');this.emit('dust',o);this.checkStory();this.emit('save');return true;
+    this.gesture('hammer',1.05,o);this.sync();this.emit('sound','build');this.emit('dust',o);this.checkStory();this.emit('save');return true;
   }
-  closeTo(o){return o&&dist(this.p,o)<=range(o)+3;}
+  reach(o){return o.kind==='animal'&&this.weapon?this.weapon.reach:range(o);}
+  closeTo(o){return o&&dist(this.p,o)<=this.reach(o)+(o.kind==='animal'?0:3);}
   upgrade() {
     const home=this.building('home');
     if(!this.closeTo(home)||this.s.level>=2||!this.pay(UPGRADES[this.s.level]))return false;
     this.s.level++;home.frame=this.s.level;home.name=HOUSES[home.frame];home.size+=25;
-    this.sync();this.checkStory();this.emit('sound','build');return true;
+    this.gesture('hammer',1.05,home);this.sync();this.checkStory();this.emit('sound','build');return true;
   }
   repair(o) {
     if(!this.closeTo(o)||!o.damage||!this.pay({wood:4,stone:3,rope:1}))return false;
-    o.damage=false;this.bump('repair');this.emit('sound','build');this.checkStory();return true;
+    this.gesture('hammer',1,o);o.damage=false;this.bump('repair');this.emit('sound','build');this.checkStory();return true;
   }
   sleep(){
     if(!this.closeTo(this.building('home')))return false;
@@ -235,19 +256,24 @@ export class Game {
   }
   interact(o=this.nearby()){
     if(!o)return this.say('Lại gần rồi nhấn E, hoặc chạm trực tiếp vào vật.');
-    if(!this.closeTo(o)||!this.visible(o)||this.fishing||this.work)return false;
+    if(!this.closeTo(o)||!this.visible(o)||this.fishing||this.work||this.s.voyage)return false;
+    if(this.pose?.strike&&!this.pose.hit&&o.kind==='animal')return false;
     if(o.kind==='node') {
       const [,,,time,,need]=NODES[o.type];
-      if(this.requires(need))return this.say(this.requires(need)+' · Mở Chế tạo (C)');
-      const boost=(need==='axe'&&this.stat('bronze'))||(need==='pick'&&this.stat('drill'));
-      this.work={o,time:boost?time*.58:time,left:boost?time*.58:time};
-      this.emit('sound',need?'chop':'leaf');
+      if(this.requires(need)&&!(o.type==='bamboo'&&this.s.weapon==='blade'))return this.say(this.requires(need)+' · Mở Chế tạo (C)');
+      const blade=o.type==='bamboo'&&this.s.weapon==='blade';
+      const boost=blade||(need==='axe'&&this.stat('bronze'))||(need==='pick'&&this.stat('drill'));
+      const duration=need?(boost?time*.58:time):Math.max(.86,time);
+      const cycles=need?Math.max(2,Math.round(duration/.88)):1;
+      this.work={o,time:duration,left:duration,cycles,kind:blade?'blade':need||'lift'};
+      this.p.dir=o.x<this.p.x?-1:1;
+      this.pose=null;
     } else if(o.kind==='animal')return this.attack(o);
     else if(o.id==='spring'){
-      this.p.water=100;this.give({water:3},o);this.bump('spring');this.emit('sound','drink');
+      this.gesture('drink',1.2,o);this.p.water=100;this.give({water:3},o);this.bump('spring');this.emit('sound','drink');
     } else if(o.sheet==='fish')return this.cast(o);
     else if(o.id==='wreck'&&!this.stat('wreck')){
-      this.give({wood:3,fiber:3,water:2,fruit:2},o);this.bump('wreck');
+      this.gesture('lift',.9,o);this.give({wood:3,fiber:3,water:2,fruit:2},o);this.bump('wreck');
       this.say('Trong xác tàu có hải đồ. Nhấn M để xem.');
     } else if(o.id.startsWith('note')){
       const i=+o.id.slice(4);this.s.notes.push(i);
@@ -257,9 +283,10 @@ export class Game {
     } else this.panel('site',o);
     this.checkStory();return true;
   }
-  harvestNode(o){
+  harvestNode(o,tool){
     const [,,,,base,,delay]=NODES[o.type],items={...base};
-    if(base.wood&&base.wood>3&&this.stat('bronze'))items.wood+=3;
+    if(tool==='blade')items.fiber+=3;
+    else if(base.wood&&base.wood>3&&this.stat('bronze'))items.wood+=3;
     if(this.stat('drill')){
       if(base.ore)items.ore+=2;
       if(o.type==='rock')items.stone+=4;
@@ -272,6 +299,7 @@ export class Game {
   cast(o) {
     if(!this.closeTo(o)||o.damage||!(o.type==='pier'||o.sheet==='fish'))return false;
     if(!this.stat('rod'))return this.say('Chế cần câu tại bàn mộc trước.');
+    this.p.dir=o.x<this.p.x?-1:1;this.pose=null;
     this.work=null;this.fishing={t:0,wait:1.3+this.random()*2,center:.24+this.random()*.52,
       width:this.stat('hook')?.21:.14,speed:.63+this.random()*.29};
     this.emit('sound','drink');return true;
@@ -285,7 +313,7 @@ export class Game {
     const hit=Math.abs(this.float-f.center)<f.width;
     this.fishing=null;
     if(!hit)return this.say('Cá tuột mất. Đợi phao vào vùng vàng rồi kéo.');
-    this.give({fish:2+this.stat('hook')+(this.random()<.3?1:0)});
+    this.gesture('reel',.92);this.give({fish:2+this.stat('hook')+(this.random()<.3?1:0)});
     this.bump('catch');this.emit('sound','craft');this.checkStory();return true;
   }
   garden(o) {
@@ -299,7 +327,7 @@ export class Game {
     }else if(o.crop<=this.s.time) {
       this.give({crop:5,seed:2});o.crop=null;this.bump('harvest');this.checkStory();
     }else return false;
-    this.emit('sound','leaf');return true;
+    this.gesture('lift',.94,o);this.emit('sound','leaf');return true;
   }
   pour(o) {
     if(!this.closeTo(o)||o.type!=='tank'||o.damage||o.water<1)return false;
@@ -354,35 +382,58 @@ export class Game {
     this.give(DEALS[i][1]);this.emit('sound','craft');return true;
   }
   travel(o,to) {
-    if(!this.closeTo(o)||!this.stat('boat'))return false;
+    if(!this.closeTo(o)||!this.stat('boat')||this.s.voyage)return false;
     if(to===2&&this.s.chapter<9)return this.say('Hòn Mắt còn sương mù đến chương 10.');
     const target=to===0&&['boat1','boat2'].includes(o.id)?this.building('pier'):
       [1,2].includes(to)&&o.type==='pier'&&!o.damage?this.site('boat'+to):null;
     if(!target)return false;
+    // The first crossing replaces the walk back home to start Mai's chapter.
+    if(to===1&&this.s.chapter===2&&this.s.done){
+      this.s.time=this.day*DAY;this.sync();this.checkStory();
+    }
     this.p.x=target.x+(to?52:0);this.p.y=target.y;
-    this.work=null;this.fishing=null;this.emit('sail');this.emit('save');return true;
+    this.pose=null;this.work=null;this.fishing=null;this.emit('sail');this.emit('save');return true;
   }
   attack(target) {
-    if(this.cool>0||this.fishing||this.p.energy<7)return false;
-    const {p,s}=this,reach=this.stat('spear')?148:102;
-    this.work=null;this.cool=.51;
-    const t=target||this.world.animals.filter(a=>a.ready<=s.time&&dist(p,a)<=reach)
-      .sort((a,b)=>dist(a,p)-dist(b,p))[0];
-    this.emit('sound','swing');p.energy-=7;
-    if(!t||t.kind!=='animal'||t.ready>s.time||dist(t,p)>reach)return false;
-    p.dir=t.x>p.x?1:-1;
-    const hit=this.stat('harpoon')?4:this.stat('spear')?3:1;
-    t.hp-=hit;t.hit=.19;this.emit('dust',t);
-    if(t.hp<=0) {
-      t.ready=s.time+(t.type==='boar'?290:170);
-      this.give({meat:t.type==='boar'?5:t.type==='deer'?3:1},t);
-      this.bump(t.type);this.checkStory();
-    }
+    const w=this.weapon,{p,s}=this;
+    if(s.voyage||this.fishing||this.cool>0||this.dash>0)return false;
+    if(!w)return this.say('Cần vũ khí. Nhấn V để chế dao phát hoặc chọn vũ khí.');
+    if(p.energy<w.energy)return this.say('Thiếu thể lực. Lùi lại để hồi sức.');
+    const valid=a=>a.kind==='animal'&&this.visible(a)&&a.hp>0&&dist(a,p)<=w.reach;
+    const priority=a=>dist(p,a)-(a.type==='boar'&&a.phase==='aim'?100:0);
+    const t=target||this.world.animals.filter(valid).sort((a,b)=>priority(a)-priority(b))[0];
+    if(!t||!valid(t))return this.say('Chưa có thú trong tầm '+landMetres(w.reach)+' m.');
+    this.work=null;this.cool=w.cool;p.energy-=w.energy;
+    this.gesture(s.weapon,w.cool,t,{strike:true,impact:s.weapon==='bow'?.69:.42,from:{x:p.x,y:p.y}});
     return true;
+  }
+  strike(pose){
+    const key=pose.kind,w=WEAPONS[key],ranged=key==='bow',target=pose.target;
+    const targets=key==='blade'?this.world.animals.filter(a=>dist(a,this.p)<=w.reach):[target];
+    this.emit('sound','swing');
+    for(const a of targets){
+      if(!this.visible(a)||a.hp<=0||dist(ranged?pose.from:this.p,a)>w.reach+(ranged?60:25))continue;
+      const wild=a.type==='boar',braced=wild&&(a.phase==='aim'||a.phase==='charge');
+      let hit=w.damage;
+      if(wild&&ranged)hit=2;
+      if(wild&&key==='harpoon')hit++;
+      if(braced&&(key==='spear'||key==='harpoon')){
+        a.phase='tired';a.wait=1.55;
+        if(key==='spear')hit+=2;
+        this.say('Đã chặn cú lao!');
+      }
+      a.hp-=hit;a.hit=.19;this.emit('dust',a);
+      this.emit('impact',{x:a.x,y:a.y,hit});
+      if(a.hp<=0){
+        a.ready=this.s.time+(wild?290:170);
+        this.give({meat:wild?5:a.type==='deer'?3:1},a);
+        this.bump(a.type);this.checkStory();
+      }
+    }
   }
   dodge(){
     if(this.dash>0||this.p.energy<22||this.fishing)return false;
-    this.p.energy-=22;this.dash=.25;this.invul=.52;this.work=null;this.emit('sound','swing');return true;
+    this.pose=null;this.p.energy-=22;this.dash=.25;this.invul=.52;this.work=null;this.emit('sound','swing');return true;
   }
   hurt(n) {
     if(this.invul>0)return;
@@ -393,7 +444,7 @@ export class Game {
     const {p,s}=this,home=this.building('home')||START;
     Object.assign(p,{x:home.x,y:home.y,hp:68,water:60,food:60,energy:86});
     s.voyage=null;this.chart=null;
-    this.invul=6;this.work=null;this.fishing=null;s.rescues++;
+    this.pose=null;this.invul=6;this.work=null;this.fishing=null;s.rescues++;
     if(!this.stat('store'))for(const k of ['fruit','meal','water','coco'])if(s.inv[k])s.inv[k]--;
     this.emit('rescue');this.emit('save');
   }
@@ -450,6 +501,7 @@ export class Game {
     const running=input.run&&this.moving&&p.energy>2;
     const speed=this.dash>0?470:(this.stat('boots')?166:145)*(running?1.58:1);
     if(this.moving){
+      if(!this.pose?.strike)this.pose=null;
       if(Math.abs(dx)>.05)p.dir=Math.sign(dx);
       p.look=Math.abs(dx)>.04?0:Math.sign(dy);
       const sx=dx/length*speed*dt,sy=dy/length*speed*dt;
@@ -459,9 +511,22 @@ export class Game {
     }
     if(this.work){
       const w=this.work;
-      const before=Math.ceil(w.left/.65);w.left-=dt;
-      if(w.left<=0){this.work=null;this.harvestNode(w.o);}
-      else if(before!==Math.ceil(w.left/.65)){this.emit('sound','chop');this.emit('dust',w.o);}
+      const old=(1-w.left/w.time)*w.cycles;
+      w.left-=dt;
+      const progress=(1-w.left/w.time)*w.cycles;
+      if(Math.floor(progress+.3)>Math.floor(old+.3)){
+        this.emit('sound',w.kind==='lift'?'leaf':'chop');
+        if(w.kind!=='lift')this.emit('chips',w.o);
+      }
+      if(w.left<=0){this.work=null;this.harvestNode(w.o,w.kind);}
+    }
+    if(this.pose){
+      const pose=this.pose;
+      pose.t+=dt;
+      if(pose.strike&&!pose.hit&&pose.t>=pose.duration*pose.impact){
+        pose.hit=true;this.strike(pose);
+      }
+      if(pose.t>=pose.duration)this.pose=null;
     }
     p.energy=clamp(p.energy+dt*(running?(this.stat('boots')?-8:-13):this.cool>0||this.dash?0:13),0,100);
     p.food=Math.max(0,p.food-dt*(running?.155:.093));
@@ -508,7 +573,7 @@ export class Game {
       ||![s.p.x,s.p.y,s.p.hp,s.p.food,s.p.water,s.p.energy].every(num)||shore(s.p.x,s.p.y)<0
       ||!bag(s.inv)||!bag(s.stock)||!Object.keys(s.tools).every(k=>Object.hasOwn(TOOLS,k))
       ||!Object.values(s.count).every(num)||!Object.keys(JOBS).every(k=>Number.isInteger(s.jobs[k])&&JOBS[k][s.jobs[k]])
-      ||!Array.isArray(s.buildings)||s.buildings.some(b=>!Object.hasOwn(BUILD,b.type)||!/^b\d+$/.test(b.id)
+      ||!Array.isArray(s.buildings)||s.count.boat&&!s.buildings.some(b=>b.type==='pier')||s.buildings.some(b=>!Object.hasOwn(BUILD,b.type)||!/^b\d+$/.test(b.id)
         ||!num(b.x)||!num(b.y)||shore(b.x,b.y)<0||island(b.x,b.y)!==0||!num(b.water))
       ||!Object.values(ready).every(num)||animals.length!==this.world.animals.length)
       throw new Error('Bản lưu không hợp lệ');
@@ -535,6 +600,9 @@ export class Game {
     const essentials={home:1,bench:2,pier:3,kitchen:5,kiln:6,tower:7,store:8,radio:9};
     for(const [type,n] of Object.entries(essentials))if(s.chapter>=n&&!s.buildings.some(b=>b.type===type))
       throw Error('Thiếu công trình theo tiến độ');
+    // V1 automatically used the strongest spear in the bag.
+    if(!Object.hasOwn(WEAPONS,s.weapon)||s.tools[s.weapon]!==true)
+      s.weapon=['harpoon','spear','bow','blade'].find(k=>s.tools[k]===true)||null;
     this.s=s;
     for(const n of this.world.nodes)n.ready=ready[n.id]||0;
     this.world.animals.forEach((a,i)=>{

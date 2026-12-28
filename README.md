@@ -1,8 +1,10 @@
 # Hoang Đảo · Ánh đèn cuối vịnh
 
-**[Tải game v1](https://github.com/AnthonyNguyen93/VucXanhCraft/raw/refs/heads/feat/hoang-dao-v1/HoangDao/dist/Hoang-Dao-v1.html)** · [Cách chơi](HoangDao/README.md) · [Kiểm thử](AUDIT_REPORT.md) · [Bàn giao](HANDOFF.md) · [Thay đổi](CHANGELOG.md)
+**[Tải game v1.1](https://github.com/AnthonyNguyen93/VucXanhCraft/raw/refs/heads/feat/hoang-dao-v1/HoangDao/dist/Hoang-Dao-v1.html)** · [Cách chơi](HoangDao/README.md) · [Kiểm thử](AUDIT_REPORT.md) · [Bàn giao](HANDOFF.md) · [Thay đổi](CHANGELOG.md)
 
 Trên nhánh `feat/hoang-dao-v1`, [HoangDao/](HoangDao/) là trò sinh tồn nhìn từ trên xuống. Cùng An dựng lại xóm chài, đưa thuyền qua các rạn đá và tìm mẹ trên tuyến sơ tán cuối cùng. Mở tệp HTML đã tải trong trình duyệt hiện đại hoặc chạy `node server.mjs` rồi vào [Hoang Đảo trên máy](http://127.0.0.1:4173/HoangDao/index.html).
+
+Nhấn **R** để [tìm đường ra biển](HoangDao/README.md#ra-biển-lần-đầu), **V** để chọn vũ khí và **J** để xem nhiệm vụ hiện tại. Bản v1.1 đọc được bản lưu v1.0.
 
 ![Bãi Trăng trong Hoang Đảo](HoangDao/docs/bai-trang.webp)
 

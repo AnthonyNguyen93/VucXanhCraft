@@ -1,6 +1,8 @@
 import { workSites } from './projects.js';
 
 export const SIZE=[5760,4440], STRETCH=.76;
+// An's standing figure is about 86 world units tall (roughly 1.7 m).
+export const landMetres=units=>Math.round(units/5)/10;
 export const START={x:2570,y:3680};
 export const ISLANDS=[
   [2310,2200,1880,1760,'Đảo Trăng'],
@@ -48,15 +50,15 @@ export const NOTES_AT=[[2130,3450],[1450,3060],[4960,2830],[1130,1390],
   [3810,2070],[2530,1100],[860,2330],[3150,2930],[5390,3300],[4790,980],[5240,1420],[3260,1500]];
 export const NODES = {
   palm:['Dừa cao',0,190,2.7,{wood:6,coco:2,fiber:1},'axe',340],
-  wood:['Cây rừng',2,208,3,{wood:9,fiber:2},'axe',410],
-  bamboo:['Tre',3,166,2.2,{wood:4,fiber:7},'axe',260],
-  rock:['Đá tảng',4,117,2.8,{stone:9},'pick',390],
+  wood:['Cây rừng',2,208,3,{wood:12,fiber:3},'axe',270],
+  bamboo:['Tre',3,166,2.2,{wood:6,fiber:9},'axe',210],
+  rock:['Đá tảng',4,117,2.8,{stone:12},'pick',270],
   ore:['Vỉa đồng',5,108,3.3,{ore:4,stone:2},'pick',350],
   fruit:['Quả rừng',6,84,1.2,{fruit:5,seed:1},null,260],
   banana:['Chuối',7,133,1.4,{fruit:4,fiber:2},null,270],
   stick:['Cành khô',8,64,.55,{wood:3},null,105],
   pebble:['Đá cuội',9,57,.55,{stone:3},null,115],
-  cotton:['Bông vải',10,69,.8,{fiber:6},null,145],
+  cotton:['Bông vải',10,69,.8,{fiber:8},null,125],
   herb:['Lá thuốc',11,56,.9,{herb:3},null,175],
   shell:['Vỏ ốc',15,38,.7,{stone:2,fiber:1},null,155],
 };
@@ -129,5 +131,33 @@ export function generate() {
     }
     sites.push(o);
   }
-  return {sites,nodes,animals,decor};
+  // Thin after generation. V1 stores timers by node ID and wildlife by
+  // index, so keep their original random sequence, IDs and site positions.
+  const keep=[],starter=new Set([0,1,2,3,5,6,8,11,13]);
+  const sorted=nodes.slice().sort((a,b)=>
+    Number(b.type==='ore')-Number(a.type==='ore')||Number(+a.id.slice(1)>16)-Number(+b.id.slice(1)>16));
+  for(const n of sorted){
+    const id=+n.id.slice(1);
+    if(id<17&&!starter.has(id))continue;
+    const first=id<17;
+    const camp=dist(START,n)<645;
+    const mineral=n.type==='ore';
+    if(!first&&!mineral){
+      if(camp&&Math.abs(n.x-START.x)<505&&n.y>3250)continue;
+      if(sites.some(o=>dist(o,n)<o.size*.48+n.size*.4+63))continue;
+      if(keep.some(o=>Math.abs(o.x-n.x)<315&&
+        Math.hypot(o.x-n.x,(o.y-n.y)*.83)<(o.size+n.size)*.37+(camp?113:60)))continue;
+    }
+    n.size*=n.size>105?.92:1;
+    keep.push(n);
+  }
+  const ground=[];
+  for(const d of decor){
+    if(d.size<40||dist(START,d)<450||d.frame===13&&d.size<64)continue;
+    if(keep.some(n=>dist(d,n)<n.size*.39+51)||sites.some(o=>dist(d,o)<130)||
+      ground.some(o=>dist(d,o)<180))continue;
+    d.size*=.66;
+    ground.push(d);
+  }
+  return {sites,nodes:keep,animals,decor:ground};
 }

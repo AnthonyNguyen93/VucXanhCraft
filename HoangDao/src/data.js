@@ -41,15 +41,25 @@ export const TOOLS = {
   axe:['Rìu đá',12,{wood:3,stone:3,fiber:2},'Đốn cây lớn lấy gỗ và dừa.'],
   pick:['Cuốc chim',12,{wood:4,stone:6,rope:1},'Đập đá tảng và đào quặng ở sườn núi.', 'bench'],
   rod:['Cần câu',13,{wood:4,rope:2,stone:1},'Thả câu tại các bãi cá hoặc ở bến.', 'bench'],
-  spear:['Lao tre',12,{wood:7,stone:4,rope:2},'Tăng tầm, sát thương và khả năng săn thú.', 'bench'],
+  blade:['Dao phát',9,{wood:2,stone:2,fiber:3},'Chém vòng gần khi bị vây. Phát tre nhanh và thêm 3 sợi. Có thể làm bằng tay.'],
+  spear:['Lao tre',3,{wood:7,stone:4,rope:2},'Đâm xa hơn dao. Canh lúc lợn rừng lấy đà để chặn cú lao và gây thêm 2 sát thương.', 'bench'],
+  bow:['Cung săn',8,{wood:8,rope:3,cloth:1,stone:2},'Bắn từ xa. Hạ hươu trong một phát, kém hiệu quả với lợn rừng. Gồm tên dùng lại.', 'bench'],
   pack:['Túi nước',8,{cloth:3,rope:1,herb:2},'Giảm một phần ba lượng nước tiêu hao.', 'bench'],
   boots:['Giày rừng',11,{cloth:3,rope:2,bar:1},'Đi nhanh hơn, tốn ít sức khi chạy.', 'bench'],
   bronze:['Rìu đồng',12,{bar:4,wood:6,rope:2},'Chẻ gỗ nhanh hơn, mỗi thân cây thêm 3 gỗ.', 'kiln'],
   drill:['Cuốc đồng',12,{bar:4,wood:5,rope:2},'Khai khoáng nhanh hơn, thêm 2 quặng và 4 đá.', 'kiln'],
   hook:['Lưỡi câu',13,{bar:2,wire:1},'Vùng kéo rộng hơn và thêm 1 cá mỗi mẻ.', 'kiln'],
   coat:['Áo đi mưa',11,{cloth:5,rope:2,oil:1},'Chống lạnh khi mưa, giảm sát thương từ thú.', 'bench'],
-  harpoon:['Lao đồng',12,{bar:5,rope:2,wood:7},'Mũi lao xuyên giáp, gây 4 sát thương.', 'kiln'],
+  harpoon:['Đinh ba đồng',7,{bar:5,rope:2,wood:7},'Chặn thú đang lao, đâm xuyên lớp da dày. Gây thêm 1 sát thương lên lợn rừng.', 'kiln'],
 };
+export const WEAPONS={
+  blade:{rank:1,reach:110,damage:2,cool:.48,energy:5,row:3,use:'Chém rộng · Phát tre'},
+  spear:{rank:2,reach:154,damage:3,cool:.64,energy:7,row:0,use:'Chặn đà lợn rừng'},
+  bow:{rank:2,reach:405,damage:4,cool:1.08,energy:12,row:2,use:'Săn hươu từ xa'},
+  harpoon:{rank:3,reach:185,damage:5,cool:.79,energy:11,row:1,use:'Xuyên giáp · Chặn thú'},
+};
+export const TOOL_ART={axe:0,pick:1,rod:2,spear:3,bronze:4,drill:5,hook:6,harpoon:7,bow:8,blade:9,pack:10,boots:11,coat:12};
+export const TOOL_RANK={axe:1,pick:1,rod:1,bronze:2,drill:2,hook:2};
 // Station access is unlocked settlement-wide after construction.
 export const RECIPES = {
   rope:['Bện dây','rope',1,{fiber:3}],
@@ -93,7 +103,7 @@ export const NOTES = [
 export const STORY = [
   {
     name:'Dạt vào Bãi Trăng', voice:'An',
-    text:'Con tàu vỡ ngay trước mũi đá. Mình đã theo tín hiệu của mẹ suốt ba đêm, vậy mà trên đảo chẳng còn một ánh đèn. Phải tìm lại túi đồ trước khi nước lên.',
+    text:'Con tàu vỡ ngay trước mũi đá. Mình đã theo tín hiệu của mẹ suốt ba đêm, vậy mà trên đảo chẳng còn một ánh đèn. Mình phải nhặt túi đồ ở xác tàu. Bác Bảy biết đường ra biển, nếu còn ở đảo bác sẽ giúp mình đóng thuyền.',
     goals:[['wreck',1,'Lục xác tàu bên bờ biển','wreck'],['axe',1,'Nhặt cành, đá, sợi rồi chế rìu (C)'],['home',1,'Dựng mái trú trên đất trống (B)'],['fire',1,'Nhóm lửa trại (B)']],
     end:'Trong túi đồ có một mảnh hải đồ của mẹ. Ở bìa rừng phía tây, một cột khói mảnh vắt ngang những tán cây.',
   },{
@@ -101,17 +111,17 @@ export const STORY = [
     text:'Có tiếng ai đập mái chèo vào đá. Mình nên mang ít nước và trái cây đến. Có thể người đó đã thấy mẹ trên đường rời đảo.',
     goals:[['spring',1,'Lấy nước ở suối Lưng Đồi','spring'],['bench',1,'Dựng bàn mộc'],['bay',1,'Tiếp tế cho bác Bảy','bay'],['rod',1,'Chế cần câu']],
     receiver:'bay', cost:{water:2,fruit:4,rope:2},
-    end:'“Mẹ cháu là người đóng cửa trạm đèn cuối cùng. Bác còn nợ bà ấy một chuyến đò.” Bảy mang lưới về trại.',
+    end:'“Mẹ cháu là người đóng cửa trạm đèn cuối cùng. Bác còn nợ bà ấy một chuyến đò.” Bảy mang lưới về trại. “Sáng mai, cháu ra bờ cát, bác sẽ chỉ cách đóng bến.”',
   },{
     name:'Con nước bạc', voice:'Bảy',
-    text:'Trên hòn phía đông vẫn có người. Đóng bến ở mé nước, may lại buồm. Cháu cứ kéo câu lúc phao vào vạch vàng. Bác lo phần lưới.',
+    text:'Trên hòn phía đông vẫn có người. Đóng bến trên cát sát biển. Câu 5 mẻ, nướng 4 phần cá rồi may buồm và đem nước đến bến. Cháu cứ kéo câu lúc phao vào vạch vàng. Bác lo phần lưới.',
     goals:[['pier',1,'Đóng bến sát bờ biển'],['catch',5,'Kéo trúng 5 mẻ cá','shoal'],['make:roast',4,'Nướng 4 phần cá'],['boat',1,'Lắp buồm và trữ lương ở bến','pier']],
     receiver:'pier', cost:{sail:1,meal:4,water:3}, flag:'boat',
     end:'Bảy chỉ về những vệt nước màu hổ phách. “Qua dải này là Hòn Mầm. Khi nào về, cứ tìm con thuyền ở mé tây.”',
   },{
     name:'Chum hạt giống', voice:'Bảy',
-    text:'Mai chèo đi cứu vườn giống trước bão. Cháu mang vài vị thuốc sang Hòn Mầm đi. Qua bến nhớ cầm lao phòng thân.',
-    goals:[['spear',1,'Vót lao tre'],['mai',1,'Vượt biển và đón Mai','mai'],['tank',1,'Đặt bể hứng nước'],['plot',2,'Lập hai luống rau']],
+    text:'Mai đang cứu vườn giống ở giữa Hòn Mầm. Cháu mang 4 lá thuốc, 2 vải và 3 dừa đến cho cô ấy. Thiếu vải thì hái bông trên đảo để dệt. Nhớ chế lao tre phòng thân.',
+    goals:[['spear',1,'Chế lao tre ở bàn mộc'],['mai',1,'Vượt biển và đón Mai','mai'],['tank',1,'Đặt bể hứng nước'],['plot',2,'Lập hai luống rau']],
     receiver:'mai',cost:{herb:4,cloth:2,coco:3},
     end:'Mai mở chiếc chum men nâu. Trong đó có cả túi hạt và cuốn sổ của người giữ đèn, ướt mất nửa đầu.',
   },{

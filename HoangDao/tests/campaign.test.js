@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { WORKS, finishWork } from '../src/projects.js';
 import { launch, VOYAGES } from '../src/sea.js';
+import { focusStep, seaStep } from '../src/guide.js';
 import { Game, amount } from '../src/game.js';
 import { DAY, BUILD, TOOLS, RECIPES, CONTRACTS, UPGRADES, STORY } from '../src/data.js';
 import { START, ISLANDS, dist, island, shore } from '../src/world.js';
@@ -55,9 +56,12 @@ function route(full,continuous=false) {
   }
   const near=(arr,filter)=>arr.filter(o=>filter(o)&&g.visible(o)).sort((a,b)=>dist(a,g.p)-dist(b,g.p))[0];
   function gather(type) {
-    const o=near(g.world.nodes,n=>n.type===type&&island(n.x,n.y)===0);
+    const fallback={wood:'wood',rock:'stone',cotton:'fiber',palm:'coco',fruit:'fruit'}[type];
+    let o=near(g.world.nodes,n=>n.type===type&&island(n.x,n.y)===0);
+    if(!o&&fallback){if(on())go(START);o=g.supply(fallback);}
     if(!o)throw Error('no nodes for '+type+JSON.stringify([g.s.chapter,g.s.time,g.s.inv,g.world.nodes.filter(n=>n.type===type).length]));
     go(o);
+    if(g.pose?.strike)wait(.6);
     assert.ok(g.interact(o),'gather '+type);
     while(g.work)tick();
   }
@@ -232,6 +236,14 @@ function route(full,continuous=false) {
   ];
   for(let i=0;i<chapters.length;i++){
     assert.equal(g.s.chapter,i);
+    for(const step of [focusStep(g),seaStep(g)]){
+      assert.ok(step.label&&step.detail&&step.action,'missing guide at chapter '+(i+1));
+      if(step.target)assert.equal(island(step.target.x,step.target.y),on(),'route through local dock first');
+      if(step.action.startsWith('focus ')){
+        const key=step.action.slice(6);
+        assert.ok(BUILD[key]||TOOLS[key]||RECIPES[key]);
+      }
+    }
     const start=g.s.time;
     if(i>0)stores();
     if(g.stat('bay')&&i!==11)job('bay',i%3);
