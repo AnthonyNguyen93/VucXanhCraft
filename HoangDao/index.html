@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#103437">
+<title>Hoang Đảo · Ánh đèn cuối vịnh</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world" aria-label="Đảo Trăng"></canvas>
+<section id="title">
+  <div class="mist"></div>
+  <div id="titlebar"></div>
+  <div class="titlebox">
+    <div class="seal"><span></span><svg viewBox="0 0 72 46" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
+      <path d="M12 31q6-4 12 0t12 0 12 0 12 0M20 38q5-3 10 0t10 0 10 0M21 26a15 15 0 0 1 30 0M36 1v6M24 4l2 5m22-5-2 5M14 12l5 4m39-4-5 4M8 24h8m40 0h8"/>
+      <path d="M32 26 35 15 38 26Z" fill="currentColor"/></svg><span></span>
+    </div>
+    <h1>Hoang Đảo</h1>
+    <div class="subtitle">Ánh đèn cuối vịnh</div>
+    <div id="actions"></div>
+  </div>
+  <div id="version">HOANG ĐẢO &nbsp; / &nbsp; v1.0</div>
+</section>
+<div id="hud" hidden>
+  <div id="vitals" class="bar"></div>
+  <div id="climate" class="bar"></div>
+  <div id="top"></div>
+  <button id="task" data-do="panel journal"></button>
+  <div id="dock" class="bar"></div>
+  <div id="prompt"></div><div id="fish"></div>
+  <div id="touch"></div><div id="stick" hidden><i></i></div>
+</div>
+<div id="shade" hidden><section id="panel" role="dialog" aria-modal="true"></section></div>
+<div id="message" role="status" hidden></div>
+<input id="import" hidden type="file" accept=".json,application/json">
+<noscript>Hãy bật JavaScript để chơi Hoang Đảo.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

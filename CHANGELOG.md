@@ -1,3 +1,25 @@
+# Hoang Đảo v1.0 · 28/12/2026
+
+[Game một tệp](HoangDao/dist/Hoang-Dao-v1.html) · [Cách chơi](HoangDao/README.md) · [Kiểm thử](AUDIT_REPORT.md)
+
+## Thêm trên nhánh feat/hoang-dao-v1
+
+- Game sinh tồn tiếng Việt trong `HoangDao/` dùng Canvas 2D, góc nhìn từ trên xuống, tranh WebP, hoạt ảnh nhân vật, biển, ánh lửa, mưa bão và hiệu ứng Web Audio. Hỗ trợ bàn phím, chuột và cảm ứng.
+- An theo dấu mẹ qua 15 chương, 58 mục tiêu và 4 mật mã. Bác Bảy và Mai mở thêm công việc. Có 12 lá thư, 8 đơn hàng, hai kết truyện và chế độ chơi tiếp.
+- Ba đảo, 610 điểm tài nguyên tái sinh, 94 động vật trên bản đồ, lợn rừng có đòn lao báo trước, săn, né, câu cá, trồng rau, tưới, nấu ăn, khai mỏ và luyện đồng.
+- 11 dụng cụ, 13 công thức, 13 loại công trình, nhà nâng hai lần, sửa sau bão, di chuyển công trình, 15 điểm phục hồi và 8 mẫu trang trí. Mỗi điểm phục hồi tạo hàng hóa riêng.
+- 12 hải trình tự lái có gió, rạn ngầm, phao, thùng sửa tàu, phần thưởng và kỷ lục. Có thể nạp lại giữa chuyến.
+- Lưu cục bộ riêng, bản dự phòng, xuất và nhập JSON. Bản HTML tự chứa, công cụ đóng gói và bộ kiểm thử đi kèm.
+
+## Sửa qua các lượt thử
+
+- Sửa thời gian và sản lượng thu hoạch, kiểm tra điều kiện xây, thứ tự giao linh kiện và lựa chọn công trình hư trong bão.
+- Bổ sung quặng ở mỏ đầu, ưu tiên dùng khẩu phần dư và thêm tìm vật liệu từ công thức. Bố trí luống sát nhau hơn, tự tìm đất gần An, tránh chọn nhầm cây khi về nhà ngủ.
+- Chỉnh khung tranh dọc, độ sáng buổi sớm, lớp vẽ nhân vật trước nhà, đường nối mặt biển và dấu chỉ đường sau kết truyện. Kiểm tra trạng thái bản lưu trước khi cho phép thay ván.
+- Giữ nguyên các thư mục trò chơi cũ, luồng phát hành Pages và các khóa lưu trước đây.
+
+---
+
 # Nhật ký thay đổi Vực Xanh 3D
 
 [Chơi trên Web](https://anthonynguyen93.github.io/VucXanhCraft/) · [Cách chơi](VucXanh/README.md) · [Báo cáo kiểm thử](AUDIT_REPORT.md) · [Bàn giao](HANDOFF.md)

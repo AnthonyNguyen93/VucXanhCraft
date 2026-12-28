@@ -1,3 +1,15 @@
+# Hoang Đảo · Ánh đèn cuối vịnh
+
+**[Tải game v1](https://github.com/AnthonyNguyen93/VucXanhCraft/raw/refs/heads/feat/hoang-dao-v1/HoangDao/dist/Hoang-Dao-v1.html)** · [Cách chơi](HoangDao/README.md) · [Kiểm thử](AUDIT_REPORT.md) · [Bàn giao](HANDOFF.md) · [Thay đổi](CHANGELOG.md)
+
+Trên nhánh `feat/hoang-dao-v1`, [HoangDao/](HoangDao/) là trò sinh tồn nhìn từ trên xuống. Cùng An dựng lại xóm chài, đưa thuyền qua các rạn đá và tìm mẹ trên tuyến sơ tán cuối cùng. Mở tệp HTML đã tải trong trình duyệt hiện đại hoặc chạy `node server.mjs` rồi vào [Hoang Đảo trên máy](http://127.0.0.1:4173/HoangDao/index.html).
+
+![Bãi Trăng trong Hoang Đảo](HoangDao/docs/bai-trang.webp)
+
+Các phần tiếp theo dành cho những trò chơi trước của kho. Bản Vực Xanh 3D đang phát hành vẫn ở GitHub Pages.
+
+---
+
 # Vực Xanh 3D
 
 [**Chơi ngay trên GitHub Pages**](https://anthonynguyen93.github.io/VucXanhCraft/) · [Hướng dẫn tiếng Việt](VucXanh/README.md) · [Nhật ký](CHANGELOG.md) · [Kiểm thử](AUDIT_REPORT.md) · [Bàn giao](HANDOFF.md)

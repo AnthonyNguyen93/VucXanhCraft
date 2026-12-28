@@ -1,3 +1,32 @@
+# Bàn giao Hoang Đảo v1 · 28/12/2026
+
+**Nhánh làm việc** `feat/hoang-dao-v1`, tách từ `main` ở [118bc4d](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/118bc4dcedd845793c0a88a399cef9f753f91a60). Kho `AnthonyNguyen93/Game-Promts` hiện mang tên `AnthonyNguyen93/VucXanhCraft`. Game mới độc lập trong [HoangDao/](HoangDao/). Giữ `main` và `gh-pages` cho bản Vực Xanh hiện hành. Trên máy khác, dùng `git fetch origin` rồi `git switch feat/hoang-dao-v1` để tiếp tục.
+
+[**Bản HTML tự chứa**](HoangDao/dist/Hoang-Dao-v1.html) · [Hướng dẫn](HoangDao/README.md) · [Báo cáo kiểm tra](AUDIT_REPORT.md) · [Nhật ký](CHANGELOG.md)
+
+## Nội dung đã bàn giao
+
+- Trò sinh tồn Canvas 2D góc nhìn từ trên xuống, dành cho trình duyệt máy tính và điều khiển cảm ứng. Màn đầu dùng tranh vịnh biển. Sáu ảnh WebP gồm bìa, bộ cây, nhân vật và thú, công trình, vật phẩm và bộ đi biển. Dùng Noto Sans trong kho, hiệu ứng âm thanh tổng hợp tại máy.
+- An dựng lại làng và tìm mẹ trong 15 chương. Có 58 mục tiêu, 3 đảo, Bảy và Mai, săn, trồng trọt, nấu ăn, chế tạo, nâng nhà, phân công dân làng, 12 hải trình, 15 điểm khôi phục, 8 đơn hàng, 12 lá thư và hai kết truyện. Đã cho phép tiếp tục xây làng sau khi thắp đèn.
+- Vào game từ tệp tải về hoặc chạy `node server.mjs` ở gốc và mở [bản phát triển](http://127.0.0.1:4173/HoangDao/index.html). Thư mục `dist/` có bản đóng gói đồng bộ. Gốc `/` của máy chủ vẫn là game đời trước.
+- Chuyển máy bằng menu → Xuất bản lưu → Mở tệp lưu. Mỗi trình duyệt dùng một ván chính và bản dự phòng. Mã lưu `hoang_dao_v1` độc lập với cả ba trò cũ.
+
+## Tiếp tục công việc
+
+Luật thuần ở `src/game.js`. Bản đồ ở `src/world.js`. Nội dung ở `src/data.js`, `src/projects.js` và `src/sea.js`. Tách vẽ, UI và đầu vào trong `src/render.js`, `src/ui.js` và `src/main.js`. Chỉnh trong `HoangDao/`. Khi thêm module, cập nhật thứ tự trong `tools/pack.mjs`. Giữ nguyên ID và thứ tự điểm tài nguyên, động vật, công trình, thư và tuyến biển hoặc viết chuyển đổi bản lưu.
+
+```sh
+node HoangDao/tools/pack.mjs HoangDao/dist/Hoang-Dao-v1.html
+node --test HoangDao/tests/*.test.js
+node HoangDao/tools/check-browser.mjs
+```
+
+Lần cuối đạt 18/18, gồm hai kết truyện và một lượt chơi liên tục 7.446 giây mô phỏng. Chromium 1440 × 900 và 390 × 844 đều vượt qua thử nhập, xuất, nạp lại và chơi từ đầu. Đã thử chuyển chương, lái thuyền và chọn kết truyện bằng các trạng thái từ tuyến kiểm tra. Game cũ đạt 6/6, 4/4 và 34/34. Xem báo cáo để phân biệt thời gian mô phỏng, thời gian chủ động và số đo trình duyệt.
+
+**Việc đáng thử tiếp**. Đo thời lượng khi người chơi mới tự khám phá, kiểm tra thiết bị thật và thao tác mở tệp cục bộ trên Windows. Cân nhắc tìm đường vòng theo bờ cho thao tác chạm xa. Hiện bấm đất đi thẳng và dừng ở mép biển. Mở thêm đảo bằng tuyến bến riêng sau khi đã có kiểm thử chuyển đổi bản lưu. Tài liệu phía dưới lưu lại lịch sử của Vực Xanh.
+
+---
+
 # Bàn giao Vực Xanh 3D · 28/12/2026
 
 [Chơi trên GitHub Pages](https://anthonynguyen93.github.io/VucXanhCraft/) · [Hướng dẫn và cách xuất](VucXanh/README.md) · [Số đo, cách thử và giới hạn](AUDIT_REPORT.md) · [Nhật ký](CHANGELOG.md)

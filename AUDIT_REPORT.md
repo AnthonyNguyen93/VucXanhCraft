@@ -1,3 +1,68 @@
+# Hoang Đảo v1.0 · 28/12/2026
+
+Phạm vi gồm toàn bộ trò chơi mới trong [HoangDao](HoangDao/) trên nhánh `feat/hoang-dao-v1` từ `118bc4d`. Bản chơi là [một tệp HTML](HoangDao/dist/Hoang-Dao-v1.html) dài 2.813.580 byte, gồm cả 6 ảnh WebP, 2 phông, giấy phép và mã nguồn. Có thể tái tạo bằng Node.js. SHA-256 của tệp là `262e1a2ba3ae326ad434d7f0059eab79716e5d93697e91fbb539a14cca4e528c`.
+
+## Kết luận
+
+18/18 bài Node.js đạt. Ba tuyến đều từ ván mới, qua đủ 15 chương, thu thập và trả đúng nguyên liệu, nạp lại ở mỗi chương, không phải cứu về trại. Hai tuyến đầy đủ làm cả 8 đơn hàng, tìm 12 thư, khôi phục 15 địa điểm, hoàn thành 12 chuyến tự lái và nạp lại giữa các chuyến. Một tuyến chọn ra khơi cùng mẹ, hai tuyến kia ở lại giữ đèn.
+
+| Tuyến | Thời gian mô phỏng thực sự chạy | Đi bộ | Thu hoạch, câu | Đi biển | Phần còn lại | Công trình |
+|---|---:|---:|---:|---:|---:|---:|
+| Theo nhịp ngày đêm, làm việc phụ | 7.200 s | 1.287 s | 283 s | 1.600 s | 4.030 s | 17 |
+| Đi thẳng cốt truyện, ngủ sớm | 1.276 s | 690 s | 295 s | 0 s | 290 s | 17 |
+| Sinh tồn liên tục và mở rộng xóm | 7.446 s | 4.301 s | 1.245 s | 1.694 s | 206 s | 25 |
+
+**Ý nghĩa mốc hai giờ**. Bộ điều khiển thử gửi lệnh từng 0,1 giây trong mô phỏng tăng tốc. Ở lượt thứ ba, nó sử dụng các khoảng trống trong ngày để tiếp tục đánh cá, săn, đổi hàng, lấy tài nguyên, trang trí và chơi lại một số chuyến. Tổng ba cột hoạt động là 7.240 giây. Lượt này thực hiện 373 lần thu hoạch tài nguyên. Phần còn lại gồm chờ cây, các nhịp đứng yên và thao tác xen kẽ. Các thời lượng làm tròn đến giây.
+
+Đây là bằng chứng cho khả năng duy trì một ván hơn hai giờ với các vòng chơi lặp lại. Chưa có phép đo hai giờ chơi tay hoặc thời lượng trung vị của người chơi mới. Tuyến đi nhanh biết sẵn đường và lời giải, không tính thời gian đọc, suy nghĩ và thao tác trong bảng. Một người chỉ đi cốt truyện và dùng ngủ sớm có thể hoàn thành nhanh hơn hai giờ đáng kể. Đi biển trong bảng tính riêng thời gian tự lái, di chuyển bằng bến vẫn có trong cả ba tuyến.
+
+## Kiểm tra trên Chromium
+
+Chromium 156 trên Linux, điều khiển Playwright bằng bàn phím, chuột và mô phỏng cảm ứng. Bản HTML được phục vụ riêng ở HTTP cục bộ. Máy chủ thử chỉ phục vụ một tài liệu. Sau khi nạp lại, cả hai kích thước đều có hai lần tải tài liệu, không có yêu cầu tài nguyên bên ngoài hay lỗi JavaScript trong lượt kiểm tra.
+
+| Vùng hiển thị | Đến lúc sẵn sàng đo ở màn hình đầu | Từ lệnh bắt đầu đến khung cảnh | Mẫu khung hình đầu |
+|---|---:|---:|---:|
+| Máy tính 1440 × 900 | 382 ms | 982 ms | 30 khung/giây |
+| Cảm ứng mô phỏng 390 × 844 | 676 ms | 1.152 ms | 64 khung/giây |
+
+Mẫu lấy trên lượt kiểm thử cuối, từ `performance.now()` đến khi có nút và phông sẵn sàng, sau đó bấm bắt đầu ngay và chờ HUD cùng một khung hoạt ảnh. Tốc độ là số lần gọi `requestAnimationFrame` trong 2,3 giây tại bãi đầu. Máy ảo, bộ nhớ đệm, kích thước cửa sổ và tải hệ thống đều ảnh hưởng. Các số này không dự báo hiệu năng trên điện thoại thật hoặc thời gian tải qua Internet.
+
+- Mở game, đóng hội thoại, chọn xác tàu, nhặt đá, chế rìu, chặt dừa, mở hải đồ, xuất JSON, từ chối JSON hỏng, nhập tệp tốt, tải lại và tiếp tục. Trên máy tính thử thêm bông, mái trú, chỉ đường từ vật liệu và bảng khôi phục.
+- Nạp trạng thái sinh từ tuyến tự chơi. Tại ngày 1 dùng E ở mái trú, ngủ sang chương 2. Gần cuối truyện dùng E tại tháp, chọn ở lại, tải lại và xác nhận trạng thái chơi tự do. Lượt thử ở bến có tự lái, lưu giữa chuyến, tải lại và quay về bến.
+- Ảnh thực tế [Bãi Trăng](HoangDao/docs/bai-trang.webp) và [ngoài khơi](HoangDao/docs/hai-trinh.webp). Kiểm tra màn dọc, tranh bìa, bảng chế đồ, bản đồ, nhà và thú, độ sáng bình minh, lớp vẽ vật thể và đường ghép mặt biển.
+- Chính sách Chromium của máy kiểm thử chặn điều hướng `file://`. Tệp duy nhất đã qua HTTP cục bộ. Chưa xác thực thao tác nhấp đúp trên Windows, Safari, thiết bị cảm ứng vật lý hoặc chất lượng âm thanh trên loa ngoài.
+
+## Lỗi đã xử lý
+
+| Hiện tượng | Sửa và kiểm chứng |
+|---|---|
+| Nhặt cành mất hàng chục giây, sản lượng sai | Đọc đúng cột thời gian và vật phẩm. Thử ngắt, nhặt lại, ngăn thu hai lần và tái sinh. |
+| Đủ nguyên liệu vẫn không dựng được nhà | Đọc đúng điều kiện mở khóa. Thử xây, nâng nhà, dời và kiểm tra không trừ tiền lần hai. |
+| Hết đất gần trại khi đặt vườn thứ tư | Cho phép bố trí luống gần nhau, tìm vị trí hợp lệ tự động và mở rộng khu xây. Lượt dài đạt 25 công trình. |
+| Khôi phục kho mỏ sớm làm cạn quặng đảo chính | Thêm các vỉa cách nhau tại Vách Đỏ. Thử lại trước khi mở Hòn Mắt. |
+| Bão ngắt đường về và làm gián đoạn dệt vải | Chọn nhóm công trình có thể sửa an toàn. Kiểm tra bến và bàn mộc vẫn dùng được. |
+| Giao dây đồng bị chặn bởi nhiệm vụ phía sau | Chỉ kiểm tra điều kiện đứng trước bước giao. Chạy qua chương 13 đến cả hai kết truyện. |
+| Ăn nhanh dùng mất khẩu phần định giao | Ưu tiên đồ dư so với đơn hiện tại. Có bài thử riêng cho bữa ăn ở bến. |
+| E ở nhà lại hái bông | Ưu tiên mục tiêu trong tầm gần. Có bài hồi quy tại đúng tọa độ và kiểm tra lại trên Chromium. |
+| Hình dọc cắt An, bình minh tối, nhà che người, biển có ô ghép | Chỉnh tiêu điểm ảnh, ánh sáng, thứ tự vẽ và kết cấu nước. Đã chụp lại màn hình. |
+| Bản lưu có thể sai tọa độ, thiếu công trình hoặc sai chỉ số hành trình | Kiểm tra dữ liệu trước khi nhận, lưu dự phòng và kiểm tra nạp lại từng chương. |
+
+## Tái hiện
+
+Chạy từ thư mục gốc, Node.js 24.22.3 trong lần kiểm tra này.
+
+```sh
+node HoangDao/tools/pack.mjs HoangDao/dist/Hoang-Dao-v1.html
+node --test HoangDao/tests/*.test.js
+node HoangDao/tools/check-browser.mjs
+```
+
+Lệnh cuối cần Chromium và Playwright Core trên máy kiểm tra. Cấu hình đường dẫn trong [hướng dẫn](HoangDao/README.md). Đặt `HOANG_CAPTURE` tới thư mục đã tạo ngoài kho để ghi bản lưu các ngày, `beacon.json` trước lựa chọn cuối và ảnh từ trình duyệt. Không cần các công cụ QA khi chơi.
+
+Kiểm tra tương thích với kho cũ đạt `npm test` 6/6, `game3d/tests/smoke_test.gd` 4/4 sau khi nhập tài nguyên, `VucXanh/tests/full_game_suite_test.gd` 34/34 với Godot 4.7.2. Các tệp trò chơi cũ và quy trình GitHub Pages giữ nguyên.
+
+---
+
 # Vực Xanh 3D · Chơi trọn tuyến ngày 28/12/2026
 
 [Chơi trên Web](https://anthonynguyen93.github.io/VucXanhCraft/) · [Hướng dẫn](VucXanh/README.md) · [Thay đổi](CHANGELOG.md) · [Bàn giao](HANDOFF.md) · [Đợt rà soát 23/12](https://github.com/AnthonyNguyen93/VucXanhCraft/blob/2b99dfa7c3de0b70d05ee4ac0517081af9eb96a0/AUDIT_REPORT.md)
