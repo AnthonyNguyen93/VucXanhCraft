@@ -12,7 +12,7 @@ Chỉ chép `HoangDao/dist/Hoang-Dao-v1.html` từ `9a018e4` vào `HoangDao/inde
 
 ## Chơi thử theo chỉ dẫn
 
-Dùng `node HoangDao/tools/play-to-mai.mjs` với Chrome và Playwright Core hoặc đẩy commit có `[story-pages]` trên nhánh Hoang Đảo để thử bản công khai. Lượt thử bắt đầu từ màn hình chính trên hồ sơ mới, dùng chữ trong nhật ký, chấm màu trên hải đồ, nút thao tác và phao câu. Không đọc trạng thái trong game hay nạp tệp lưu. Đã đối chiếu HTML với `11487bf` và thử luồng đầu tới dựng mái trú trên bản sao. Kiểm tra tiếp đường đi qua bến và nhiệm vụ của Mai.
+Dùng `node HoangDao/tools/play-to-mai.mjs` với Chrome và Playwright Core hoặc đẩy commit có `[story-pages]` trên nhánh Hoang Đảo để thử bản công khai. Lượt thử bắt đầu từ màn hình chính trên hồ sơ mới, dùng chữ trong nhật ký, chấm màu trên hải đồ, nút thao tác và phao câu. Không đọc trạng thái trong game hay nạp tệp lưu. Đã đối chiếu HTML với `11487bf` và thử luồng đầu tới dựng mái trú trên bản sao. Lượt online đầu dừng ở bước chỉ tới dừa vì công cụ đọc bản đồ mất dấu khi các nhãn chồng nhau. Đã bổ sung kiểm tra bằng dấu thoi trên màn hình và nút tương tác của nhật ký. Kiểm tra tiếp đường đi qua bến và nhiệm vụ của Mai.
 
 ## Nội dung đã bàn giao
 

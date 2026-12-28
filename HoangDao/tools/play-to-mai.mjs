@@ -37,12 +37,13 @@ async function readChart(){
     const {width:w,height:h}=c,p=c.getContext('2d').getImageData(0,0,w,h).data;
     const dot=(g,b)=>{
       const matches=i=>p[i]===255&&p[i+1]===g&&p[i+2]===b;
-      const found=[];
+      let best=0;const found=[];
       for(let i=0;i<p.length;i+=4){
         if(!matches(i))continue;
         let score=0;
         for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++)if(matches(i+4*(x+w*y)))score++;
-        if(score>=43)found.push([(i/4)%w,Math.floor(i/4/w)]);
+        if(score>best){found.length=0;best=score;}
+        if(score===best&&score>=14)found.push([(i/4)%w,Math.floor(i/4/w)]);
       }
       if(!found.length)return;
       return [0,1].map(d=>found.reduce((sum,v)=>sum+v[d],0)/found.length);
@@ -58,10 +59,23 @@ async function follow(){
   let distance;
   for(let i=0;i<14;i++){
     const delta=await readChart();
-    if(!delta)break;
+    if(i>3)console.log('Map delta:',delta?.map(Math.round));
+    if(!delta){
+      console.log('Map markers overlap, looking for the gold diamond in the world.');
+      await pause(200);
+      const diamond=await ui('#world').evaluate(c=>{
+        const {width:w,height:h}=c,p=c.getContext('2d').getImageData(0,0,w,h).data;
+        for(let i=0;i<p.length;i+=4){
+          if(p[i]===119&&p[i+1]===81&&p[i+2]===43&&p[i-32]===245&&p[i+32]===245)
+            return [i/4%w,Math.floor(i/4/w)];
+        }
+      });
+      if(diamond)await page.mouse.click(diamond[0],diamond[1]+78);
+      await pause(900);break;
+    }
     const [x,y]=delta;
     distance=Math.hypot(x,y);
-    if(distance<14)break;
+    if(distance<15&&i)break;
     const keys=[];
     if(Math.abs(x)>Math.abs(y)*.42)keys.push(x>0?'d':'a');
     if(Math.abs(y)>Math.abs(x)*.42)keys.push(y>0?'s':'w');
@@ -71,8 +85,14 @@ async function follow(){
     await pause(Math.min(2250,Math.max(100,(distance-9)*24)));
     for(const k of keys)await page.keyboard.up(k);
     await page.keyboard.up('Shift');
-    await pause(165);
+    await pause(170);
     if(await open())break;
+    if(distance<65){
+      await key('j');
+      const next=await ui('#panel .hint button').innerText();
+      await close();
+      if(!/Chỉ đường|Tìm bãi đóng bến/.test(next))break;
+    }
   }
 }
 async function fish(){
@@ -127,7 +147,7 @@ async function play(){
         await button('Đặt tự động',ui('#prompt')).click();
       }else{
         await button('Chế tạo',card).click();
-        if(await open()&&await panel.locator('h2').first().innerText()===title)await close();
+        if(await open()&&(await panel.locator('h2').first().innerText())===title)await close();
       }
     }else if(await button('Ngủ đến sáng').isVisible()){
       await button('Ngủ đến sáng').click();
