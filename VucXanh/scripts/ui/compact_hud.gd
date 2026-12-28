@@ -317,7 +317,9 @@ func apply_state(st: Dictionary) -> void:
 		var bearing := fposmod(rad_to_deg(atan2(offset.x, -offset.y)), 360.0)
 		var turn := wrapf(bearing - yaw, -180.0, 180.0)
 		var arrow := "↑" if absf(turn) < 12.0 else ("←" if turn < 0.0 else "→")
-		markers.append("%s %s %d m" % [arrow, marker["name"], roundi(offset.length())])
+		var cooldown := ceili(float(marker.get("cooldown", 0.0)))
+		var wait := " (chờ %ds)" % cooldown if cooldown > 0 else ""
+		markers.append("%s %s %d m%s" % [arrow, marker["name"], roundi(offset.length()), wait])
 	_waypoint_label.text = "   ·   ".join(markers)
 	_waypoint_label.visible = not markers.is_empty()
 	var objective := String(st.get("objective_text", ""))
@@ -352,7 +354,7 @@ func apply_state(st: Dictionary) -> void:
 		if st.get("look_fallback", false) and not st.get("build_cursor", false):
 			_build_controls.text = "Kéo chuột phải: nhìn · Cuộn: chọn · [T] Con trỏ · [R] Xoay · Chuột trái: đặt"
 	if st.get("piloting", false):
-		_prompt_label.text = "[W/S] Tiến/lùi · [A/D] Lái · [K] Hàng · [E] Rời tay lái"
+		_prompt_label.text = "[W/S] Tiến/lùi · [A/D] Lái · [K] Kho · [E] Rời"
 		_prompt_panel.visible = true
 	_objective_panel.visible = not b_active and not _objective_label.text.is_empty()
 	if b_active:
@@ -438,7 +440,10 @@ func apply_state(st: Dictionary) -> void:
 		_alert_label.text = "▲ Sắp tới vùng chặn 42 m · Chưa có Đồ chịu áp suất sâu thì không xuống sâu hơn được."
 	elif submerged and (critical_air or time_at_depth <= maxf(22.0, time_to_surface + 12.0)):
 		_alert_panel.visible = true
-		_alert_label.text = "▲ O2 THẤP · [Space] Trồi lên hoặc tới mốc Bọt khí O2 trên la bàn. Ra khỏi khoang trước khi trồi."
+		if bool(st.get("in_cave", false)):
+			_alert_label.text = "▲ O2 THẤP · Theo lối cũ về Tây, qua cửa hang rồi trồi lên [Space]."
+		else:
+			_alert_label.text = "▲ O2 THẤP · [Space] Trồi lên hoặc tới mốc Bọt khí O2 trên la bàn. Ra khỏi khoang trước khi trồi."
 	elif hp <= 25.0 or hu <= 15.0 or (th <= 15.0 and not low_w):
 		_alert_panel.visible = true
 		if hp <= 25.0:

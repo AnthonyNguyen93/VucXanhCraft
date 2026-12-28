@@ -35,6 +35,8 @@ func _run() -> void:
 
 	var crate_wood := 0
 	var crate_iron := 0
+	var crate_rubber := 0
+	var haul_kg := 0.0
 	var old_wood := 0
 	for key: String in exp.deposits.keys():
 		var node := exp.deposits[key] as HarvestNode
@@ -42,12 +44,15 @@ func _run() -> void:
 			_check(node.tier == 1, "Salvage crate %s is tier 1 (stone axe)" % key)
 			crate_wood += int(node.yield_items.get("hardwood", 0))
 			crate_iron += int(node.yield_items.get("iron_scrap", 0))
+			crate_rubber += int(node.yield_items.get("rubber", 0))
+			for id: String in node.yield_items:
+				haul_kg += float(GameConfig.ITEMS[id].weight_kg) * float(node.yield_items[id])
 		if key.begins_with("ironwood_"):
 			_check(node.tier == 2, "Ironwood %s is tier 2 (needs iron axe)" % key)
 			old_wood += int(node.yield_items.get("hardwood", 0))
 	_check(crate_wood == 15 and crate_iron == 15, "NE salvage crates hold 15 hardwood + 15 iron (got %d + %d)" % [crate_wood, crate_iron])
 	_check(old_wood == 25, "NE ironwood holds 25 hardwood (got %d)" % old_wood)
-	var haul_kg := crate_wood * 0.7 + crate_iron * 0.9
+	_check(crate_rubber == 5 and is_equal_approx(haul_kg, 28.5), "NE crates include 5 rubber and weigh 28.5 kg with resin")
 	_check(haul_kg > GameConfig.MAX_BAG_WEIGHT_KG_BASE, "Full NE crate haul is %.1f kg, over the %.0f kg base bag (raft cargo needed)" % [haul_kg, GameConfig.MAX_BAG_WEIGHT_KG_BASE])
 	_check(GameConfig.RAFT_SLOT_COUNT == 8, "Raft cargo has 8 slots for the island haul")
 

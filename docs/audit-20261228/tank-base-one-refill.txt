@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BUILD foundation (-9.6, 0.544405, 4.8) Sẵn sàng đặt [Click] · [R] Xoay
+12.08s starter haul | tank 120.0/120 + breath 28.0 | 0.0m | 18.5kg | HP 100.0 | food 87.6 water 83.4
+BUILD campfire (-15.58316, 1.496079, 3.678429) Sẵn sàng đặt [Click] · [R] Xoay
+26.45s camp | tank 120.0/120 + breath 28.0 | 0.0m | 0.0kg | HP 100.0 | food 87.2 water 82.7
+43.27s rescue | tank 110.8/120 + breath 28.0 | 0.0m | 14.9kg | HP 100.0 | food 86.6 water 81.9
+BUILD workbench (-13.4992, 0.95753, 4.042865) Sẵn sàng đặt [Click] · [R] Xoay
+BUILD air_pump (-11.2037, 0.635533, 2.800089) Sẵn sàng đặt [Click] · [R] Xoay
+100.97s coastal wreck + reef | tank 91.9/120 + breath 28.0 | 0.0m | 11.7kg | HP 100.0 | food 84.8 water 79.2
+207.32s salvage | tank 120.0/120 + breath 28.0 | 0.0m | 11.4kg | HP 100.0 | food 81.4 water 74.0
+395.87s upgrades | tank 120.0/120 + breath 28.0 | 0.0m | 0.0kg | HP 100.0 | food 75.3 water 96.4
+436.85s north exit | tank 87.1/120 + breath 28.0 | 0.0m | 3.6kg | HP 100.0 | food 74.0 water 94.4
+BUILD research (-15.53869, 1.675179, 0.38607) Sẵn sàng đặt [Click] · [R] Xoay
+Remaining rubber: 5
+Bọt khí O2 · Thêm khoảng 5.5 giây ở độ sâu và tốc độ hiện tại.
+503.70s core | tank 106.4/120 + breath 28.0 | 55.0m | 2.5kg | HP 100.0 | food 71.9 water 91.2
+533.70s after search delay | tank 2.1/120 + breath 28.0 | 55.0m | 3.0kg | HP 100.0 | food 70.9 water 89.8
+Cave refills: 1
+Minimum total oxygen: 0.28
+545.78s out of cave | tank 0.0/120 + breath 14.1 | 0.0m | 3.0kg | HP 100.0 | food 70.5 water 89.2
+575.10s victory | tank 0.0/120 + breath 28.0 | 0.0m | 2.8kg | HP 100.0 | food 69.6 water 87.8
+ARCHIPELAGO_ROUTE_SUMMARY: passed=124 failed=0 min_hp=100.0 max_depth=55.04 peak_kg=18.5

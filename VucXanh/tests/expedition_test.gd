@@ -70,10 +70,18 @@ func _run() -> void:
 	diver.global_position = world._dock_raft.position
 	var raft_marker := world._dock_raft.get_node("sail_raft") as ExpeditionMarker
 	_check(diver._interact_expedition(raft_marker) and exp.piloting, "Boarding attaches the player to the raft")
+	var raft := world._dock_raft
+	_check(is_zero_approx(diver.pitch) and is_zero_approx(angle_difference(diver.rotation.y, raft.rotation.y)), "Boarding levels the view along the bow")
+	_check(raft.to_local(diver.position).x > 0.39, "Helm is clear of the sail's widest point")
 	var before := world._dock_raft.position
 	for i in 84:
 		exp.sail(1.0 / 60.0, Vector2(0.0, -1.0), diver)
 	_check(world._dock_raft.position.distance_to(before) > 3.0 and diver.global_position.distance_to(world._dock_raft.position) < 2.0, "Sailing moves the player and hull within the water")
+	diver._rotate_look(Vector2(0.3, 0.1) / diver.mouse_sensitivity)
+	var heading := raft.rotation.y
+	var look_offset := angle_difference(heading, diver.rotation.y)
+	exp.sail(0.1, Vector2.RIGHT, diver)
+	_check(absf(angle_difference(heading, raft.rotation.y)) > 0.1 and is_equal_approx(look_offset, angle_difference(raft.rotation.y, diver.rotation.y)), "Turning the hull preserves the player's independent look angle")
 	for target in [Vector2(171, -20), GameConfig.NORTHEAST_ISLAND, Vector2(282, -103), Vector2(260, 190), GameConfig.SOUTH_ISLAND]:
 		var short := Vector2(world._dock_raft.position.x, world._dock_raft.position.z)
 		var direction: Vector2 = target - short
@@ -113,6 +121,8 @@ func _run() -> void:
 	_aim(diver, blueprint.position + Vector3(0.0, -0.9, 1.7), blueprint.position)
 	await physics_frame
 	_check(diver.try_interact_targeted() and exp.charts.has("pressure_blueprint"), "Pressure suit plans are reachable inside the freighter")
+	diver._update_look_ray()
+	_check("[J]" in diver.current_prompt and not "Lấy" in diver.current_prompt, "Collected plans point to the journal")
 	var exit_hatch := exp.return_hatch
 	_aim(diver, exit_hatch.to_global(Vector3(0, -1.38, 1.8)), exit_hatch.global_position)
 	await physics_frame

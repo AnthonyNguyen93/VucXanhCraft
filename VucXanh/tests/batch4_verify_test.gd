@@ -109,7 +109,10 @@ func _run() -> void:
 	diver.unlocked_gear["thermal_cutter"] = true
 	var freighter_obj: Dictionary = diver._expedition_objective()
 	var freighter_text := String(freighter_obj.get("text", ""))
-	_check(String(freighter_obj.get("target", "")) == "Tàu Hàng" and Vector2(freighter_obj.get("destination", Vector2.ZERO)).distance_to(Vector2(131.0, 23.0)) < 1.0, "Freighter objective compass points at the cargo ship (131, 23)")
+	var ship_entry: Vector2 = freighter_obj.destination
+	_check(freighter_obj.target == "Tàu Hàng" and ship_entry.distance_to(Vector2(127, 33.3)) < 0.4, "Compass points just outside the south door")
+	_check(_clear_descent(world, ship_entry, 33), "No collapsed deck over the freighter approach")
+	_check(not _clear_descent(world, ExpeditionWorld.SITES["freighter"], 33), "The ship centre is covered by a deck")
 	_check(freighter_text.contains("[5]") and freighter_text.contains("2,2"), "Freighter objective names cutter slot [5] and the 2.2 s hold")
 	_check(freighter_text.contains("chốt phía Bắc") and freighter_text.contains("Bọt khí"), "Freighter objective names the north escape latch and the reef vent")
 	exp.charts["pressure_blueprint"] = true
@@ -121,13 +124,25 @@ func _run() -> void:
 	diver.unlocked_gear["deep_suit"] = true
 	var cave_obj: Dictionary = diver._expedition_objective()
 	var cave_text := String(cave_obj.get("text", ""))
-	_check(String(cave_obj.get("target", "")) == "Hang Ngầm" and Vector2(cave_obj.get("destination", Vector2.ZERO)).distance_to(Vector2(169.0, 45.0)) < 1.0, "Cave objective compass points at the cave entrance (169, 45)")
-	_check(cave_text.contains("55") and cave_text.contains("70"), "Cave objective warns the depth (~55 m) and the ~70 s air budget")
+	var cave_entry: Vector2 = cave_obj.destination
+	_check(cave_obj.target == "Hang Ngầm" and cave_entry.distance_to(Vector2(156, 48)) < 0.4, "Compass points outside the west cave mouth")
+	_check(_clear_descent(world, cave_entry, 50), "No ceiling above the cave approach")
+	_check(not _clear_descent(world, ExpeditionWorld.SITES["cave"], 50), "The cave centre is covered by rock")
+	_check(cave_text.contains("55") and cave_text.contains("42 giây"), "Full base tank and lungs give 42 s at 55 m")
+	diver.survival.set_tank_capacity(GameConfig.TANK_AIR_MK2_SECONDS)
+	_check("71 giây" in diver._expedition_objective().text, "Full mk2 tank and lungs give 71 s at 55 m")
+	diver.unlocked_gear["trim_ballast"] = true
+	_check("83 giây" in diver._expedition_objective().text, "Trim ballast extends that to 83 s")
 	_check(cave_text.contains("nhánh phải") and cave_text.contains("không bắt buộc"), "Cave objective names the right branch for the core and says Titan/crystal are optional")
 
 	SaveManager.cleanup_test_run("batch4_suite")
 	print("BATCH4_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+func _clear_descent(world: IslandReefWorld, p: Vector2, depth: float) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(Vector3(p.x, 0, p.y), Vector3(p.x, -depth, p.y), 1)
+	return world.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _check(ok: bool, message: String) -> void:

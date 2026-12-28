@@ -214,10 +214,8 @@ func step_world_simulation(sim_dt: float, diver: FirstPersonDiver) -> void:
 	if diver.is_submerged and _vent_refill_cooldown <= 0.0:
 		var offset := eye - _vent_source
 		if Vector2(offset.x, offset.z).length() < 0.88 and offset.y >= 0.25 and offset.y < 2.5:
-			if diver.survival.receive_vent_air(24.0):
+			if diver.take_vent_air(24.0):
 				_vent_refill_cooldown = 32.0
-				diver.status_toast.emit("Bọt khí đã nạp thêm khí · Cột bọt cần hồi lại.")
-				diver.sound_cue.emit("surface")
 
 
 func _setup_sky_and_sun() -> void:

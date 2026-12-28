@@ -1,3 +1,63 @@
+# Bàn giao Vực Xanh 3D · 28/12/2026
+
+[Chơi trên GitHub Pages](https://anthonynguyen93.github.io/VucXanhCraft/) · [Hướng dẫn và cách xuất](VucXanh/README.md) · [Số đo, cách thử và giới hạn](AUDIT_REPORT.md) · [Nhật ký](CHANGELOG.md)
+
+## Trạng thái
+
+Đã đi từ Chơi mới đến sửa tháp với bình lớn và bình cơ bản. Thử thêm một ván bình cơ bản bỏ lỡ lần nạp khí lúc về, mức oxy thấp nhất chỉ còn 0,28 đơn vị. Mỗi lượt đều tự kiếm nguyên liệu, mở hai cửa Tàu Hàng, lấy lõi trong hang, đưa về đảo, nhận đủ bảy phần thưởng và chuyển sang chơi tự do. Không nạp tệp có sẵn. Các lượt chơi dùng điều khiển theo kịch bản trong Godot. Người tự khám phá sẽ mất thời gian khác.
+
+Kho [AnthonyNguyen93/VucXanhCraft](https://github.com/AnthonyNguyen93/VucXanhCraft) trước đây mang tên `AnthonyNguyen93/Game-Promts`. Nhánh công việc `feat/vucxanh-visual-playtest` được cập nhật từ `main` tại `2b99dfa` sau PR #11. Mốc Web trước đợt này là `b52e353`.
+
+## Chạy và tái hiện
+
+Dự án nằm trong `VucXanh/`. Godot `4.7.2.stable.official.ed1daf0bf`, GDScript, desktop Forward Plus, Web GL Compatibility không luồng. Từ thư mục gốc dùng `godot --path VucXanh` để chơi. Bản 3D đời đầu ở `game3d/` và trò chơi 2D ở gốc hoạt động độc lập.
+
+```sh
+godot --headless --path VucXanh --import
+godot --headless --path VucXanh --fixed-fps 15 --script res://tests/archipelago_route_test.gd
+godot --headless --path VucXanh --fixed-fps 15 --script res://tests/archipelago_route_test.gd -- --base-tank
+godot --headless --path VucXanh --fixed-fps 15 --script res://tests/archipelago_route_test.gd -- --base-tank --miss-return-vent
+```
+
+[Bài chơi trọn tuyến](VucXanh/tests/archipelago_route_test.gd) dùng thư mục `user://tests/archipelago_route_<pid>/`. Khi lỗi, tìm dòng `[FAIL]` để xem hành động, vị trí và lời nhắc. Kiểm tra vật cản, tầm ngắm và nguyên liệu trước khi thay đường bơi. Nếu dời địa hình, chạy lại cả phép dò đường thẳng đứng trong `batch4_verify_test.gd` và lượt đi đủ hai chiều.
+
+### Kết quả đáng chú ý
+
+| Chặng | Điều cần lưu ý |
+| --- | --- |
+| Bờ và cứu hộ | Túi đạt 18,5/20 kg ngay trước khi chế dụng cụ. Dùng rương cạnh chòi trước chuyến cứu hộ 14,9 kg. |
+| Hai đảo | Thùng cấp 1 trên Đảo Đông Bắc có thêm 1 cao su, nặng 5,7 kg mỗi thùng kể cả vật tư khác. Có thể phá bằng rìu đá. Thùng tự hồi sau 180 giây mô phỏng. |
+| Tàu Hàng | Mốc lặn ngoài cửa Nam, sâu khoảng 33 m. Bơi qua khoang lấy pin, linh kiện và bản vẽ. Chốt Bắc chỉ mở từ trong. Bình lớn còn 187,1/220 sau khi nổi. |
+| Hang Ngầm | Lặn đến 50 m ngoài cửa Tây rồi bơi về Đông theo nhánh phải. Đặt phao bằng G. Ở bệ lõi sâu 55 m, dừng 30 giây rồi trở lại qua cột khí. Lúc nổi, bình lớn còn 90,4/220 và bình cơ bản đã cạn. |
+| Tháp | Để lõi trong túi rồi bấm E tại trạm đồi Tây. Kiểm tra màn thắng và các cờ thưởng trong tệp tự lưu. |
+
+### Mã cần giữ đồng bộ
+
+- [Thế giới quần đảo](VucXanh/scripts/world/expedition_world.gd) giữ `SITES` cho tâm địa hình và ô khám phá. `approach()` đặt mốc lặn ngoài vật cản. Bản đồ và la bàn dùng chung `knows_site()` cùng vị trí tiếp cận. Tia ngắm chỉ được chuyển từ mạn hoặc sàn của chính bè về tay lái khi người chơi ở sát bè gần mặt nước.
+- Người lái đứng lệch khỏi buồm. Lúc lên bè, đặt hướng nhìn theo mũi và hạ về đường chân trời. Khi rẽ, chỉ quay góc nhìn theo góc quay thực tế của thân bè. Kiểm tra [trước](docs/audit-20261228/raft-before.jpg) và [sau](docs/audit-20261228/raft-after.jpg) tại cùng bến. Máy cắt phải giữ đèn vai khi người chơi chọn lại phím 5.
+- [Nhân vật](VucXanh/scripts/player/first_person_diver.gd) chuyển mục tiêu theo việc đã vào tàu, đọc bản vẽ, lấy lõi và ra khỏi hang. [HUD](VucXanh/scripts/ui/compact_hud.gd) xử lý cảnh báo dưới trần và hồi cột khí. `normal_swim_seconds()` dùng cho dự trù và tiếp tục ván. `take_vent_air()` tính theo lượng khí thực nhận và tốc độ hiện tại.
+- [Sinh tồn](VucXanh/scripts/core/survival_model.gd) lưu khí theo đơn vị tương đương một giây ở mặt nước. Khi bơi thường ở 55 m, chia lượng khí cho 3,475. Nổi lên chỉ hồi hơi thở, nạp bình ở bơm hoặc cột khí. Giữ mức áp suất 42 m, dung tích và chi phí cũ.
+- Save v2 giữ đường đi cũ của ván ven bờ. Tệp chính ở `user://vuc_xanh_v2_save.json`, bản dự phòng ở `user://vuc_xanh_v2_save.bak.json`. Trên Web, IndexedDB gắn với nguồn trang và hồ sơ trình duyệt. Không ghi đè dữ liệu người chơi khi thử. Phần thưởng có giá trị `false` đang chờ chỗ trống. Chỉ đánh dấu `true` sau khi cấp đầy đủ.
+
+## Kiểm thử và phát hành
+
+- Godot headless đạt 685/685 trong 19 bộ. Hai lượt bình cơ bản đều đạt 124/124. Cửa sổ X11 đạt 17/17. Chromium xác nhận bản Web cục bộ chơi mới, đi và lưu được. Bản game3d đạt 4/4 và npm đạt 6/6.
+- Xem [báo cáo](AUDIT_REPORT.md) để chạy lại toàn bộ. Hai lượt bình cơ bản được tính riêng. Lượt bình lớn nằm trong tổng số kiểm tra headless.
+- Xuất vào thư mục chưa tồn tại bằng `node VucXanh/tools/export-web.mjs VucXanh/build/web-local` với Node.js 20 trở lên và mẫu Web 4.7.2. Chạy `check-web.cjs` bằng Chromium với hồ sơ trống.
+- [Workflow](.github/workflows/deploy-web.yml) tự chạy khi đẩy `feat/vucxanh-visual-playtest` hoặc được gọi thủ công. Kiểm tra cục bộ trước khi đẩy vì tác vụ này cập nhật ngay gốc `gh-pages`. Đợi cả triển khai Pages lẫn `verify-live`. Đối chiếu mã nguồn và cây tệp sau hợp nhất. Lần ghi nhận kết quả trên `main` chỉ đụng tới tài liệu.
+- Khi cần phục hồi, lấy trọn bộ tệp từ bản `gh-pages` đã xác nhận gần nhất, tạo commit khôi phục rồi chạy lại kiểm tra Chrome. Tránh ghép HTML, PCK và WebAssembly của các lần xuất khác nhau.
+
+## Việc nên thử tiếp
+
+1. Cho người mới tự tìm cửa Nam và cửa Tây, ghi thời gian tìm đường và số lần cần phao thu hồi. Đường tự động đã biết tọa độ nên không đo được mốc trải nghiệm 2–3 giờ.
+2. Chơi lượt tùy chọn rẽ nhánh trái đào Titan, quay lại khi cột khí còn chờ. Đo rủi ro khi dùng Shift và khi không có chân vịt trước khi chỉnh mức tiêu hao.
+3. Đo thời gian tải, tốc độ khung hình và âm thanh trên Windows với GPU thật, cùng trình duyệt khác. Đợt này tập trung vào đồ họa phần mềm và logic.
+
+---
+
+<details>
+<summary>Bàn giao và mốc phát hành trước vòng chơi trọn tuyến</summary>
+
 # Bàn giao Vực Xanh 3D · 23/12/2026
 
 [Chơi trên GitHub Pages](https://anthonynguyen93.github.io/VucXanhCraft/) · [Hướng dẫn chơi và xuất bản](VucXanh/README.md) · [Báo cáo và lệnh kiểm thử](AUDIT_REPORT.md) · [Nhật ký thay đổi](CHANGELOG.md)
@@ -49,6 +109,8 @@ Save chính ở `user://vuc_xanh_v2_save.json`, sao lưu ở `user://vuc_xanh_v2
 1. Đo một lượt liên tục 2–3 giờ từ bãi biển tới tháp, ghi thời gian tìm mô-đun, khí lúc quay về, sức chứa khi lấy bản vẽ và số lần phải quay lại đảo. Hiện chưa có phép đo thời lượng cả ván bằng người chơi.
 2. Đo tốc độ khung hình và thời gian nạp trên Windows với GPU rời, kiểm tra âm thanh và trình duyệt khác. Các phép thử dựng hình lần này dùng phần mềm.
 3. Mở rộng kịch bản chơi liền mạch từ vòm tới bàn chế tạo, bơm khí và cắt cửa. Duy trì kiểm tra bằng tia ngắm khi thay hình học hoặc vị trí vật phẩm.
+
+</details>
 
 ---
 

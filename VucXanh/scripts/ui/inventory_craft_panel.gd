@@ -429,6 +429,8 @@ func _show_recipe_detail() -> void:
 		ready = ready and enough
 		var label := "%s   %d / %d%s" % [GameConfig.ITEMS[id]["name"], have, need, "" if enough else "   ·   Thiếu"]
 		_detail.add_child(DiveTheme.label(label, 15, DiveTheme.SEA if enough else DiveTheme.CORAL))
+		if id == "rubber" and not enough and not _diver.world_ref.legacy_route:
+			_detail.add_child(_wrapped("Tìm cao su ở thuyền cứu hộ và Rạn Ngoài. Dùng Rìu [7] phá thùng xác thuyền trên Đảo Đông Bắc để lấy thêm."))
 	var owned: bool = recipe["kind"] == "gear" and _diver.unlocked_gear.has(recipe.get("gear_id", ""))
 	var button := _action("Đã sở hữu" if owned else "Chế tạo", func():
 		_show_result(_diver.craft_recipe(_selected_recipe, _active_tab), "Đã chế tạo %s." % recipe["name"]))
@@ -550,9 +552,9 @@ func _build_ui() -> void:
 
 const JOURNAL_DOCUMENTS := {
 	"coastal_wreck_chart": ["Hải đồ thuyền trưởng", "Ngọn đèn ở Vịnh Trú Ẩn từng dẫn tàu qua đầm phá. Từ cầu tàu, lái về đông bắc để tìm bãi xác thuyền và nhật ký đoàn khảo sát. Đảo Đá Nam ở hướng nam giữ bản vẽ của đài quan trắc. Đóng bè tại Bàn chế tạo để chở thiết bị và lương thực giữa các đảo."],
-	"survey_journal": ["Nhật ký Đảo Đông Bắc", "Chúng tôi thấy tàu hàng nằm đông nam Rạn Ngoài, ở độ sâu xấp xỉ 33 m. Cửa khoang phía nam bị hàn chặt. Lấy sắt từ thùng xác thuyền trên đảo, đồng và thạch anh ở rạn để nâng cấp Máy cắt nhiệt. Đầu bắc có chốt thoát mở từ bên trong."],
+	"survey_journal": ["Nhật ký Đảo Đông Bắc", "Chúng tôi thấy tàu hàng nằm đông nam Rạn Ngoài, ở độ sâu xấp xỉ 33 m. Cửa khoang phía nam bị hàn chặt. Rìu đá mở thùng xác thuyền trên đảo để lấy sắt, gỗ cứng và cao su. Thùng xuất hiện lại sau 3 phút. Đồng và thạch anh ở rạn. Đầu bắc có chốt thoát mở từ bên trong."],
 	"observatory_blueprint": ["Bản vẽ Đài quan trắc", "Ba chi tiết còn đọc được là chân vịt lặn nhanh, bình khí lớn và balo mở rộng. Có thể chế cả ba tại Bàn chế tạo. Nạp đầy bình ở Trạm bơm khí tay trước khi đi xa và mang theo đèn lặn."],
-	"pressure_blueprint": ["Bản vẽ chịu áp suất", "Dùng Linh kiện tàu, Pin kín nước và Cao su ở Bàn nghiên cứu để ghép bộ đồ chịu áp suất. Mặc bộ đồ trước khi xuống dưới 42 m. Đặt phao [G] ở cửa hang và xem lại đường về bằng bản đồ [M]."],
+	"pressure_blueprint": ["Bản vẽ chịu áp suất", "Dùng Linh kiện tàu, Pin kín nước và Cao su ở Bàn nghiên cứu để ghép bộ đồ chịu áp suất. Mặc bộ đồ trước khi xuống dưới 42 m. Lặn xuống 50 m ngoài cửa Tây. Đặt phao [G] rồi bơi về Đông theo nhánh phải. Ra ngoài trần hang trước khi trồi lên."],
 	"cave_survey_note": ["Ghi chép cuối cùng", "Lõi tín hiệu nằm trên bệ cuối nhánh phải. Nhánh trái vẫn còn quặng và tinh thể. Bọt khí ở giao lộ chỉ đủ giúp một đoạn ngắn. Nếu tìm được lõi, hãy mang nó lên mặt nước và trở về trạm phía tây đảo chính."],
 }
 

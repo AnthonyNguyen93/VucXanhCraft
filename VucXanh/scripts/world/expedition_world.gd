@@ -2,6 +2,14 @@ class_name ExpeditionWorld
 extends Node3D
 
 const DOCK := Vector3(9.0, 0.22, 5.5)
+# The site centres are used for terrain and exploration. Dive outside the
+# ceiling/deck so a vertical descent reaches the actual swim lane.
+const CAVE_ENTRY := Vector2(156.0, 48.0)
+const CAVE_CORE := Vector2(186.0, 49.0)
+const CAVE_START := 160.0
+const CAVE_SECTIONS := 8
+const CAVE_STEP := 4.0
+const CAVE_SPAN := 4.65
 const REEF_VENT := Vector3(96.0, -20.2, 28.0)
 const COASTAL_CHART := "coastal_wreck_chart"
 const COASTAL_SUPPLIES := "coastal_wreck_supplies"
@@ -31,6 +39,7 @@ var deposits: Dictionary = {}
 var wildlife: Dictionary = {}
 var thermal_hatch: LockedHatch
 var return_hatch: LockedHatch
+var pressure_blueprint: ExpeditionMarker
 var clock := 190.0
 var _raft_marker: ExpeditionMarker
 var _coastal_markers: Array[ExpeditionMarker] = []
@@ -138,7 +147,7 @@ func _build_deposits() -> void:
 		_deposit("home_palm_%d" % i, "Bụi cọ", "axe", 1, 2, {"plant_fiber": 4}, palms[i], Color("#648E44"))
 		_deposit("home_rock_%d" % i, "Đá ven bờ", "pick", 1, 3, {"stone": 2, "flint": 2}, rocks[i], Color("#727B7C"))
 	for i in 5:
-		_deposit("salvage_%d" % i, "Thùng xác thuyền", "axe", 1, 4, {"hardwood": 3, "iron_scrap": 3, "resin": 1},
+		_deposit("salvage_%d" % i, "Thùng xác thuyền", "axe", 1, 4, {"hardwood": 3, "iron_scrap": 3, "resin": 1, "rubber": 1},
 			GameConfig.NORTHEAST_ISLAND + Vector2(-12.0 + 5.6 * i, 10.5), Color("#AA714A"))
 		_deposit("ironwood_%d" % i, "Gỗ già", "axe", 2, 4, {"hardwood": 5, "resin": 3},
 			GameConfig.NORTHEAST_ISLAND + Vector2(-12.0 + 5.6 * i, -9.0), Color("#754533"))
@@ -189,7 +198,7 @@ func _build_freighter() -> void:
 		world._add_solid_box(_wreck, "Sill", Vector3(0, 0.48, end * 8.0), Vector3(2.95, 0.49, 0.64), dark)
 	thermal_hatch = _hatch(8.0, "thermal_cutter")
 	return_hatch = _hatch(-8.0, "inside")
-	_prop_marker("pressure_blueprint", "[E] Lấy bản vẽ chịu áp suất", _wreck.to_global(Vector3(0.8, 1.55, -4.5)), Color("#60C1C6"), Vector3(0.66, 0.34, 0.47))
+	pressure_blueprint = _prop_marker("pressure_blueprint", "[E] Lấy bản vẽ chịu áp suất", _wreck.to_global(Vector3(0.8, 1.55, -4.5)), Color("#60C1C6"), Vector3(0.66, 0.34, 0.47))
 	world._add_solid_box(_wreck, "CargoCrates", Vector3(2.5, 1.17, -2.5), Vector3(1.12, 0.85, 1.8), dark)
 
 
@@ -202,6 +211,31 @@ func _hatch(z: float, gear: String) -> LockedHatch:
 	return hatch
 
 
+func knows_site(site: String) -> bool:
+	if explored.has(cell_at(SITES[site])):
+		return true
+	match site:
+		"survey", "observatory": return raft_unlocked or charts.has(COASTAL_CHART)
+		"freighter": return charts.has("survey_journal")
+		"cave": return charts.has("pressure_blueprint")
+	return false
+
+
+func approach(site: String) -> Vector2:
+	match site:
+		"cave": return CAVE_ENTRY
+		"freighter":
+			var outside := _wreck.to_global(Vector3(0.0, 2.4, 11.0))
+			return Vector2(outside.x, outside.z)
+		_: return SITES[site]
+
+
+func inside_cave(eye: Vector3) -> bool:
+	var end := CAVE_START + (CAVE_SECTIONS - 1) * CAVE_STEP
+	return eye.x >= CAVE_START - CAVE_SPAN / 2 and eye.x <= end + CAVE_SPAN / 2 and absf(eye.z - 45.0) < 7.5 \
+		and eye.y < world.get_terrain_height(eye.x, eye.z) + 3.6
+
+
 func inside_freighter(at: Vector3) -> bool:
 	var local := _wreck.to_local(at)
 	return absf(local.z) < 7.8 and absf(local.x) < 3.7 and local.y > 0.4 and local.y < 4.26
@@ -209,10 +243,10 @@ func inside_freighter(at: Vector3) -> bool:
 
 func _build_caves() -> void:
 	var basalt: Material = load("res://assets/materials/mat_wreck_bay_dark.tres")
-	for i in 8:
-		var x := 160.0 + 4.0 * i
+	for i in CAVE_SECTIONS:
+		var x := CAVE_START + CAVE_STEP * i
 		var top := world.get_terrain_height(x, 45.0) + 4.9
-		world._add_solid_box(self, "CaveCeiling", Vector3(x, top, 45.0 + sin(i) * 0.45), Vector3(4.65, 3.2 + absf(cos(i)), 15.0), basalt)
+		world._add_solid_box(self, "CaveCeiling", Vector3(x, top, 45.0 + sin(i) * 0.45), Vector3(CAVE_SPAN, 3.2 + absf(cos(i)), 15.0), basalt)
 		for side in [-1.0, 1.0]:
 			world._add_solid_box(self, "CaveWall", Vector3(x, top - 3.05, 45.0 + side * (7.5 + cos(i) * 0.5)),
 				Vector3(4.45, 7.3, 2.45), basalt)
@@ -330,7 +364,7 @@ func spawn_loot(parent: Node3D, items: Array[PickupItem]) -> void:
 	var entries := [
 		["freighter_cell", "battery", 2, _wreck.to_global(Vector3(-1.15, 1.1, -2.5))],
 		["freighter_parts", "components", 3, _wreck.to_global(Vector3(1.0, 1.05, -3.1))],
-		["deep_signal_core", "signal_core", 1, Vector3(186.0, world.get_terrain_height(186.0, 49.0) + 1.05, 49.0)],
+		["deep_signal_core", "signal_core", 1, _ground(CAVE_CORE) + Vector3.UP * 0.72],
 		["survey_fruit", "coconut", 2, _ground(GameConfig.NORTHEAST_ISLAND + Vector2(-6, 2))],
 		["survey_rocks", "stone", 3, _ground(GameConfig.NORTHEAST_ISLAND + Vector2(5, -1))],
 		["observatory_water", "clean_water", 2, _ground(GameConfig.SOUTH_ISLAND + Vector2(3, -3))],
@@ -422,6 +456,14 @@ func daylight() -> float:
 	return smoothstep(-0.28, 0.45, sin(clock / GameConfig.DAY_SECONDS * TAU))
 
 
+func boarding_target(hit: Object) -> ExpeditionMarker:
+	# From the water the first body hit can be the hull or the deck.
+	# Keep that actual line of sight instead of reaching through nearby walls.
+	if hit is StaticBody3D and world._dock_raft.is_ancestor_of(hit):
+		return _raft_marker
+	return null
+
+
 func set_raft(enabled: bool) -> void:
 	raft_unlocked = enabled
 	_raft_marker.prompt = "[E] Lái bè · [K] Khoang hàng" if enabled else "Bè chưa sẵn sàng · Chế Bè buồm tại Bàn chế tạo"
@@ -455,7 +497,10 @@ func sail(delta: float, input: Vector2, diver: FirstPersonDiver) -> void:
 		if _raft_max_height(raft.position, bow, beam) <= _raft_max_height(raft.position, bow.rotated(Vector3.UP, old_yaw - yaw), beam.rotated(Vector3.UP, old_yaw - yaw)) + 0.02:
 			raft.rotation = Vector3(0.0, yaw, 0.0)
 		_raft_speed *= 0.45
-	diver.global_position = raft.to_global(Vector3(0.0, 0.38, 0.80))
+	# Stand clear of the lateen sail. Follow the turn the hull actually made
+	# (it can be blocked at shore) while keeping the player's free-look angle.
+	diver.rotation.y += angle_difference(old_yaw, raft.rotation.y)
+	diver.global_position = raft.to_global(Vector3(0.56, 0.38, 0.45))
 	diver.velocity = Vector3.ZERO
 
 
@@ -525,19 +570,23 @@ func step(delta: float, diver: FirstPersonDiver) -> void:
 	var eye := diver.head_pivot.global_position
 	if diver.is_submerged and _vent_wait <= 0.0:
 		var offset := eye - REEF_VENT
-		if Vector2(offset.x, offset.z).length() < 1.4 and absf(offset.y) < 1.8 and diver.survival.receive_vent_air(27.0):
+		if Vector2(offset.x, offset.z).length() < 1.4 and absf(offset.y) < 1.8 and diver.take_vent_air(27.0):
 			_vent_wait = 25.0
-			diver.status_toast.emit("Rạn Ngoài · Bọt khí nạp thêm 27 giây bình O2.")
-			diver.sound_cue.emit("surface")
 	_cave_vent_wait = maxf(0.0, _cave_vent_wait - delta)
 	if diver.is_submerged and _cave_vent_wait <= 0.0 and eye.distance_to(cave_vent) < 1.6:
-		if diver.survival.receive_vent_air(18.0):
+		if diver.take_vent_air(18.0):
 			_cave_vent_wait = 34.0
-			diver.status_toast.emit("Bọt khí khẩn cấp trong hang · Nạp thêm tối đa 18 giây O2.")
-			diver.sound_cue.emit("surface")
 	_update_predator(delta, diver, eye)
 	for animal: WildlifeAnimal in wildlife.values():
 		animal.tick(delta, diver, world)
+
+
+func vent_cooldown(point: Vector2) -> float:
+	if point == GameConfig.HOME_VENT_POS:
+		return world._vent_refill_cooldown
+	if point == Vector2(REEF_VENT.x, REEF_VENT.z):
+		return _vent_wait
+	return _cave_vent_wait
 
 
 func active_bait() -> Variant:
