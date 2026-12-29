@@ -18,12 +18,17 @@
 
 [Kiểm tra v1.3 trên Pages](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467266415) đạt cả ba tác vụ. Chrome tự động đi từ ván mới chọn An nam tới khi giao đồ cho Mai trên Hòn Mầm, đọc lời đáp và quay về Bãi Trăng lúc 7 giờ ngày 4 bằng điều khiển và chỉ dẫn hiển thị. Bài thử riêng nạp mốc qua màn hình nhập tệp để thử các trận đấu, lặn, gia đình và chơi tự do. Trang gốc Vực Xanh vẫn khởi động, đi lại và lưu được.
 
+Sau khi chỉnh nhịp né, [lượt kiểm tra e1216d6](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467783483/job/162311878153) đạt 37/37 bài kiểm tra luật chơi. Chrome hoàn tất các mốc trên trang thật. Đã lấy được hộp tín hiệu, nhật trình, hai viên ngọc rồi về bến. Sau khi cưới và đặt tên con, tải lại vẫn có mục Chơi tự do. Lượt này thử lại các đoạn bị ảnh hưởng. Ván mới tới Mai dùng kết quả của lượt trước.
+
+[Đối chiếu tệp phát hành](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467783483/job/162311877760) trả về HTTP 200, khớp từng byte của 4.068.426 byte trên cả hai kích thước màn hình. Vực Xanh 3D trên trang gốc khởi động WebGL, đi lại và lưu thành công, không có lỗi trình duyệt. Kiểm tra chênh lệch từ `ed3a538` tới `e1216d6` chỉ có `HoangDao/index.html`.
+
 ### Kiểm tra cục bộ
 
 - `node --test HoangDao/tests/*.test.js` đạt 37/37. [Chiến dịch](HoangDao/tests/campaign.test.js) thử hai vai, hai lựa chọn ở hải đăng, hai nơi tổ chức lễ cưới, tên con khác nhau và một lượt mô phỏng sinh tồn liên tục hai giờ. Thời gian mô phỏng không đại diện cho thời lượng một người mới chơi.
 - [Bài thử nhật ký](HoangDao/tests/guide-route.test.js) đi theo chỉ dẫn đầu tiên qua 749 lượt, 20 ngày trong game, không có lượt cứu hộ. Dùng luật chơi để thực hiện thao tác và giải thử thách, không tăng tài nguyên, dịch chuyển hay đặt cờ thắng. Đây là phép thử khả năng đi tiếp, chưa đo mức độ dễ hiểu đối với từng người.
-- Mở và lưu lại 15 mốc mỗi phiên bản v1.0, v1.1, v1.2. So sánh chương, thời gian, vật phẩm, bộ đếm và lựa chọn kết truyện. Dùng lại bài thử nhật ký từ từng mốc, 45/45 đi được tới lúc có con. Các mốc cũ nằm ngoài kho.
+- Mở và lưu lại 15 mốc mỗi phiên bản v1.0, v1.1, v1.2. So sánh chương, thời gian, vật phẩm, bộ đếm và lựa chọn kết truyện. Dùng lại bài thử nhật ký từ từng mốc, 45/45 đi được tới lúc có con. Các mốc cũ nằm ngoài kho. Có thể chạy lại bằng biến `HOANG_LEGACY` như trong [hướng dẫn phát triển](HoangDao/README.md#phát-triển).
 - Chromium chạy tệp đóng gói ở màn hình ngang và dọc mô phỏng. Kiểm tra mở đầu, chọn vai, giảm chuyển động, nhặt đồ, chế rìu, xuất nhập, từ chối tệp hỏng và tải lại. [Bài thử các mốc](HoangDao/tools/check-depth.mjs) nạp tệp do chiến dịch tạo bằng nút nhập trong game. Thử lặn từ bờ, thả neo, tải lại giữa lần lặn, đánh ba đối thủ, lấy vật chứng, lên thuyền, nhổ neo, lặn tìm hai viên ngọc, nối mương, cầu hôn, cưới, ru và đặt tên con. Chưa thử trên điện thoại vật lý.
+- Mở bản lưu thử tại bến ở chương 9. Sau khi tải trang cục bộ, ngắt mạng và dùng bàn phím để ra khơi, thả neo, xuống độ sâu 10,4 m, nổi lên, bơi về, nhổ neo và cập Bãi Trăng. Chính sách của Chromium trong môi trường thử chặn mở trực tiếp bằng `file://` nên lượt này dùng máy chủ HTTP trên máy.
 
 ---
 

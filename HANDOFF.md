@@ -6,6 +6,8 @@ Tiếp tục trên `feat/hoang-dao-v1` của `AnthonyNguyen93/VucXanhCraft`. Nh�
 
 [Bản hiện tại e1216d6](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/e1216d6cc8eab47315c4be9dfaee846613fdf1fa) đã [triển khai thành công](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467602102). SHA-256 của tệp HTML là `ed1d1c8310f0770bc079d0c12cf7179bce8dd35cdb44dee465b109d172a547f4`. [Ba lượt kiểm tra trên bản đầu v1.3](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467266415) đã đạt, trong đó có ván mới gặp Mai, giao đồ rồi về Bãi Trăng lúc 7 giờ ngày 4.
 
+[Kiểm tra bản cuối](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467783483) dùng mã nguồn `e11effb`. Cả hai tác vụ kiểm tra đã chọn đều đạt. Chrome nhận đúng 4.068.426 byte ở máy tính và màn hình cảm ứng mô phỏng. Thử lại lặn, chiến đấu, gia đình và chơi tự do sau khi tải lại thành công. Vực Xanh 3D mở được, di chuyển và lưu được. Từ `ed3a538` đến `e1216d6` trên Pages chỉ đổi `HoangDao/index.html`.
+
 ### Mốc tiến độ và cách thử
 
 - Tạo ván để chọn An nam hoặc nữ sau đoạn mở đầu. Trong ván cũ An vẫn là nữ. Cờ `ending` giữ lựa chọn của An ở hải đăng. Truyện nối tiếp qua giấc ngủ sang chương 16. Chỉ `stat('child')` mới xác nhận phá đảo. Sau đó người chơi có thể tự do xây làng. Giữ khóa lưu `hoang_dao_v1`.
