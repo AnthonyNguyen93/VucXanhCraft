@@ -94,3 +94,58 @@ jobs:
           path: ${{ runner.temp }}/depth
           retention-days: 7
           if-no-files-found: warn
+
+  play-family:
+    if: contains(github.event.head_commit.message, '[family-pages]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start one clean Chrome session on Pages and choose An (male)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          export CHROMIUM="$(command -v google-chrome)"
+          export HOANG_CAPTURE="$RUNNER_TEMP/family"
+          mkdir -p "$HOANG_CAPTURE"
+          (
+            set +e
+            node HoangDao/tools/play-to-mai.mjs --family
+            echo "$?" > "$HOANG_CAPTURE/result"
+          ) </dev/null >"$HOANG_CAPTURE/journey.log" 2>&1 &
+          bash HoangDao/tools/wait-journey.sh "New game"
+      - name: Meet Mai and return to the village
+        run: bash HoangDao/tools/wait-journey.sh "CHAPTER 4"
+      - name: Search the shallows and prepare the garden
+        run: bash HoangDao/tools/wait-journey.sh "CHAPTER 5"
+      - name: Grow crops and make diving equipment
+        run: bash HoangDao/tools/wait-journey.sh "CHAPTER 7"
+      - name: Hunt boars and defeat the forest guardian
+        run: bash HoangDao/tools/wait-journey.sh "CHAPTER 8"
+      - name: Solve the wind station and radio clues and dive at the wreck
+        run: bash HoangDao/tools/wait-journey.sh "CHAPTER 10"
+      - name: Visit the lighthouse and find the buoys
+        run: bash HoangDao/tools/wait-journey.sh "CHAPTER 12"
+      - name: Repair storm damage and find the ship log underwater
+        run: bash HoangDao/tools/wait-journey.sh "CHAPTER 14"
+      - name: Prepare dinner and relight the beacon
+        run: bash HoangDao/tools/wait-journey.sh "CHAPTER 16"
+      - name: Reunite with Mother and tend the garden with Mai
+        run: bash HoangDao/tools/wait-journey.sh "CHAPTER 18"
+      - name: Recover pearls, propose and exchange vows
+        run: bash HoangDao/tools/wait-journey.sh "CHAPTER 20"
+      - name: Make the cradle, welcome the baby and check the last page
+        run: bash HoangDao/tools/wait-journey.sh "FAMILY PASS"
+      - name: Keep the journal trace and screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoang-dao-family
+          path: ${{ runner.temp }}/family
+          retention-days: 14
+          if-no-files-found: warn

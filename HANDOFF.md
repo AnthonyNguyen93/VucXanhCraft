@@ -8,6 +8,10 @@ Tiếp tục trên `feat/hoang-dao-v1` của `AnthonyNguyen93/VucXanhCraft`. Nh�
 
 [Kiểm tra bản cuối](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467783483) dùng mã nguồn `e11effb`. Cả hai tác vụ kiểm tra đã chọn đều đạt. Chrome nhận đúng 4.068.426 byte ở máy tính và màn hình cảm ứng mô phỏng. Thử lại lặn, chiến đấu, gia đình và chơi tự do sau khi tải lại thành công. Vực Xanh 3D mở được, di chuyển và lưu được. Từ `ed3a538` đến `e1216d6` trên Pages chỉ đổi `HoangDao/index.html`.
 
+### Chơi liền mạch tới khi đón con
+
+Dùng `node HoangDao/tools/play-to-mai.mjs --family` với Chrome và Playwright Core. Commit có `[family-pages]` trên nhánh này chạy một trình duyệt duy nhất từ lúc chọn An nam tới khi cưới Mai và đặt tên con. Các bước theo dõi đọc dòng báo chương trong nhật ký kiểm thử của cùng tiến trình. Không nạp tệp hay tạo mốc để tiếp tục giữa chừng. Đã kiểm tra cú pháp và chơi thử phần đầu bằng bản đóng gói. Mốc đối chiếu công khai lúc bắt đầu là `e1216d6`. Cần ghi kết quả sau khi thử các chương còn lại.
+
 ### Mốc tiến độ và cách thử
 
 - Tạo ván để chọn An nam hoặc nữ sau đoạn mở đầu. Trong ván cũ An vẫn là nữ. Cờ `ending` giữ lựa chọn của An ở hải đăng. Truyện nối tiếp qua giấc ngủ sang chương 16. Chỉ `stat('child')` mới xác nhận phá đảo. Sau đó người chơi có thể tự do xây làng. Giữ khóa lưu `hoang_dao_v1`.

@@ -5,7 +5,8 @@ import {mkdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_CORE||'playwright-core');
-const url=process.argv[2]||'https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/';
+const family=process.argv.includes('--family');
+const url=process.argv.slice(2).find(x=>x!=='--family')||'https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium'});
 const page=await browser.newPage({viewport:{width:1190,height:780}});
 page.setDefaultTimeout(5500);
@@ -108,13 +109,22 @@ async function fish(){
 }
 async function play(){
   const response=await page.goto(url,{timeout:60000});
+  assert.equal(response.url(),url);
+  assert.equal(await ui('#actions').getByRole('button',{name:/Tiếp tục/}).count(),0);
+  if(family){
+    await button('Cách chơi',ui('#actions')).click();
+    console.log('Controls',flat(await panel.innerText()));
+    await close();
+    await capture('new-game');
+  }
   assert.equal(response.status(),200);
   const version=flat(await ui('#version').innerText());
   console.log('Game:',response.url(),version);
   await button('Bắt đầu hành trình',ui('#actions')).click();
   if(!/v1\.[12]$/.test(version)){
     await capture('opening');
-    await panel.locator('[data-do="begin man"]').click();
+    const man=panel.getByRole('button',{name:/An · Nam/});
+    console.log('New game',flat(await man.innerText()));await man.click();
     await panel.getByText('Lên đường',{exact:true}).waitFor({timeout:15000});
   }
   await panel.waitFor({state:'visible',timeout:15000});
@@ -214,6 +224,10 @@ async function play(){
 }
 try{
   await play();
+  if(family){
+    const {continueToFamily}=await import('./family-journey.mjs');
+    await continueToFamily({page,readChart,fish,capture});
+  }
   assert.deepEqual(errors,[]);
 }catch(error){
   console.log('On screen:',flat(await ui('body').innerText()).slice(0,1200),errors);
