@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 
 const words=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
-function solveClue(text){
+export function solveClue(text){
   const clue=text.toLowerCase();
   if(clue.includes('gió đông')){
-    const compass=new Map(Array.from(clue.matchAll(/gió (\S+) (\S+) lần/g),m=>[m[1],words.indexOf(m[2])]));
+    const compass=new Map(Array.from(clue.matchAll(/gió (\S+) (?:thổi )?(\S+) lần/g),m=>[m[1],words.indexOf(m[2])]));
     return clue.split('thứ tự ').at(-1).match(/đông|tây|nam|bắc/g).map(direction=>compass.get(direction)).join('');
   }
   if(clue.includes('hồi còi'))return Array.from(clue.matchAll(/(\S+) (?:hồi|nhịp)/g),m=>words.indexOf(m[1])).filter(n=>n>0).join('');
@@ -159,10 +159,10 @@ export async function continueToFamily({page,readChart,fish,capture}){
     }else if(/Đặt tên cho con/i.test(text)){
       assert.ok(married);await press('Bình An');named=true;
     }else{
-      if(title==='Ngày thành hôn'){
+      if(/Ngày thành hôn/i.test(title)){
         assert.match(text,/Mai/);await capture('wedding');married=true;
       }
-      const primary=panel.locator('.row button').first();
+      const primary=panel.locator('.content .row button').first();
       console.log('Choice',await read(primary));await primary.click();
     }
   }
@@ -189,7 +189,7 @@ export async function continueToFamily({page,readChart,fish,capture}){
         if(await open()&&await see(focus))await close();
       }
     }else if(await see(ui('#code'))){
-      const question=await read(panel.locator('.card').filter({has:ui('#code')}).locator('p'));
+      const question=await read(panel.locator('.card').filter({has:ui('#code')}).locator('p').first());
       const answer=solveClue(question);
       console.log('Clue',question,'→',answer);await once('clue-'+chapter);
       await ui('#code').fill(answer);await press('Thử mã');
@@ -207,7 +207,7 @@ export async function continueToFamily({page,readChart,fish,capture}){
     }else if(/câu|thêm \d+ cá/i.test(goal)&&await see(btn('Thả câu'))){
       await press('Thả câu');
       if(!await open())await fish();
-    }else if(await see(btn('Giao vật phẩm'))){
+    }else if(await see(btn('Giao vật phẩm'))&&await btn('Giao vật phẩm').isEnabled()){
       await press('Giao vật phẩm');
     }else if(await see(btn('Ở lại giữ đèn'))){
       await once('beacon');await press('Ở lại giữ đèn');
@@ -245,9 +245,14 @@ export async function continueToFamily({page,readChart,fish,capture}){
     repeat=last===step?repeat+1:0;last=step;
     console.log('Step',turn,chapter,step,await read(hint.locator('p')));
     if(repeat===3){console.log('Repeated instruction',text.slice(0,580));await once('repeat-'+chapter);}
-    if(repeat>=14)throw Error('Stuck at '+step);
+    if(repeat>=18)throw Error('Stuck at '+step);
+    if(/Tạm hết trên đảo/.test(text)){
+      await close();await pause(16000);return;
+    }
     if(/Chờ rau lớn/.test(label)){
-      await close();await pause(4500);return;
+      if(await see(btn('Đóng bảng để rau lớn',hint)))await press('Đóng bảng để rau lớn',hint);
+      else await close();
+      await pause(5200);return;
     }
     await hint.locator('button').first().click();
     if(action==='Đi tới'){await walk();return;}
@@ -278,7 +283,7 @@ export async function continueToFamily({page,readChart,fish,capture}){
         await capture('family-complete');
         console.log('FAMILY PASS',turn,rescues,text);return;
       }
-      if(/Đứng dậy/.test(text))rescues++;
+      if(/Đứng dậy/.test(text)){rescues++;await once('rescue-'+chapter);}
       if(/chương \d+ ·|Đứng dậy/i.test(text))console.log('Story:',text.slice(0,330));
       await close();
     }

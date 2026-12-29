@@ -6,7 +6,7 @@ import { dist, island, clamp, shore } from './world.js';
 import { Renderer, loadArt } from './render.js';
 import { titleScene } from './title.js';
 import { Sounds } from './audio.js';
-import { BERTH, focusStep, inlandTurn } from './guide.js';
+import { BERTH, BEACH_STOP, focusStep, inlandTurn } from './guide.js';
 import { UI, $ } from './ui.js';
 
 import { launch, returnToPort } from './sea.js';
@@ -204,7 +204,14 @@ function command(spec){
     }
     case 'unpin':ui.pin=null;ui.close();break;
     case 'interact':
-      if(g.fishing)g.reel();else if(ui.placing)place();else {ui.dest=null;g.interact(g.nearby(ui.pin||ui.step?.target));}break;
+      if(g.fishing)g.reel();
+      else if(ui.placing)place();
+      else {
+        const action=ui.interaction(g);
+        if(action)return command(action);
+        ui.dest=null;g.interact(g.nearby(ui.pin||ui.step?.target));
+      }
+      break;
     case 'launch':if(launch(g,g.building('pier'),+key))ui.close();break;
     case 'abandon':returnToPort(g);ui.close();break;
     case 'work':if(finishWork(g,o))refresh();break;
@@ -237,7 +244,13 @@ function command(spec){
     case 'garden':if(g.garden(o))ui.close();break;
     case 'repair':if(g.repair(o))refresh();break;
     case 'pour':if(g.pour(o))ui.close();break;
-    case 'solve':if(g.solve(o,$('code').value.trim()))refresh();break;
+    case 'solve':
+      if(g.solve(o,$('code').value.trim()))refresh();
+      else {
+        $('codeHint').hidden=false;$('code').select();
+        $('codeHint').scrollIntoView({block:'nearest'});
+      }
+      break;
     case 'collect':if(g.collect(o))refresh();break;
     case 'job':if(g.job(o,+key))refresh();break;
     case 'trade':if(g.trade(o,+key))refresh();break;
@@ -381,10 +394,13 @@ function input(){
       if(dist(p,t.via)>16)return {x:t.via.x-p.x,y:t.via.y-p.y,run:manual.run};
       t.via=null;
     }
-    if(d<(t.guide.kind?game.reach(t.guide)*.74:22)){
+    if(d<(t.guide.kind?game.reach(t.guide)*.74:BEACH_STOP)){
       ui.dest=null;
-      if(!t.guide.kind)ui.pin=null;
-      ui.toast(t.guide.kind?'Đã tới · '+game.prompt(t.guide)+(matchMedia('(pointer: coarse)').matches?' · Chạm nút bên dưới':' (E)'):game.goal?.[0]==='pier'?'Đã tới bờ cát. Chọn Bến thuyền rồi Đặt tự động.':'Đã tới bờ cát. Chọn Ra khơi rồi Lặn từ bờ.');
+      ui.pin=null;
+      const next=focusStep(game);
+      if(ui.interaction(game))ui.toast(next.label+' · Nhấn E hoặc chạm nút bên dưới.');
+      else if(t.guide.kind)ui.toast('Đã tới · '+game.prompt(t.guide)+(matchMedia('(pointer: coarse)').matches?' · Chạm nút bên dưới':' (E)'));
+      else ui.toast(game.goal?.[0]==='pier'?'Đã tới bờ cát. Chọn Bến thuyền rồi Đặt tự động.':'Đã tới bờ cát. Chọn Ra khơi rồi Lặn từ bờ.');
       return {};
     }
   }

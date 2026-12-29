@@ -5,7 +5,10 @@ import { ISLANDS, dist, island, shore } from './world.js';
 
 // Use the actual gates, costs and inventory for both the journal and the HUD.
 // A recommendation never spends materials. It leads to a station or a recipe.
-export const BERTH={x:2632,y:3865,name:'Bãi đóng thuyền',size:24};
+// Every approach inside the guided walking radius must allow a shore dive,
+// including arrivals from inland at the edge of the circle.
+export const BERTH={x:2632,y:3900,name:'Bãi Trăng',size:24};
+export const BEACH_STOP=22;
 // Each island has a continuous shoreline around its centre. If a direct
 // walk cuts across a bay, bend the route inland until both legs are dry.
 export function inlandTurn(start,end){
@@ -43,21 +46,25 @@ export const departureSteps=[
 export function focusStep(g) {
   const goal=g.goal, key=goal?.[0], islandId=island(g.p.x,g.p.y);
   const item=(label,action,detail,target)=>({label,action,detail,target});
-  const point=(o,verb,detail)=>{
+  const point=(o,verb,detail,pierAction)=>{
     if(!o)return item(verb,'panel map',detail);
     if(islandId!==island(o.x,o.y)){
       const destination=island(o.x,o.y),boat=islandId?g.site('boat'+islandId):g.building('pier');
       if(boat){
         const name=islandId?'Về Đảo Trăng':destination===1?'Đến Hòn Mầm':'Đến Hòn Mắt';
-        return item(name+' · '+(islandId?'thuyền bờ tây':'tại bến'),g.closeTo(boat)?'use '+boat.id:'pin '+boat.id,
+        const step=item(name+' · '+(islandId?'thuyền bờ tây':'tại bến'),g.closeTo(boat)?'use '+boat.id:'pin '+boat.id,
           (islandId?'Tìm thuyền ở bờ tây. ':'Mở Bến thuyền (E), chọn “'+name+'”. ')+detail,boat);
+        if(!islandId)step.pierAction='sail '+destination;
+        return step;
       }
     }
-    return item(verb,g.closeTo(o)?'use '+o.id:'pin '+o.id,detail,o);
+    const step=item(verb,g.closeTo(o)?'use '+o.id:'pin '+o.id,detail,o);
+    if(o.type==='pier'&&pierAction)step.pierAction=pierAction;
+    return step;
   };
   if(g.stat('child'))return item('Tiếp tục dựng xóm','panel journal 4','Tìm cờ đỏ và khôi phục các công trình trên đảo.');
   if(g.s.voyage)return item(g.s.voyage.anchored?'Nhảy xuống nước hoặc nhổ neo':'Thả neo để lặn','panel runs','Chọn Về bến để tiếp tục câu chuyện trên đảo.');
-  if(g.s.done&&g.s.chapter===2&&g.stat('boat'))return point(g.building('pier'),'Lên thuyền đến Hòn Mầm','Chọn Đến Hòn Mầm tại bến. An qua đêm trên thuyền, mở chương 4 khi cập bờ.');
+  if(g.s.done&&g.s.chapter===2&&g.stat('boat'))return point(g.building('pier'),'Lên thuyền đến Hòn Mầm','Chọn Đến Hòn Mầm tại bến. An qua đêm trên thuyền, mở chương 4 khi cập bờ.','sail 1');
   if(g.s.done)return point(g.building('home'),'Về nhà ngủ để sang chương '+(g.s.chapter+2),'Chạm mái trú hoặc nhấn E rồi chọn Ngủ đến sáng. Bạn cũng có thể ở lại làm việc đến bình minh.');
   const plan=(id,visited=new Set(),quantity=1,purpose='')=>{
     if(visited.has(id))return null;
@@ -103,13 +110,18 @@ export function focusStep(g) {
       if(g.s.stock[need])return point(stock,'Nhận '+ITEMS[need][0].toLowerCase()+' ở kho','Chọn Nhận tất cả để dùng vật liệu dân làng gom được.');
       return item(text,'panel map','Tạm hết trên đảo. Đóng bảng để chờ mọc lại, ngủ qua đêm hoặc đổi hàng tại bến.');
     }
-    return point(source,text+' · '+source.name,text+(purpose?' cho '+purpose:'')+'. '+(need==='crop'?'Gieo hạt, tưới và đóng bảng chờ cây lớn.':need==='fish'?'Thả cần tại bến, kéo khi phao vào vùng vàng.':'Chọn Đi tới rồi nhấn E hoặc chạm trực tiếp vào vật.'));
+    const how=need==='fish'?'Chọn Thả câu ở bến, kéo khi phao vào vạch vàng.':
+      source.kind==='animal'?'Theo dấu chỉ đường và nhấn F khi thú vào tầm.':
+      g.closeTo(source)?'Chọn “'+g.prompt(source)+'” bên dưới hoặc đóng bảng và nhấn E.':
+      'Chọn Đi tới rồi nhấn E khi An dừng lại.';
+    const label=text.toLowerCase().endsWith(' '+source.name.toLowerCase())?text:text+' · '+source.name;
+    return point(source,label,text+(purpose?' cho '+purpose:'')+'. '+how,need==='fish'?'cast':undefined);
   };
   const forDive=i=>{
     if(i===0){
       if(shore(g.p.x,g.p.y)<=140)return item('Tìm vỏ ốc ở bãi cạn','dive 0','Chọn Bơi tới dấu, lấy vỏ ốc rồi bơi về bờ.');
       if(islandId)return point(g.site('spring'),'Về Bãi Trăng','Tìm thuyền ở bờ tây.');
-      return item('Đến bãi cạn tìm vỏ ốc','berth','Chọn Đi tới để ra bãi cát. Mở lại nhật ký, chọn Lặn từ bờ.',BERTH);
+      return item('Đến bãi cạn tìm vỏ ốc','berth','Chọn Đi tới để ra bãi cát. Khi An dừng, chọn Lặn từ bờ hoặc nhấn E.',BERTH);
     }
     const missing=diveGear.find(k=>!g.stat(k));
     if(missing)return plan(missing);
@@ -123,8 +135,11 @@ export function focusStep(g) {
     if(!plot.crop&&!g.s.inv.seed)return plan('seed');
     if(plot.crop==='dry'&&!g.s.inv.water)return ingredient({water:1});
     const wait=plot.crop>g.s.time;
-    return point(plot,plot.crop==='dry'?'Tưới nước cho rau':!plot.crop?'Gieo hạt ở vườn rau':!wait?'Thu hoạch rau':'Chờ rau lớn · '+Math.ceil(plot.crop-g.s.time)+' giây',
-      wait?'Đóng bảng để cây lớn. Trong lúc đợi có thể câu cá và lấy nước.':'Gieo hạt rồi tưới nước. Đóng bảng để cây lớn trong 69 giây.');
+    const step=point(plot,plot.crop==='dry'?'Tưới nước cho rau':!plot.crop?'Gieo hạt ở vườn rau':!wait?'Thu hoạch rau':'Chờ rau lớn · '+Math.ceil(plot.crop-g.s.time)+' giây',
+      wait?'Đang dừng thời gian. Đóng bảng để cây lớn. Có thể lấy nước hay câu cá trong khi chờ.':
+      !plot.crop?'Chọn Gieo hạt, rồi mở luống này để tưới nước.':plot.crop==='dry'?'Chọn Tưới nước. Đóng bảng để cây lớn trong 69 giây.':'Rau đã lớn. Mở luống và chọn Thu hoạch.');
+    if(wait&&step.target===plot)step.waiting=true;
+    return step;
   };
   if(homeEvents[key]){
     const event=homeEvents[key],o=familySite(g,key);
@@ -140,7 +155,7 @@ export function focusStep(g) {
   }
   const depthTask=sitesBelow.findIndex(s=>s.key===key);
   if(depthTask>=0)return forDive(depthTask);
-  if(key==='wreck')return point(g.site('wreck'),'Nhặt túi đồ ở xác tàu','Đi theo dấu vàng bằng WASD hoặc chọn Đi tới. Đến gần, nhấn E hoặc chạm xác tàu để nhặt túi.');
+  if(key==='wreck')return point(g.site('wreck'),'Nhặt túi đồ ở xác tàu',g.closeTo(g.site('wreck'))?'Chọn Xác tàu bên dưới hoặc đóng bảng và nhấn E.':'Đi theo dấu vàng bằng WASD hoặc chọn Đi tới. Đến gần, nhấn E hoặc chạm xác tàu để nhặt túi.');
   if(g.s.chapter===3&&islandId===1&&!g.stat('mai')){
     const mai=g.site('mai');
     if(g.can(g.story.cost))return point(mai,'Đến gặp Mai','Tìm Mai ở giữa đảo rồi chọn Giao vật phẩm.');
@@ -151,7 +166,7 @@ export function focusStep(g) {
     return point(g.site('boat1'),'Về Đảo Trăng gặp lại Mai','Đến thuyền ở bờ tây rồi chọn Về Đảo Trăng. Tiếp tục dựng vườn ở xóm.');
   if(key==='spring')return point(g.site('spring'),'Lấy nước ở suối Lưng Đồi','Đến gần rồi chạm suối hoặc nhấn E để uống và lấy nước. Bác Bảy cần 2 nước, 4 quả rừng và 2 dây thừng.');
   if(key==='harvest')return gardenStep();
-  if(key==='catch')return point(g.building('pier')||g.site('shoal'),'Thả câu ở bến · '+g.stat(key)+'/'+goal[1],'Tại bến, chọn Thả câu. Khi phao vào vùng vàng, chạm Kéo cần hoặc nhấn E.');
+  if(key==='catch')return point(g.building('pier')||g.site('shoal'),'Thả câu ở bến · '+g.stat(key)+'/'+goal[1],'Tại bến, chọn Thả câu. Khi phao vào vùng vàng, chạm Kéo cần hoặc nhấn E.','cast');
   if(key==='boar'&&!g.weapon)return item('Trang bị lao trước khi săn','panel weapons','Chọn lao hoặc đinh ba. Chạm vào lợn rừng hoặc bấm F khi nó lấy đà.');
   if(key==='mai'&&!islandId&&g.can(g.story.cost))return point(g.site('mai'),'Đến Hòn Mầm tìm Mai','Mang thuốc, vải và dừa tới cho Mai.');
   if(key==='boar'){
@@ -163,7 +178,7 @@ export function focusStep(g) {
   if(key==='repair')return ingredient({wood:4,stone:3,rope:1})||point(g.marker(),goal[2],'Sửa từng công trình được đánh dấu.');
   if(g.story.cost&&key===(g.story.flag||g.story.receiver)){
     const receiver=g.site(g.story.receiver)||g.building(g.story.receiver);
-    return ingredient(g.story.cost,new Set(),receiver?.name)||point(receiver,goal[2],key==='boat'?'Tại bến chọn Lắp buồm và chất lương. Sau đó chọn Đến Hòn Mầm để tìm Mai.':'Đến nơi rồi chọn Giao vật phẩm.');
+    return ingredient(g.story.cost,new Set(),receiver?.name)||point(receiver,goal[2],key==='boat'?'Tại bến chọn Lắp buồm và chất lương. Sau đó chọn Đến Hòn Mầm để tìm Mai.':'Đến nơi rồi chọn Giao vật phẩm.','deliver');
   }
   const action=key?.startsWith('make:')?plan(key.slice(5),new Set(),goal[1]-g.stat(key)):plan(key);
   if(action)return action;
@@ -173,8 +188,9 @@ export function focusStep(g) {
 export function seaStep(g) {
   const id=island(g.p.x,g.p.y),o=id?g.site('boat'+id):g.building('pier');
   if(!g.stat('boat')||!o||g.s.chapter>=3&&!id&&sitesBelow.slice(0,4).some(row=>row.key===g.goal?.[0]))return focusStep(g);
-  const target=g.s.chapter>=9&&g.goal?.[0]!=='buoy1'?'Hòn Mắt':'Hòn Mầm';
+  const current=focusStep(g);
+  if(current.target===o||current.action==='panel family'&&g.closeTo(o))return current;
   return {target:o,action:g.closeTo(o)?'use '+o.id:'pin '+o.id,
     label:id?'Về bến Đảo Trăng':g.closeTo(o)?'Mở bến thuyền':'Chỉ đường đến bến',
-    detail:id?'Chiếc thuyền ở mé tây đảo sẽ đưa An về xóm.':'Mở Bến thuyền (E). Chọn Đến '+target+' để qua đảo, hoặc Hải trình nếu muốn tự lái.'};
+    detail:id?'Chiếc thuyền ở mé tây đảo sẽ đưa An về xóm.':'Mở Bến thuyền (E). Chọn đảo để đi với bác Bảy hoặc chọn Hải trình phụ để tự lái.'};
 }

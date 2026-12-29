@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Game } from '../src/game.js';
 import { UI } from '../src/ui.js';
 import { BUILD, DAY, STORY, TOOL_ART, TOOLS, WEAPONS } from '../src/data.js';
-import { focusStep, seaStep, BERTH, inlandTurn } from '../src/guide.js';
+import { focusStep, seaStep, BERTH, BEACH_STOP, inlandTurn } from '../src/guide.js';
 import { island, NODES, shore } from '../src/world.js';
 
 function approach(g,o,dx=0){
@@ -30,7 +30,11 @@ test('a new player gets a real resource, recipe, building and sleep prompt in tu
   approach(g,wreck);assert.equal(focusStep(g).action,'use wreck');g.interact(wreck);
   const stone=focusStep(g).target;
   assert.equal(stone.type,'pebble');
-  approach(g,stone);assert.ok(g.interact(stone));assert.equal(g.work.kind,'lift');
+  assert.match(focusStep(g).detail,/Đi tới/);
+  approach(g,stone);
+  assert.doesNotMatch(focusStep(g).detail,/Đi tới/);
+  assert.ok(focusStep(g).detail.includes(g.prompt(stone)));
+  assert.ok(g.interact(stone));assert.equal(g.work.kind,'lift');
   advance(g,.9);assert.equal(focusStep(g).action,'focus axe');
   assert.ok(g.craft('axe'));g.give(BUILD.home[3]);
   assert.equal(focusStep(g).action,'focus home');
@@ -73,6 +77,10 @@ test('ready materials lead to a beach, fishing, cooking, sail, first crossing, M
   assert.ok(g.craft('sail'));assert.equal(seaStep(g).target,g.site('spring'));
   g.give({water:3});assert.ok(g.deliver(pier));
   assert.equal(focusStep(g).target,pier);assert.equal(seaStep(g).action,'use '+pier.id);
+  assert.equal(focusStep(g).pierAction,'sail 1');
+  const pierPanel=UI.prototype.site(g,pier);
+  assert.match(pierPanel,/data-do="sail 1" class="primary"/);
+  assert.equal((pierPanel.match(/class="primary"/g)||[]).length,1);
   assert.equal(g.travel(pier,2),false);
   assert.ok(g.travel(pier,1));assert.equal(g.day,4);assert.equal(g.s.chapter,3);
   assert.equal(island(g.p.x,g.p.y),1);
@@ -209,4 +217,66 @@ test('the walking guide stays on land when a straight line crosses a bay',()=>{
     }
   }
   assert.equal(inlandTurn(g.p,g.site('wreck')),null);
+});
+
+test('walking to the shallows enables a shore dive for every arrival direction',()=>{
+  const g=new Game();
+  g.s.chapter=3;
+  g.s.count.mai=1;
+  g.s.tools.spear=true;
+  g.s.buildings.push({type:'tank'},{type:'plot'},{type:'plot'});
+  assert.equal(g.goal[0],'shell');
+  for(let degrees=0;degrees<360;degrees++){
+    const angle=degrees*Math.PI/180;
+    g.p.x=BERTH.x+BEACH_STOP*Math.cos(angle);
+    g.p.y=BERTH.y+BEACH_STOP*Math.sin(angle);
+    assert.ok(shore(g.p.x,g.p.y)>6);
+    assert.equal(focusStep(g).action,'dive 0','arrival at '+degrees+'°');
+    assert.equal(UI.prototype.interaction(g),'dive 0');
+  }
+});
+
+test('at the pier, only the active sailing, fishing or delivery action is highlighted',()=>{
+  const g=new Game();
+  const pier={kind:'building',type:'pier',name:'Bến thuyền',id:'p',x:BERTH.x,y:BERTH.y,size:120};
+  g.s.buildings.push(pier);approach(g,pier);
+  Object.assign(g.s.count,{boat:1,mai:1,tune:1,radio:1});
+  g.s.buildings.push({type:'radio'});
+  Object.assign(g.s.tools,{mask:true,fins:true,air:true,speargun:true});
+  const only=action=>{
+    const html=UI.prototype.site(g,pier);
+    const hot=Array.from(html.matchAll(/data-do="([^"]+)" class="primary"/g),m=>m[1]);
+    assert.deepEqual(hot,[action]);
+  };
+  g.s.chapter=8;
+  only('expedition 1');
+  assert.equal(UI.prototype.interaction(g),'expedition 1');
+  assert.match(UI.prototype.site(g,pier),/data-do="deliver"[^>]*disabled/);
+  g.s.chapter=9;
+  only('sail 2');
+  assert.equal(seaStep(g).pierAction,'sail 2');
+  g.s.chapter=13;g.s.count.harvest=12;
+  for(let i=0;i<4;i++)g.s.buildings.push({type:'plot'});
+  only('cast');
+  g.s.count.catch=14;g.give(g.story.cost);
+  only('deliver');
+});
+
+test('the plot and the journal both let time run again instead of waiting inside a paused menu',()=>{
+  const g=new Game();g.s.chapter=4;
+  const plot={type:'plot',kind:'building',name:'Vườn rau',id:'bed',crop:69,x:g.p.x,y:g.p.y,size:90};
+  g.s.buildings.push(plot);
+  for(const html of [UI.prototype.journal(g,0),UI.prototype.site(g,plot)]){
+    assert.match(html,/Đóng bảng để rau lớn/);
+    assert.doesNotMatch(html,/data-do="garden"/);
+  }
+  g.s.time=70;
+  assert.match(UI.prototype.site(g,plot),/Thu hoạch/);
+  assert.match(focusStep(g).label,/Thu hoạch/);
+});
+
+test('visible code riddles can be solved from the clue text alone',async()=>{
+  const {solveClue}=await import('../tools/family-journey.mjs');
+  const {PUZZLES}=await import('../src/data.js');
+  for(const [title,clue,answer] of Object.values(PUZZLES))assert.equal(solveClue(clue),answer,title);
 });

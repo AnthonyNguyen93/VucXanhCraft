@@ -340,10 +340,14 @@ export class Game {
     const c=this.story;
     return c.receiver===(o?.type||o?.id)&&c.cost&&!this.stat(c.flag||c.receiver)&&!o.damage;
   }
+  canDeliverNow() {
+    const c=this.story,k=c.flag||c.receiver;
+    return ['bay','mai'].includes(k)||this.goal?.[0]===k;
+  }
   deliver(o) {
     if(!this.closeTo(o)||!this.receiver(o))return false;
     const c=this.story,k=c.flag||c.receiver;
-    if(c.goals.slice(0,c.goals.findIndex(goal=>goal[0]===k)).some(([key,n])=>this.stat(key)<n)&&!['bay','mai'].includes(k))
+    if(!this.canDeliverNow())
       return this.say('Hoàn thành việc trước trong nhật ký.');
     if(!this.pay(c.cost))return false;
     this.bump(k);
@@ -361,7 +365,7 @@ export class Game {
   solve(o,code) {
     const k=this.puzzle(o);
     if(!k||!this.closeTo(o)||this.stat(k))return false;
-    if(code!==PUZZLES[k][2])return this.say('Chưa khớp. Đọc lại manh mối.');
+    if(code!==PUZZLES[k][2])return this.say('Mã chưa khớp. Xem gợi ý dưới ô nhập.');
     this.bump(k);this.checkStory();this.emit('sound','craft');this.say('Tín hiệu đã khớp.');return true;
   }
   end(o,ending){

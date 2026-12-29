@@ -55,6 +55,12 @@ const help=`<div class="stack">
   <div class="line">${icon('save')}<p><b>Lưu và tạm dừng</b><br>Esc đóng bảng hoặc tạm dừng. Game tự lưu trên trình duyệt. Xuất tệp từ menu trước khi đổi máy hoặc mở bằng đường dẫn khác.</p></div>
 </div>`;
 
+function storyAction(step){
+  if(step.action==='dive 0')return 'Lặn từ bờ';
+  if(step.action==='dive 4'||step.action==='panel family')return step.label;
+  if(step.action.startsWith('expedition '))return 'Lái tới '+sitesBelow[+step.action.split(' ')[1]].name;
+}
+
 export class UI {
   constructor(){
     this.page=null;this.tab=0;this.lastToast=0;
@@ -117,16 +123,22 @@ export class UI {
     if(this.pin===this.step.target&&this.pin?.id&&g.closeTo(this.pin))this.pin=null;
     const q=g.goal;
     const subt=g.stat('child')?'Chơi tự do':this.step.label;
-    $('task').innerHTML=`<small>${icon('book')} ${s.ending?'Xóm Trăng':(s.chapter+1)+' · '+g.story.name}</small><div>${subt}${q&&q[1]>1&&q[0]!=='catch'&&g.stat(q[0])>0?' · '+g.stat(q[0])+'/'+q[1]:''}</div>`;
+    $('task').innerHTML=`<small>${icon('book')} ${g.stat('child')?'Xóm Trăng':(s.chapter+1)+' · '+g.story.name}</small><div>${subt}${q&&q[1]>1&&q[0]!=='catch'&&g.stat(q[0])>0?' · '+g.stat(q[0])+'/'+q[1]:''}</div>`;
     const near=g.nearby(this.pin||this.step.target),f=g.fishing;
+    const next=!this.pin&&storyAction(this.step);
     const msg=this.dest?.guide?btn('stop','Dừng lại','close'):this.placing?btn('cancel','Hủy','close')+btn('place','Đặt tự động','build','primary'):
-      f||g.work?'':near?btn('interact','<kbd>E</kbd>'+g.prompt(near)):this.pin?btn('unpin','Bỏ ghim','close'):'';
+      f||g.work?'':next?btn('interact','<kbd>E</kbd>'+next,'','primary'):near?btn('interact','<kbd>E</kbd>'+g.prompt(near)):this.pin?btn('unpin','Bỏ ghim','close'):'';
     if(this.lastPrompt!==msg){$('prompt').innerHTML=msg;this.lastPrompt=msg;}
     if(f){
       if(!$('fish').childElementCount)$('fish').innerHTML=`<b id="castState"></b><div class="track"><i style="left:${(f.center-f.width)*100}%;width:${f.width*200}%"></i><b id="bob"></b></div>${btn('interact','Kéo cần · E','hand','primary')}`;
       $('castState').textContent=g.float<0?'Chờ cá cắn câu…':'Kéo khi phao vào vạch vàng';
       $('bob').style.left=clamp(g.float*100,0,99)+'%';
     }else $('fish').replaceChildren();
+  }
+  interaction(g){
+    if(this.pin||this.dest?.guide||g.work||g.s.voyage||g.s.explore)return;
+    const step=focusStep(g);
+    if(storyAction(step))return step.action;
   }
   close(){this.page=null;this.ref=null;$('shade').hidden=true;$('panel').replaceChildren();}
   cost(g,items) {
@@ -137,12 +149,11 @@ export class UI {
   }
   hint(g,step){
     const target=step.target,close=target?.id&&g.closeTo(target);
-    const verb=step.action==='panel family'?step.label:step.action==='dive 4'?'Đối đầu Báo Gai':step.action==='dive 0'?'Lặn từ bờ':
-      step.action.startsWith('expedition ')?'Lái tới '+sitesBelow[+step.action.split(' ')[1]].name:step.action.startsWith('pin ')?'Chỉ đường':close?g.prompt(target):
-      step.action.startsWith('focus ')?(BUILD[step.action.slice(6)]?'Mở xây dựng':'Mở công thức'):step.action==='berth'?(g.goal?.[0]==='pier'?'Tìm bãi đóng bến':'Ghim bãi cạn'):'Xem ngay';
+    const verb=storyAction(step)||(step.action.startsWith('pin ')?'Chỉ đường':close?g.prompt(target):
+      step.action.startsWith('focus ')?(BUILD[step.action.slice(6)]?'Mở xây dựng':'Mở công thức'):step.action==='berth'?(g.goal?.[0]==='pier'?'Tìm bãi đóng bến':'Ghim bãi cạn'):'Xem ngay');
     const walk=target&&target.kind!=='animal'&&(step.action.startsWith('pin ')||step.action==='berth');
     const button=btn(step.action,verb,close?'hand':'compass',walk?'':'primary');
-    const controls=walk?actions(btn('walk '+(target.id||'berth'),'Đi tới','run','primary'),button):button;
+    const controls=step.waiting?btn('close','Đóng bảng để rau lớn','play','primary'):walk?actions(btn('walk '+(target.id||'berth'),'Đi tới','run','primary'),button):button;
     return `<div class="hint"><div class="eyebrow">Việc tiếp theo</div><h3>${step.label}</h3><p>${step.detail}</p>${controls}</div>`;
   }
   focusRecipe(key){
@@ -244,21 +255,35 @@ export class UI {
   }
   site(g,o) {
     let html='',s=g.s;
-    const type=o.type||o.id, key=g.puzzle(o);
-    if(atEvent(g,g.goal?.[0])&&focusStep(g).action==='panel family')
+    const type=o.type||o.id,key=g.puzzle(o),step=focusStep(g);
+    const highlight=action=>action===(step.pierAction||step.action)?'primary':'';
+    if(atEvent(g,g.goal?.[0])&&step.action==='panel family')
       html+=btn('panel family',homeEvents[g.goal[0]].title,'heart','primary');
-    if(type==='hill'&&g.stat('spear'))html+=btn('dive 4','Đối đầu Báo Gai','attack','primary');
+    if(type==='hill'&&g.stat('spear'))html+=btn('dive 4',g.stat('panther')?'Đấu lại với Báo Gai':'Đối đầu Báo Gai','attack',highlight('dive 4'));
     if(o.damage)return '<p>Bão làm hỏng công trình. Sửa lại để tiếp tục sử dụng.</p>'+this.cost(g,{wood:4,stone:3,rope:1})+btn('repair','Sửa chữa','craft','primary');
     if(key&&!g.stat(key)){
-      const [name,question]=PUZZLES[key];
-      html+=card('<h3>'+name+'</h3><p>'+question+'</p>'+actions('<input aria-label="Nhập mã" inputmode="numeric" id="code" class="grow" maxlength="6" autocomplete="off" placeholder="Nhập mã">',btn('solve','Thử mã','','primary')));
+      const [name,question,code]=PUZZLES[key];
+      const help={
+        wind:'Đọc từng hướng theo thứ tự yêu cầu. Chữ số đầu tiên là số lần gió tây thổi.',
+        tune:'Đếm cả khoảng nghỉ. Chữ số ở giữa là số nhịp im lặng.',
+        gate:'Bắt đầu với bánh răng lớn nhất rồi đọc ngược cả dãy.',
+        coil:'Cộng 2 thêm hai lần. Số thứ hai có hai chữ số, hãy viết cả hai.'
+      };
+      html+=card('<h3>'+name+'</h3><p>'+question+'</p>'+actions('<input aria-label="Nhập mã" inputmode="numeric" id="code" class="grow" maxlength="6" autocomplete="off" placeholder="Mã '+code.length+' chữ số">',btn('solve','Thử mã','','primary'))+
+        '<small id="codeHint" role="status" hidden>'+help[key]+'</small>');
     }
     if(g.receiver(o)){
       const load=type==='pier'&&s.chapter===2;
       if(load&&g.goal?.[0]!=='boat'&&g.goal?.[0]!=='catch')html+=this.hint(g,focusStep(g));
       else if(load&&g.goal?.[0]==='catch')html+='<p>Đã câu '+g.stat('catch')+'/5 mẻ. Khi phao vào vạch vàng, chạm Kéo cần hoặc nhấn E. Sau đó nướng cá và may buồm.</p>';
-      else html+=card('<strong>'+g.story.name+'</strong>'+this.cost(g,g.story.cost)+
-        btn('deliver',load?'Lắp buồm và chất lương':'Giao vật phẩm','bag','primary'));
+      else {
+        const pending=!g.canDeliverNow();
+        const ready=!pending&&g.can(g.story.cost);
+        const explanation=pending?'Làm trước · '+g.goal[2]:!ready?'Chạm nguyên liệu màu đỏ để tìm phần còn thiếu.':'';
+        html+=card('<strong>'+g.story.name+'</strong>'+this.cost(g,g.story.cost)+
+          (explanation?'<small>'+explanation+'</small>':'')+
+          btn('deliver',load?'Lắp buồm và chất lương':'Giao vật phẩm','bag',ready?'primary':'',!ready));
+      }
     }
     if(type==='light'&&g.stat('fuel')&&!s.ending)
       html+=card('<h3>Thắp sáng hải đăng</h3><p>An muốn làm gì khi đoàn thuyền cập bến? Sau chuyến này, trở về nhà ngủ để gặp lại mẹ và bắt đầu chương 16.</p>'+
@@ -266,8 +291,8 @@ export class UI {
     if(type==='home'){
       const level=s.level;
       html+=card('<p>Ngủ đến 06 giờ sáng, hồi máu và thể lực. Khi ngủ An vẫn đói và khát.</p>'+
-        btn('sleep','Ngủ đến sáng','moon','primary',!s.done&&!g.night)+(!s.done&&!g.night?'<small>Có thể ngủ từ 19 giờ hoặc sau khi xong chương.</small>':''));
-      if(level<2)html+=card(heading(HOUSES[level+1],art('v',level+1,75),'Tăng hồi phục sau giấc ngủ.')+this.cost(g,UPGRADES[level])+btn('upgrade','Nâng cấp nhà','build'));
+        btn('sleep','Ngủ đến sáng','moon',s.done?'primary':'',!s.done&&!g.night)+(!s.done&&!g.night?'<small>Có thể ngủ từ 19 giờ hoặc sau khi xong chương.</small>':''));
+      if(level<2)html+=card(heading(HOUSES[level+1],art('v',level+1,75),'Tăng hồi phục sau giấc ngủ.')+this.cost(g,UPGRADES[level])+btn('upgrade','Nâng cấp nhà','build',g.goal?.[0]==='level'&&g.can(UPGRADES[level])?'primary':''));
     }
     if(type.startsWith('work')){
       const i=o.index,[,,,frame,who,story,cost,goods]=WORKS[i];
@@ -278,18 +303,28 @@ export class UI {
     }
     if(type==='pier'){
       if(!g.stat('boat')&&s.chapter!==2)html+=btn('panel departure','Cần làm gì để ra biển?','compass');
-      if(g.stat('boat'))html+='<b>Đi theo cốt truyện</b><small>'+(s.chapter===2?'Đi Hòn Mầm qua đêm để sang chương 4.':'Chọn đảo, bác Bảy sẽ đưa bạn sang bờ bên kia.')+'</small>';
-      if(g.stat('boat'))html+=actions(btn('sail 1','Đến Hòn Mầm','compass','primary'),btn('sail 2',s.chapter<9?'Hòn Mắt · Chương 10':'Đến Hòn Mắt','compass','',s.chapter<9));
-      if(g.stat('boat'))html+=this.suppliesForMai(g)+btn('panel runs','Hải trình phụ · Tự lái thuyền','compass')+
-        btn('expedition '+diveSpot(g),'Lái tới '+sitesBelow[diveSpot(g)].name,'drop','primary');
-      html+=btn('cast','Thả câu','hand',g.goal?.[0]==='catch'?'primary':'')+'<h3>Đổi hàng ở bến</h3>'+DEALS.map(([cost,reward],i)=>card(this.cost(g,cost)+btn('trade '+i,'Đổi lấy '+describe(reward)))).join('');
+      const cast=btn('cast','Thả câu','hand',highlight('cast'));
+      if(step.pierAction==='cast')html+=cast;
+      if(g.stat('boat')){
+        const route='expedition '+diveSpot(g);
+        const dive=btn(route,'Lái tới '+sitesBelow[diveSpot(g)].name,'drop',highlight(route));
+        if(step.action===route)html+='<small>'+step.detail+'</small>'+dive;
+        html+='<b>Đi cùng bác Bảy</b><small>'+(s.chapter===2?'Đến Hòn Mầm qua đêm để mở chương 4 và gặp Mai.':'Chọn đảo để đi thẳng đến bờ bên kia.')+'</small>';
+        html+=actions(btn('sail 1','Đến Hòn Mầm','compass',highlight('sail 1')),
+          btn('sail 2',s.chapter<9?'Hòn Mắt · Chương 10':'Đến Hòn Mắt','compass',highlight('sail 2'),s.chapter<9));
+        html+=this.suppliesForMai(g)+'<h3>Tự lái và lặn</h3>'+btn('panel runs','Hải trình phụ · Tự lái thuyền','compass');
+        if(step.action!==route)html+=dive;
+      }
+      html+=(step.pierAction==='cast'?'':cast)+'<h3>Đổi hàng ở bến</h3>'+DEALS.map(([cost,reward],i)=>card(this.cost(g,cost)+btn('trade '+i,'Đổi lấy '+describe(reward)))).join('');
     }
     if(type.startsWith('boat'))html+=btn('sail 0','Về Đảo Trăng','compass','primary');
     if(type==='plot'){
       const wait=o.crop>s.time;
-      html+=card('<p>Gieo và tưới từng luống. Cơn mưa cũng có thể tưới giúp. Cây lớn sau 69 giây. Đóng bảng để thời gian tiếp tục.</p>'+
-        (!o.crop?this.cost(g,{seed:1}):o.crop==='dry'?this.cost(g,{water:1}):'')+
-        btn('garden',!o.crop?'Gieo hạt':o.crop==='dry'?'Tưới nước':wait?'Còn '+Math.ceil(o.crop-s.time)+' giây':'Thu hoạch','hand','primary',wait));
+      html+=wait?card('<p>Rau sẽ lớn sau '+Math.ceil(o.crop-s.time)+' giây chơi. Thời gian dừng khi mở bảng.</p>'+
+        btn('close','Đóng bảng để rau lớn','play','primary')):
+        card('<p>Gieo và tưới từng luống. Mưa cũng có thể tưới giúp. Cây lớn sau 69 giây.</p>'+
+          (!o.crop?this.cost(g,{seed:1}):o.crop==='dry'?this.cost(g,{water:1}):'')+
+          btn('garden',!o.crop?'Gieo hạt':o.crop==='dry'?'Tưới nước':'Thu hoạch','hand','primary'));
     }
     if(type==='tank')html+=btn('pour','Lấy nước · '+Math.floor(o.water)+' / 8','drop','primary',o.water<1);
     if(type==='store'||JOBS[type]&&g.stat(type))html+=card('<b>Kho chung</b><p>'+(describe(s.stock)||'Mỗi 90 giây làm việc dân làng sẽ gửi hàng.')+'</p>'+btn('collect','Nhận tất cả','bag'));
