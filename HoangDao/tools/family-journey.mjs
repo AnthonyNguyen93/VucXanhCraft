@@ -15,6 +15,16 @@ export function solveClue(text){
   if(clue.includes('số chẵn kế tiếp'))return [2,4].map(v=>series.at(-1)+v).join('');
   throw Error('Unclear numeric clue: '+clue);
 }
+// The eyebrow is rendered in uppercase by CSS. Check the couple and the
+// final name as a player sees them, independent of presentation casing.
+export function verifyWedding(text){
+  assert.match(text,/Mai và An/i);
+}
+export function verifyEnding(text){
+  assert.match(text,/Đã phá đảo\s*·\s*20 chương/i);
+  assert.match(text,/An và Mai cưới nhau/i);
+  assert.match(text,/Chào con, Bình An!/i);
+}
 async function irrigate(panel){
   const tiles=panel.locator('.waterGrid button');
   // Follow the S in the caption, left inlet to right outlet. Identify
@@ -157,10 +167,10 @@ export async function continueToFamily({page,readChart,fish,capture}){
     }else if(/Ba tiếng sóng, một tiếng gió, hai tiếng mưa/.test(text)){
       for(const chime of ['Sóng','Sóng','Sóng','Gió','Mưa','Mưa'])await press(chime);
     }else if(/Đặt tên cho con/i.test(text)){
-      assert.ok(married);await press('Bình An');named=true;
+      assert.ok(married);await once('welcome-baby');await press(/^Bình An$/i);named=true;
     }else{
       if(/Ngày thành hôn/i.test(title)){
-        assert.match(text,/Mai/);await capture('wedding');married=true;
+        verifyWedding(text);await capture('wedding');married=true;
       }
       const primary=panel.locator('.content .row button').first();
       console.log('Choice',await read(primary));await primary.click();
@@ -277,8 +287,7 @@ export async function continueToFamily({page,readChart,fish,capture}){
     if(await open()){
       const text=await read(panel);
       if(/Đã phá đảo/i.test(text)){
-        assert.ok(married&&named);assert.match(text,/An và Mai cưới nhau/);
-        assert.match(text,/Chào con, Bình An!/i);
+        assert.ok(married&&named);verifyEnding(text);
         assert.equal(progress.size,17);
         await capture('family-complete');
         console.log('FAMILY PASS',turn,rescues,text);return;
