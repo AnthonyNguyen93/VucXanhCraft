@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { Game } from '../src/game.js';
+import { sources } from '../src/render.js';
 import { DAY, STORY, ITEMS, RECIPES, TOOLS, BUILD } from '../src/data.js';
 import { chart, WATER_SIZE, VOYAGES, launch } from '../src/sea.js';
 import { START, shore, dist } from '../src/world.js';
@@ -137,7 +138,11 @@ test('offline edition is current and needs no remote scripts, fonts or images',(
   try{
     execFileSync(process.execPath,[fileURLToPath(new URL('../tools/pack.mjs',import.meta.url)),out]);
     const html=readFileSync(out,'utf8');assert.doesNotMatch(html,/\bassets\/|<script[^>]+src=|^import /m);
-    assert.equal(html.match(/data:image\/webp;base64/g).length,10);
+    assert.equal(html.match(/data:image\/webp;base64/g).length,Object.keys(sources).length+1); // plus the title painting
+    for(const path of Object.values(sources)){
+      const bytes=readFileSync(new URL('../'+path,import.meta.url));
+      assert.ok(html.includes(bytes.toString('base64')),path);
+    }
     assert.equal(html,readFileSync(new URL('../dist/Hoang-Dao-v1.html',import.meta.url),'utf8'));
   }finally{rmSync(dir,{recursive:true});}
 });

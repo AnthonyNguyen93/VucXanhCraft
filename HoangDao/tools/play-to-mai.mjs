@@ -1,7 +1,8 @@
 // Play a fresh run using just the player's journal, buttons, map and fishing float.
 // No game imports, save data, world coordinates, injected controls or clock changes.
 import {createRequire} from 'node:module';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_CORE||'playwright-core');
@@ -110,6 +111,11 @@ async function fish(){
 async function play(){
   const response=await page.goto(url,{timeout:60000});
   assert.equal(response.url(),url);
+  if(process.env.HOANG_EXPECT){
+    const actual=await response.body(),expected=await readFile(process.env.HOANG_EXPECT);
+    assert.ok(actual.equals(expected),'Public HTML differs from the packaged game');
+    console.log('Pages verified',response.status(),actual.length,'bytes',createHash('sha256').update(actual).digest('hex'));
+  }
   assert.equal(await ui('#actions').getByRole('button',{name:/Tiếp tục/}).count(),0);
   if(family){
     await button('Cách chơi',ui('#actions')).click();

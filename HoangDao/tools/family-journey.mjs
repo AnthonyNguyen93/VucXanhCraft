@@ -126,7 +126,7 @@ export async function continueToFamily({page,readChart,fish,capture}){
           await key('e');await pause(380);break;
         }
         if(!/Đang bơi về/i.test(line)&&++still>20){await key('q');still=0;}
-      }else if(forest||/Tấn công|lấy đà|Né ngay|Phản công|Đang né|Ngoài tầm/i.test(line)){
+      }else if(forest||/Tấn công|lấy đà(?: |$)|Né ngay|Phản công|Đang né|Ngoài tầm/i.test(line)){
         if(/Né ngay/i.test(line))await key('Space');
         await key('f');
         await once('fight-'+chapter);

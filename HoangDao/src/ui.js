@@ -1,6 +1,6 @@
 import { opening, lifePanel, lastPage, helm, wildHud, waterButtons, depthHelp, lineFor } from './chapters.js';
 import { sitesBelow, diveSpot } from './expedition.js';
-import { vignette, walkFigure } from './wild-art.js';
+import { vignette, portrait } from './wild-art.js';
 import { atEvent, homeEvents } from './family.js';
 import { ITEMS, TOOL_ART, TOOL_RANK, WEAPONS, BUILD, NO_LIMIT, TOOLS, RECIPES, NOTES, PUZZLES, DEALS, JOBS, CONTRACTS, STORY, UPGRADES, HOUSES } from './data.js';
 import { SIZE, ISLANDS, clamp, zone, shore, island, landMetres } from './world.js';
@@ -360,7 +360,7 @@ export class UI {
       case 'discovery':{
         const i=Number(ref),area=sitesBelow[i];
         title=area.name;
-        html=intro({voice:area.voice,text:area.story})+
+        html=intro({voice:area.voice,text:area.story},g)+
           (i===4?btn('close','Trở lại đường mòn','compass','primary'):
           '<strong>Đã lấy '+area.marker.toLowerCase()+'.</strong><p>Chọn đường về rồi chạm nút Lên khi ở gần. Bạn cũng có thể bơi tiếp và tìm rương chìm.</p>'+
           btn('wild exit',g.s.voyage?'Bơi về thuyền':'Bơi về bờ','back','primary')+btn('close','Khám phá thêm','compass'));
@@ -422,10 +422,15 @@ export class UI {
     $('shade').hidden=false;
     $('panel').className=['menu','story','site','thanks','departure','opening','discovery','family','finale','depthHelp','note','new','confirm','rescue'].includes(id)?'compact':'';
     $('panel').innerHTML=`<header>${icon(k)}<h2>${title}</h2>${circle('close','Đóng','close')}</header><div class="content">${html}</div>`;
-    for(const pic of $('panel').querySelectorAll('canvas[data-art]'))vignette(pic,g,pic.dataset.art);
-    for(const pic of $('panel').querySelectorAll('canvas[data-actor]'))
-      walkFigure(pic.getContext('2d'),68,147,1.49,pic.dataset.actor==='man',0);
+    this.paintStory(g);
     if(scroll)$('panel').querySelector('.content').scrollTop=scroll;
+  }
+  paintStory(g){
+    if(!this.art)return;
+    for(const pic of $('panel').querySelectorAll('canvas[data-art]'))
+      vignette(pic,this.art,g?.s.avatar==='man',pic.dataset.art);
+    for(const pic of $('panel').querySelectorAll('canvas[data-actor]'))
+      portrait(pic,this.art,pic.dataset.actor==='man');
   }
   drawMap(g,renderer){
     const c=$('chart').getContext('2d');

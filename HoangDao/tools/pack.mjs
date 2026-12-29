@@ -15,11 +15,16 @@ for(const module of order){
 }
 let css=await read('style.css');
 for(const path of ['assets/Regular.woff','assets/Bold.woff','assets/cover.webp'])css=css.replace(path,await data(path));
+const cssSheets=[];
 for(const [k,path] of Object.entries(sources)){
   code=code.replace("'"+path+"'","'"+await data(path)+"'");
-  css=css.replace("url('"+path+"')",'var(--picture-'+k+')');
+  const url="url('"+path+"')";
+  if(css.includes(url)){
+    css=css.replace(url,'var(--picture-'+k+')');
+    cssSheets.push(k);
+  }
 }
-code+="\nfor(const [id,url] of Object.entries(sources))document.documentElement.style.setProperty('--picture-'+id,'url('+url+')');\n";
+code+="\nfor(const id of "+JSON.stringify(cssSheets)+")document.documentElement.style.setProperty('--picture-'+id,'url('+sources[id]+')');\n";
 const license=(await read('assets/OFL.txt')).replaceAll('--','–');
 const html=(await read('index.html'))
   .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')

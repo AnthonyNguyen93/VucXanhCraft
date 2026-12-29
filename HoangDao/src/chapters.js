@@ -3,7 +3,7 @@ import { sitesBelow, targetBelow, lootNear, entryX, maxDepth, diveSpot, dodgeNow
 import { beloved, atEvent, homeEvents, gardenFlow } from './family.js';
 import { dist } from './world.js';
 
-const panelArt=k=>'<canvas class="tale" width="960" height="400" data-art="'+k+'"></canvas>';
+const panelArt=k=>'<canvas class="tale" width="960" height="360" data-art="'+k+'"></canvas>';
 export function opening(){
   return panelArt('intro')+'<div class="eyebrow">Đêm cuối cùng ngọn đèn còn sáng</div>'+
     '<p>Ngày còn bé, cứ nghe ba tiếng tù và là An chạy ra bến. Mẹ đã về.</p>'+
@@ -32,10 +32,11 @@ export function lifePanel(g,ui){
         '<path stroke="currentColor" stroke-width="9" fill="none" stroke-linejoin="round" d="'+pair.map(n=>'M24 24'+arms[n]).join('')+'"/><circle cx="24" cy="24" r="7" fill="currentColor"/></svg>','',wet.has(i)?'wet':'')).join('')+'</div>'+
       '<small>Chạm để xoay 90°. Dẫn nước qua cả 9 ô, men theo từng hàng như chữ S.</small>';
   }
+  const illustration={album:12,promise:4,proposal:4,duet:14,venue:13,feastDay:13,lullaby:15}[key];
   const options=event.pattern?'<p>'+event.clue+'</p><div class="tags">'+event.pattern.map((n,i)=>
     '<span class="'+(i<g.chimes.length?'ok':'')+'">'+(i<g.chimes.length?'✓ '+event.parts[n]:i+1)+'</span>').join('')+'</div>':'';
   return (key==='wedding'?panelArt('wedding'):key==='child'?panelArt('baby'):'')+
-    '<div class="eyebrow">'+top+'</div><p class="story">'+event.line+'</p>'+options+
+    '<div class="eyebrow">'+top+'</div><p class="story">'+(illustration?art('treasures',illustration,68):'')+event.line+'</p>'+options+
     (event.cost?ui.cost(g,event.cost):'')+(key==='child'?'<b>Đặt tên cho con</b>':'')+
     '<div class="row">'+(event.options||event.parts).map((name,i)=>btn('life '+key+' '+i,name,'',!event.pattern&&i===0?'primary':'')).join('')+'</div>'+
     btn('panel journal','Xem lại hành trình','book');
@@ -62,9 +63,13 @@ export function wildHud(g,ui){
   const isHome=Math.hypot(d.x-entryX,d.y)<76,alive=foe.hp>0&&foe.phase!=='idle';
   const stat=document.getElementById('wildStatus'),keys=document.getElementById('wildKeys');
   const danger=foe.phase==='warn'||foe.phase==='charge';
+  // A shoal lies on the way to the shell. Keep the story target visible
+  // while swimming past it, even though a manual catch is possible.
+  const onCourse=d.auto==='target'&&goal&&near?.id!==goal.id;
+  const focusLoot=near&&!onCourse&&d.auto!=='exit'&&d.auto!=='air'&&!alive;
   const airMax=g.stat('air')?100:45;
   const meter=(label,pct,col)=>'<span>'+label+'<b><i style="width:'+Math.max(0,pct)+'%;background:'+col+'"></i></b></span>';
-  let text=land?'Tiến lại gần và tấn công':d.auto==='exit'?'Đang bơi về '+exit:d.auto==='air'?'Đang nổi lên':near?'Lấy '+near.name:
+  let text=land?'Tiến lại gần và tấn công':d.auto==='exit'?'Đang bơi về '+exit:d.auto==='air'?'Đang nổi lên':focusLoot?'Lấy '+near.name:
     goal?goal.name+' · '+Math.ceil(dist(d,goal)/24)+' m':'Bơi về '+exit;
   if(alive)text=foe.phase==='rest'?'Đang mất sức · Phản công!':'Tấn công '+info.boss+' · '+foe.hp+'/'+foe.max;
   if(d.until>d.time&&!danger)text=d.message;
@@ -75,8 +80,8 @@ export function wildHud(g,ui){
     '<div class="gauges">'+meter('♥ '+Math.ceil(d.life),d.life,'#ff8368')+(!land?meter('O₂ '+Math.ceil(d.air)+' s',d.air/airMax*100,d.air<13?'#ff8368':'#64dfef'):'')+'</div>'+
     '<strong class="'+(alive&&danger?'warn':'')+'">'+text+'</strong>';
   const fire=land?'Đánh':g.stat('speargun')?'Bắn lao':'Đâm lao';
-  const html=(!land?btn('wild target',d.auto==='target'?'Dừng bơi':'Bơi tới dấu','compass')+
-    btn('wild take',near?'Lấy đồ':isHome?'Lên '+exit:'Tương tác','hand',!alive&&(near||isHome&&d.loot.includes('story'))?'primary':''):'')+
+  const html=(!land?btn('wild target',d.auto==='target'?'Dừng bơi':'Bơi tới dấu','compass',!alive&&!d.auto&&goal&&!focusLoot&&!d.loot.includes('story')?'primary':'')+
+    btn('wild take',near?'Lấy đồ':isHome?'Lên '+exit:'Tương tác','hand',focusLoot||!alive&&isHome&&d.loot.includes('story')?'primary':''):'')+
     (land||g.stat('speargun')||g.stat('spear')||g.stat('harpoon')?btn('wild fire',fire,'attack',alive?'primary':''):'')+
     btn('wild dash',d.evade>0?'Hồi né':'Né','run',dodgeNow(foe)&&alive?'danger':'',d.evade>0)+
     (land?btn('wild retry','Rút lui','back'):btn('wild air','Nổi lên','drop')+btn('wild exit','Về '+exit,'back'))+

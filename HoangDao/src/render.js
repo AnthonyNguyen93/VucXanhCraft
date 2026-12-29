@@ -1,11 +1,15 @@
-import { walkFigure, wildFrame } from './wild-art.js';
+import { wildFrame } from './wild-art.js';
 import { sitesBelow, diveSpot } from './expedition.js';
 import { BUILD, TOOL_ART, TOOLS, WEAPONS } from './data.js';
 import { STRETCH, SIZE, clamp, dist, random, shore, landMetres } from './world.js';
 import { WATER_SIZE } from './sea.js';
 import { surface, ellipse, paintIsland } from './terrain.js';
 
-export const sources={kit:'assets/kit.webp',motion:'assets/motion.webp',battle:'assets/battle.webp',extra:'assets/extra.webp',s:'assets/sea.webp',l:'assets/life.webp',v:'assets/village.webp',f:'assets/flora.webp',i:'assets/icons.webp'};
+export const sources={
+  wreck:'assets/wreck.webp',places:'assets/wild-places.webp',scenes:'assets/scenes.webp',
+  swim:'assets/swim.webp',snorkel:'assets/snorkel.webp',guardian:'assets/guardian.webp',salvage:'assets/salvage.webp',
+  man:'assets/man.webp',actions:'assets/actions.webp',treasures:'assets/treasures.webp',
+  kit:'assets/kit.webp',motion:'assets/motion.webp',battle:'assets/battle.webp',extra:'assets/extra.webp',s:'assets/sea.webp',l:'assets/life.webp',v:'assets/village.webp',f:'assets/flora.webp',i:'assets/icons.webp'};
 export function loadArt(){
   return Promise.all(Object.entries(sources).map(async ([k,path])=>{
     const pic=new Image();pic.src=path;await pic.decode();return [k,pic];
@@ -60,15 +64,16 @@ function label(c,x,y,text,ink='#fff8de',size=14){
 }
 // The eight axe and pick poses share a grip. Tint only their blades once,
 // keeping highlights, motion and tool alignment identical across grades.
-function copperPoses(image){
+function copperPoses(image,male=false){
   const canvas=surface(image.width,image.height),c=canvas.getContext('2d');
   c.drawImage(image,0,0);
-  const heads=[[106,65,12,16],[34,11,11,13],[118,93,10,14],[118,107,11,14],
+  const heads=male?[[49,12,15,12],[108,105,13,19],[111,118,13,15]]:
+    [[106,65,12,16],[34,11,11,13],[118,93,10,14],[118,107,11,14],
     [103,65,14,23],[34,12,10,19],[115,88,11,22],[117,112,10,19]];
   c.scale(image.width/540,image.height/540);
   c.globalCompositeOperation='source-atop';
   heads.forEach(([x,y,w,h],i)=>{
-    x+=i%4*135;y+=(i>>2)*135;
+    x+=i%4*135;y+=male?270:(i>>2)*135;
     const grad=c.createLinearGradient(x-w,y-h,x+w,y+h);
     grad.addColorStop(0,'#9f350ac9');grad.addColorStop(.48,'#ffab47be');
     grad.addColorStop(.65,'#ffe5a5db');grad.addColorStop(1,'#b34207c9');
@@ -76,10 +81,31 @@ function copperPoses(image){
   });
   return canvas;
 }
+// Keep both actors on the same contact frames for tool impacts and attacks.
+// The second atlas holds the flasks, fishing rod, pick, hammer and trident.
+function malePose(sheet,idx){
+  const phase=idx%4,extended=phase===2||phase===3;
+  if(sheet==='l')return ['man',idx<4?[1,2,1,3][idx]:0];
+  if(sheet==='battle'){
+    if(idx<4)return ['man',extended?13:12];
+    if(idx<8)return ['actions',extended?13:12];
+    if(idx<12)return ['man',14];
+    return extended?['man',15]:['actions',14];
+  }
+  if(sheet==='extra'){
+    if(idx<=3)return ['actions',idx+4];
+    if(idx<8)return ['actions',extended?3:0];
+    if(idx<12)return ['man',[0,5,4,5][phase]];
+    return ['actions',11];
+  }
+  if(idx>=12)return ['actions',Math.min(2,phase)];
+  if(idx>=8)return ['man',[0,5,4,5][phase]];
+  return [idx<4?'man':'actions',8+Math.max(0,phase-1)];
+}
 export class Renderer {
   constructor(canvas,art){
     this.el=canvas;this.c=canvas.getContext('2d',{alpha:false});this.art=art;
-    this.copper={motion:copperPoses(art.motion)};
+    this.copper={motion:copperPoses(art.motion),man:copperPoses(art.man,true),actions:copperPoses(art.actions,true)};
     this.terrain=paintIsland();this.fx=[];this.zoom=1;this.t=0;this.hits=[];
     // Mirror the four edges of a small patch of deep water to make one
     // continuous repeated texture, even outside the playable chart.
@@ -187,17 +213,21 @@ export class Renderer {
     label(c,x,y+31,Math.ceil(dist(b,goal)/10)+' m');
     if(ui.dest)diamond(c,...xy(ui.dest),8,'#ffffffab');
   }
+  forestActor(g,d){
+    const attacking=d.flash>0;
+    let sheet=d.move&&!attacking?'l':'battle';
+    const windup=attacking?clamp(Math.floor((.38-d.flash)*14),0,3):0;
+    let idx=sheet==='l'?Math.floor(this.t*11)%4:g.weapon.row*4+windup;
+    if(sheet==='l'){
+      const width=g.s.weapon==='blade'?58:93;
+      sprite(this.c,this.art,'kit',TOOL_ART[g.s.weapon],-d.dir*16,width/2-24,width,d.dir>0);
+    }
+    if(g.s.avatar==='man')[sheet,idx]=malePose(sheet,idx);
+    const [,,w,h]=frameBox(sheet,idx);
+    sprite(this.c,this.art,sheet,idx,d.dir*(windup>=2?19:0),43,122*w/h,d.dir<0);
+  }
   drawActor(g,x,y,size){
     const {c,t,scale:z,art}=this,{p,work,pose,fishing}=g;
-    if(g.s.avatar==='man'){
-      const action=work?.kind||pose?.kind,u=work?(1-work.left/work.time)*work.cycles:pose?pose.t/pose.duration:0;
-      const act=fishing?'fish':['drink','eat'].includes(action)?'drink':action==='lift'?'lift':work||action==='hammer'?'chop':'';
-      const hit=Math.sin(Math.PI*(u%1))**2;
-      walkFigure(c,x,y,size/103,true,t,{dir:p.dir,stride:g.moving?Math.sin(t*13):0,act,hit,
-        lean:act==='lift'?hit:act==='chop'?.46*hit:g.moving?.14:.025,
-        copper:action==='axe'?g.stat('bronze'):g.stat('drill'),weapon:act==='chop'?action:act?'':g.s.weapon});
-      return;
-    }
     let sheet='l',idx=g.moving?Math.floor(t*(g.dash?21:10))%4:p.look<0?5:4;
     let d=p.dir,lift=g.moving?Math.abs(Math.sin(t*15))*3:Math.sin(t*3)*1.3;
     const phase=(frames,progress)=>frames[Math.min(frames.length-1,Math.floor(progress*frames.length))];
@@ -251,9 +281,11 @@ export class Renderer {
     if(g.invul>0&&Math.floor(t*10)%2)c.globalAlpha=.61;
     // Some extended poses extend outside the standard 1/4 width cell.
     // Keep a constant projected height and plant the feet at the same level.
+    const walking=sheet==='l';
+    if(g.s.avatar==='man')[sheet,idx]=malePose(sheet,idx);
     const box=frameBox(sheet,idx);
     const width=size*box[2]/box[3];
-    if(g.moving&&g.weapon&&sheet==='l'){
+    if(g.moving&&g.weapon&&walking){
       const carried={blade:45,spear:78,bow:61,harpoon:76}[g.s.weapon];
       sprite(c,art,'kit',TOOL_ART[g.s.weapon],x-d*13*z,y-(60-carried/2+lift)*z,carried*z,d>0);
     }
@@ -322,8 +354,9 @@ export class Renderer {
         continue;
       }
       if(o.type==='home'&&g.stat('wedding')){
-        walkFigure(c,x+68*z,y+10*z,z*.87,g.s.avatar!=='man',t,{dir:-1});
-        if(g.stat('child')){sprite(c,this.art,'i',11,x+48*z,y+10*z,40*z);ellipse(c,x+50*z,y-17*z,7*z,7*z,'#ffbf8c');}
+        const mai=g.s.avatar==='man';
+        sprite(c,this.art,mai?'l':'actions',mai?7:15,x+76*z,y+10*z,94*z,true);
+        if(g.stat('child'))sprite(c,this.art,'salvage',11,x+48*z,y+25*z,62*z);
       }
       const bob=animal?Math.sin(t*(o.run?16:5)+o.x*.1)*z*2:0;
       const swing=g.work?.o===o&&g.work.kind!=='lift'?((1-g.work.left/g.work.time)*g.work.cycles)%1:0;

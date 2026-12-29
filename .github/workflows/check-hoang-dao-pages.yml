@@ -115,7 +115,7 @@ jobs:
           mkdir -p "$HOANG_CAPTURE"
           (
             set +e
-            node HoangDao/tools/play-to-mai.mjs --family
+            HOANG_EXPECT=HoangDao/dist/Hoang-Dao-v1.html node HoangDao/tools/play-to-mai.mjs --family
             echo "$?" > "$HOANG_CAPTURE/result"
           ) </dev/null >"$HOANG_CAPTURE/journey.log" 2>&1 &
           bash HoangDao/tools/wait-journey.sh "New game"

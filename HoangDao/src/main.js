@@ -52,7 +52,10 @@ function show(id,tab=0,ref=null,refresh=false){
   if(id==='map')ui.drawMap(game,renderer);
 }
 function prepare(){
-  if(!ready)ready=loadArt().then(pictures=>{renderer=new Renderer(canvas,pictures);})
+  if(!ready)ready=loadArt().then(pictures=>{
+    ui.art=pictures;ui.paintStory(game);
+    renderer=new Renderer(canvas,pictures);
+  })
     .catch(e=>{ready=null;throw e;});
   return ready;
 }

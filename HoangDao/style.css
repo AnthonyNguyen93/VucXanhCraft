@@ -173,6 +173,7 @@ h1{font-size:9vw}.seal svg{width:51px;height:29px}.subtitle{font-size:11px}
 .tags button:hover{border-color:#ffda8780}
 
 .art.kit{background-image:url('assets/kit.webp')}
+.art.treasures{background-image:url('assets/treasures.webp')}
 #gear,#departure{position:absolute;border:1px solid #fff2b752;border-radius:24px;box-shadow:var(--shadow);background:var(--bar);height:45px;padding:4px 15px 4px 10px;font-size:14px;gap:7px}
 #departure{right:var(--pad);top:77px;color:var(--gold)}
 #gear{bottom:29px;left:var(--pad)}
@@ -216,7 +217,7 @@ h1{font-size:9vw}.seal svg{width:51px;height:29px}.subtitle{font-size:11px}
 #departure{top:57px}
 }
 
-.tale{width:100%;height:auto;display:block;border-radius:14px;border:1px solid #ffda874d}
+.tale{width:100%;height:auto;aspect-ratio:8/3;display:block;border-radius:14px;border:1px solid #ffda874d}
 .cast{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cast button{padding:2px 8px 0;gap:2px}
 .cast small{display:block;color:inherit;font-weight:400}
@@ -266,3 +267,12 @@ h1{font-size:9vw}.seal svg{width:51px;height:29px}.subtitle{font-size:11px}
 .waterGrid button:first-child:before,.waterGrid button:last-child:after{position:absolute;font-size:13px;color:#6df3ff;white-space:nowrap}
 .waterGrid button:first-child:before{content:"Suối ›";right:110%}
 .waterGrid button:last-child:after{content:"› Cây";left:110%;color:#9dec97}
+/* On short phones, keep both character choices beside the opening text. */
+@media(min-width:610px) and (max-height:510px) and (orientation:landscape){
+  #panel.compact:has(.cast){max-width:790px;width:100%}
+  #panel:has(.cast)>header{padding:6px 15px}
+  .content:has(.cast){display:grid;grid-template-columns:40% 1fr;align-items:center;padding:11px 16px;gap:8px 16px;font-size:13px}
+  .content:has(.cast) .tale{grid-column:1;grid-row:1/4}
+  .content:has(.cast) strong,.content .cast{grid-column:1/-1;text-align:center}
+  .cast canvas{width:46px}
+}
