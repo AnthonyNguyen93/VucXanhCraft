@@ -3,6 +3,7 @@
 - Thêm đoạn mở đầu về ba tiếng tù và, lựa chọn An nam hoặc nữ và câu chuyện gia đình sau khi ngọn đèn sáng lại. Truyện có 20 chương và 86 mục trong nhật ký, bao gồm các mục ôn lại ở chương 16.
 - Có thể lặn từ bờ hoặc thả neo giữa hải trình. Thêm Bãi Vỏ Ốc, Xác tàu kéo, Động Vệt Lam và Rạn Nguyệt, kính lặn, chân vịt, bình dưỡng khí và súng phóng lao. Có cá, rong, rương, san hô, kỷ vật và ngọc trai.
 - Báo Gai, Cá mập Sẹo và Mực Đèn có dáng di chuyển, dấu báo đòn và nhịp phản công riêng. Khi thua có thể thử lại với hỗ trợ. Hết hơi có dây cứu hộ.
+- Bật lời nhắc và tô nút **Né** trước cú lao nửa giây. Khi An đang né, trạng thái đổi ngay để người chơi biết cú bấm đã được nhận.
 - Hẹn hò, nối mương, đáp chuông, lặn tìm ngọc làm nhẫn, cầu hôn, chọn nơi cưới, đóng nôi, ru và đặt tên cho con. Màn phá đảo xuất hiện sau khi gia đình đón em bé. Vẫn có thể chơi tiếp.
 - Nhật ký hướng dẫn chế đủ lượng, gieo hạt, chờ thu hoạch, đi bến và tìm đồ còn thiếu khi chuyển bản cũ. Giữ được vị trí neo, tiến độ lặn và lựa chọn gia đình.
 - Bổ sung kiểm tra tự động với ván mới, mốc lưu, cảm ứng, độ sâu, an toàn khi cạn oxy và chơi tới cuối theo chỉ dẫn.

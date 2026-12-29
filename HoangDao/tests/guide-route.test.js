@@ -1,4 +1,6 @@
 import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import {join,delimiter} from 'node:path';
 import assert from 'node:assert/strict';
 import {Game} from '../src/game.js';
 import {BUILD,PUZZLES} from '../src/data.js';
@@ -10,8 +12,20 @@ import {enterWild,anchor,lootNear,targetBelow,wildAction} from '../src/expeditio
 
 // Always take the top journal instruction. No state edits, item grants or
 // clock changes. The longer sandbox campaign also tests free exploration.
-test('journal alone supplies a playable next objective through the birth',()=>{
-  let g=new Game(),last='',same=0;
+test('journal alone supplies a playable next objective through the birth',()=>follow(new Game()));
+for(const folder of process.env.HOANG_LEGACY?.split(delimiter).filter(Boolean)||[]){
+  for(let day=1;day<=15;day++){
+    const file=join(folder,'day'+day+'.json');
+    test('resume the journal from '+file,()=>{
+      const raw=readFileSync(file,'utf8'),old=JSON.parse(raw).state;
+      const game=new Game(new Game(raw).snapshot());
+      for(const key of ['chapter','time','inv','count','ending'])assert.deepEqual(game.s[key],old[key]);
+      follow(game);
+    });
+  }
+}
+function follow(g){
+  let last='',same=0;
   const trace=[];
   const check=(condition,what)=>assert.ok(condition,what+'\n'+trace.slice(-12).join('\n')+'\n'+JSON.stringify(g.s.inv));
   function tick(input){
@@ -100,4 +114,4 @@ test('journal alone supplies a playable next objective through the birth',()=>{
   }
   check(g.stat('child')&&g.stat('wedding'),'family not complete');
   console.log('Journal',trace.length,'prompts',g.day,'days',g.s.rescues,'rescues');
-});
+}

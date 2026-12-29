@@ -10,15 +10,20 @@
 | Đã có một phần nguyên liệu, thiếu hạt giống hoặc đang đợi luống rau | Tính số mẻ theo sản lượng, dẫn tới nguồn thiếu, hiển thị thời gian chờ và nhắc đóng bảng để cây lớn |
 | Đang hẹn ở suối nhưng cần nước nấu canh | Nếu thiếu đồ cho buổi hẹn vẫn lấy được nước tại suối. Có kiểm tra hồi quy riêng |
 | Mất phương hướng dưới nước, hụt hơi hoặc thua trận | Bơi tới dấu, nổi lên hoặc về thuyền. Hết oxy được cứu về đúng điểm neo, còn đồ đã nhặt. Thử lại nhận hỗ trợ, vẫn phải thắng trận |
+| Lúc thấy “Né ngay!” cá mập đã ở ngay cạnh An. Sau hai cú lao còn 36/100 máu | Báo sớm nửa giây và giữ động tác né đến hết cú lao. Kiểm tra phản ứng tức thì, trễ 300 và 450 ms đều qua hai đòn với 100/100 máu |
 | Ván cũ đã qua những chương nay có mục tiêu mới | Giữ lựa chọn tại hải đăng. Nhật ký sau chương 15 chỉ đường tìm bù kỷ vật và trang bị |
 | Nhập sai chuỗi chuông hoặc tải lại sau lễ cưới | Có thể thử lại. Chỉ mở chơi tự do sau khi đặt tên con, không nhân đôi phần thưởng |
 
+### Kiểm tra công khai
+
+[Kiểm tra v1.3 trên Pages](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467266415) đạt cả ba tác vụ. Chrome tự động đi từ ván mới chọn An nam tới khi giao đồ cho Mai trên Hòn Mầm, đọc lời đáp và quay về Bãi Trăng lúc 7 giờ ngày 4 bằng điều khiển và chỉ dẫn hiển thị. Bài thử riêng nạp mốc qua màn hình nhập tệp để thử các trận đấu, lặn, gia đình và chơi tự do. Trang gốc Vực Xanh vẫn khởi động, đi lại và lưu được.
+
 ### Kiểm tra cục bộ
 
-- `node --test HoangDao/tests/*.test.js` đạt 36/36. [Chiến dịch](HoangDao/tests/campaign.test.js) thử hai vai, hai lựa chọn ở hải đăng, hai nơi tổ chức lễ cưới, tên con khác nhau và một lượt mô phỏng sinh tồn liên tục hai giờ. Thời gian mô phỏng không đại diện cho thời lượng một người mới chơi.
+- `node --test HoangDao/tests/*.test.js` đạt 37/37. [Chiến dịch](HoangDao/tests/campaign.test.js) thử hai vai, hai lựa chọn ở hải đăng, hai nơi tổ chức lễ cưới, tên con khác nhau và một lượt mô phỏng sinh tồn liên tục hai giờ. Thời gian mô phỏng không đại diện cho thời lượng một người mới chơi.
 - [Bài thử nhật ký](HoangDao/tests/guide-route.test.js) đi theo chỉ dẫn đầu tiên qua 749 lượt, 20 ngày trong game, không có lượt cứu hộ. Dùng luật chơi để thực hiện thao tác và giải thử thách, không tăng tài nguyên, dịch chuyển hay đặt cờ thắng. Đây là phép thử khả năng đi tiếp, chưa đo mức độ dễ hiểu đối với từng người.
 - Mở và lưu lại 15 mốc mỗi phiên bản v1.0, v1.1, v1.2. So sánh chương, thời gian, vật phẩm, bộ đếm và lựa chọn kết truyện. Dùng lại bài thử nhật ký từ từng mốc, 45/45 đi được tới lúc có con. Các mốc cũ nằm ngoài kho.
-- Chromium chạy tệp đóng gói 4.068.073 byte ở màn hình ngang và dọc mô phỏng. Kiểm tra mở đầu, chọn vai, giảm chuyển động, nhặt đồ, chế rìu, xuất nhập, từ chối tệp hỏng và tải lại. [Bài thử các mốc](HoangDao/tools/check-depth.mjs) nạp tệp do chiến dịch tạo bằng nút nhập trong game. Thử lặn từ bờ, thả neo, tải lại giữa lần lặn, đánh ba đối thủ, lấy vật chứng, lên thuyền, nhổ neo, lặn tìm hai viên ngọc, nối mương, cầu hôn, cưới, ru và đặt tên con. Chưa thử trên điện thoại vật lý.
+- Chromium chạy tệp đóng gói ở màn hình ngang và dọc mô phỏng. Kiểm tra mở đầu, chọn vai, giảm chuyển động, nhặt đồ, chế rìu, xuất nhập, từ chối tệp hỏng và tải lại. [Bài thử các mốc](HoangDao/tools/check-depth.mjs) nạp tệp do chiến dịch tạo bằng nút nhập trong game. Thử lặn từ bờ, thả neo, tải lại giữa lần lặn, đánh ba đối thủ, lấy vật chứng, lên thuyền, nhổ neo, lặn tìm hai viên ngọc, nối mương, cầu hôn, cưới, ru và đặt tên con. Chưa thử trên điện thoại vật lý.
 
 ---
 

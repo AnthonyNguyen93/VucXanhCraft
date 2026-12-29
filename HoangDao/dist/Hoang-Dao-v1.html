@@ -862,6 +862,13 @@ const sitesBelow=[
   {name:'Rạn Nguyệt',key:'moon',marker:'Trai ngọc',depth:19,voice:'An',story:'Một viên trắng ngà, một viên lam đậm. Đặt cạnh nhau mới thấy hình trăng tròn. Mình sẽ ghép chúng vào đôi nhẫn.'},
   {name:'Đèo Trúc',key:'panther',marker:'Lối lên đồi',voice:'Mai',boss:'Báo Gai',hp:21,story:'Báo Gai rút vào rừng sâu. Trên đường mòn vừa mở lại, em nhặt được một dải vải đỏ từ trạm gió.'},
 ];
+// The shark's return strike can begin within contact range. Cue the dodge
+// before movement starts and cover the full sweep even on a slow frame.
+const chargeSeconds=.52, dodgeLead=.5;
+const dodgeSpan=dodgeLead+chargeSeconds+.13;
+function dodgeNow(foe){
+  return foe.phase==='charge'||foe.phase==='warn'&&foe.left<=dodgeLead;
+}
 const diveGear=['mask','fins','air','speargun'];
 function maxDepth(g){return g.stat('mask')?(g.stat('air')?32:16):6;}
 function diveNeed(g,i){
@@ -994,7 +1001,7 @@ function wildAction(g,action){
     d.auto='target';return;
   }
   if(action==='dash'&&d.evade<=0){
-    d.evade=1.38;d.dodge=.65;d.auto='';g.emit('sound','swing');return true;
+    d.evade=1.38;d.dodge=dodgeSpan;d.auto='';g.emit('sound','swing');return true;
   }
   if(action!=='fire'||d.cool>0||d.time<.8)return;
   const ranged=land?g.s.weapon==='bow':g.stat('speargun');
@@ -1046,9 +1053,9 @@ function combatTick(g,d,dt){
       d.auto='';a.turn++;
     }
   }else if(a.phase==='warn'&&a.left<=0){
-    a.phase='charge';a.left=.52;
+    a.phase='charge';a.left=chargeSeconds;
   }else if(a.phase==='charge'){
-    const f=1-Math.max(0,a.left)/.52;
+    const f=1-Math.max(0,a.left)/chargeSeconds;
     const u=d.i===1?Math.sin(f*Math.PI/2):f;
     a.x=a.from+(a.to-a.from)*u;a.y=a.sy+(a.ty-a.sy)*u;
     if((dist(a,d)<87||d.i===2&&u>.68&&Math.hypot(a.to-d.x,a.ty-d.y)<114)&&d.dodge<=0&&d.hit<=0){
@@ -1077,7 +1084,7 @@ function wildTick(g,dt,input){
   const length=Math.hypot(dx,dy);
   d.move=length>0;
   if(d.move){
-    const speed=(land?183:g.stat('fins')?167:115)*(d.dodge>.36?2:1);
+    const speed=(land?183:g.stat('fins')?167:115)*(d.dodge>dodgeSpan-.29?2:1);
     if(dx)d.dir=dx>0?1:-1;
     d.x=clamp(d.x+dx*speed*dt/length,56,1350);
     d.y=clamp(d.y+dy*speed*dt/length,0,Math.min(maxDepth(g)*24,24*(sitesBelow[d.i].depth||0)+96));
@@ -1298,7 +1305,7 @@ function focusStep(g) {
   if(key==='panther'){
     if(!g.weapon)return item('Cầm lao tre','panel weapons','Trang bị lao hoặc cung trước khi lên đồi.');
     const hill=g.site('hill');
-    const advice='Chọn Đối đầu Báo Gai. Lúc nó lao, né bằng Space rồi đánh bằng F khi nó dừng.';
+    const advice='Chọn Đối đầu Báo Gai. Bấm Space khi thấy “Né ngay!”, rồi dùng F khi nó dừng.';
     return g.closeTo(hill)?item('Đối đầu Báo Gai','dive 4',advice):point(hill,'Lên Đồi Gió tìm Báo Gai',advice);
   }
   const depthTask=sitesBelow.findIndex(s=>s.key===key);
@@ -2484,7 +2491,7 @@ function wildFrame(view,g){
   }
   c.save();c.translate(d.x,d.y);
   if(d.hit>.67)c.globalAlpha=.58;
-  if(d.dodge>0){c.translate(0,-Math.sin(d.dodge/.65*Math.PI)*56);halo(0,0,65,'#c5fffe98');}
+  if(d.dodge>0){c.translate(0,-Math.sin(d.dodge/dodgeSpan*Math.PI)*56);halo(0,0,65,'#c5fffe98');}
   if(land)walkFigure(c,0,42,1.09,g.s.avatar==='man',t,{stride:d.move?Math.sin(t*12):0,weapon:g.s.weapon,hit:d.flash*2.6,dir:d.dir});
   else{
     if(d.time<.8){
@@ -3099,10 +3106,10 @@ function wildHud(g,ui){
   const meter=(label,pct,col)=>'<span>'+label+'<b><i style="width:'+Math.max(0,pct)+'%;background:'+col+'"></i></b></span>';
   let text=land?'Tiến lại gần và tấn công':d.auto==='exit'?'Đang bơi về '+exit:d.auto==='air'?'Đang nổi lên':near?'Lấy '+near.name:
     goal?goal.name+' · '+Math.ceil(dist(d,goal)/24)+' m':'Bơi về '+exit;
-  if(alive)text=danger?'Né khi '+info.boss+' lao tới!':foe.phase==='rest'?'Đang mất sức · Phản công!':'Tấn công '+info.boss+' · '+foe.hp+'/'+foe.max;
+  if(alive)text=foe.phase==='rest'?'Đang mất sức · Phản công!':'Tấn công '+info.boss+' · '+foe.hp+'/'+foe.max;
   if(d.until>d.time&&!danger)text=d.message;
   if(!land&&!alive&&isHome&&g.stat(info.key)&&d.loot.includes('story'))text='Đã tới · Chọn Lên '+exit;
-  if(alive&&danger)text=foe.phase==='charge'?'Né ngay!':info.boss+' lấy đà · '+foe.left.toFixed(1)+' s';
+  if(alive&&danger)text=dodgeNow(foe)?(d.dodge>0?'Đang né':'Né ngay!'):info.boss+' lấy đà · '+foe.left.toFixed(1)+' s';
   if(!land&&d.air<13)text='Sắp hết oxy · Nổi lên ngay!';
   stat.innerHTML='<div class="eyebrow">'+info.name+(land?'':' · '+(d.y/24).toFixed(1)+' / '+maxDepth(g)+' m')+'</div>'+
     '<div class="gauges">'+meter('♥ '+Math.ceil(d.life),d.life,'#ff8368')+(!land?meter('O₂ '+Math.ceil(d.air)+' s',d.air/airMax*100,d.air<13?'#ff8368':'#64dfef'):'')+'</div>'+
@@ -3111,14 +3118,14 @@ function wildHud(g,ui){
   const html=(!land?btn('wild target',d.auto==='target'?'Dừng bơi':'Bơi tới dấu','compass')+
     btn('wild take',near?'Lấy đồ':isHome?'Lên '+exit:'Tương tác','hand',!alive&&(near||isHome&&d.loot.includes('story'))?'primary':''):'')+
     (land||g.stat('speargun')||g.stat('spear')||g.stat('harpoon')?btn('wild fire',fire,'attack',alive?'primary':''):'')+
-    btn('wild dash',d.evade>0?'Hồi né':'Né','run',danger&&alive?'danger':'',d.evade>0)+
+    btn('wild dash',d.evade>0?'Hồi né':'Né','run',dodgeNow(foe)&&alive?'danger':'',d.evade>0)+
     (land?btn('wild retry','Rút lui','back'):btn('wild air','Nổi lên','drop')+btn('wild exit','Về '+exit,'back'))+
     btn('panel depthHelp','Cách chơi','book');
   if(ui.wildKeys!==html){keys.innerHTML=html;ui.wildKeys=html;}
 }
 function depthHelp(g){
   const land=g.s.explore.i===4;
-  return '<p>'+(land?'Dùng A và D hoặc chạm hai bên để di chuyển. Dùng F để đánh, chờ Báo Gai lao rồi né bằng Space. Khi nó nghỉ, mỗi đòn gây thêm 2 sát thương.':
+  return '<p>'+(land?'Dùng A và D hoặc chạm hai bên để di chuyển. Dùng F để đánh, nhấn Space khi thấy “Né ngay!”. Khi nó nghỉ, mỗi đòn gây thêm 2 sát thương.':
     'Bơi bằng WASD, chạm đích hoặc Bơi tới dấu. Lên mặt nước để hồi oxy. Bấm E hoặc Lấy đồ khi ở cạnh vật sáng. Dùng F để bắn lao khi đối thủ ở gần, Space để né. Đến chỗ xuất phát rồi bấm E để lên.')+
     '</p><small>Dây cứu hộ giữ lại đồ khi hụt hơi. Sau mỗi lần thua, bạn có thêm giáp và thời gian né.</small>'+
     btn('close','Tiếp tục','play','primary')+btn('wild retry',land?'Rút khỏi rừng':'Kéo dây cứu hộ','back');

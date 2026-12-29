@@ -39,7 +39,7 @@ Chọn **Ra khơi** hoặc nhấn **R** bất cứ lúc nào trên bờ. Chạm 
 - **Ngoài khơi**. Ở bến chọn một chuyến tự lái hoặc dùng lệnh **Lái tới** trong nhật ký khi làm nhiệm vụ lặn. Giữa biển chọn **Thả neo → Nhảy xuống** (E hai lần). Thuyền ở lại điểm neo.
 - **Dưới nước**. Bơi bằng WASD, chạm điểm đến hoặc chọn **Bơi tới dấu**. Theo dõi oxy, đến gần vật sáng và nhấn E. Ngoài các dấu truyện còn có rong, cá, san hô và rương. Nhấn **R** để nổi lên hồi hơi, **Q** để bơi về, **E** khi ở cạnh dây neo để lên thuyền, **N** để nhổ neo. Có thể về bến để tiếp tục truyện.
 - **Trang bị**. Mài kính, làm chân vịt ở chương 5. Chương 6 có bình dưỡng khí và súng phóng lao. Giới hạn độ sâu tăng từ 6 lên 16 rồi 32 m. Bình tăng thời gian thở từ 45 lên 100 giây. Dây cứu hộ đưa An trở lại nếu hụt hơi.
-- **Thử thách**. Chương 7 gặp Báo Gai ở Đồi Gió, chương 9 gặp Cá mập Sẹo ở Xác tàu kéo (14 m), chương 13 gặp Mực Đèn ở Động Vệt Lam (26 m). Chờ báo đòn, bấm Space né và F phản công. Để ý cú lao thứ hai của cá mập. Chương 18 cần hai viên ngọc ở Rạn Nguyệt (19 m).
+- **Thử thách**. Chương 7 gặp Báo Gai ở Đồi Gió, chương 9 gặp Cá mập Sẹo ở Xác tàu kéo (14 m), chương 13 gặp Mực Đèn ở Động Vệt Lam (26 m). Khi hiện **Né ngay!**, bấm Space hoặc chạm **Né**. Đợi đối thủ mất sức rồi bấm F phản công. Để ý cú lao thứ hai của cá mập. Chương 18 cần hai viên ngọc ở Rạn Nguyệt (19 m).
 
 ![Cá mập Sẹo canh giữ hộp tín hiệu](docs/xac-tau.jpg)
 
@@ -107,6 +107,8 @@ export HOANG_CAPTURE="$(mktemp -d)"
 node --test HoangDao/tests/campaign.test.js
 HOANG_SCREEN="$HOANG_CAPTURE/photos" node HoangDao/tools/check-depth.mjs
 ```
+
+Kiểm tra tiếp ván cũ bằng `HOANG_LEGACY=/tmp/v10:/tmp/v11:/tmp/v12 node --test HoangDao/tests/guide-route.test.js`. Thay đường dẫn bằng các thư mục chứa `day1.json` đến `day15.json` do bài thử chiến dịch từng bản tạo. Có thể chỉ truyền một thư mục.
 
 | Phần | Nơi sửa |
 |---|---|

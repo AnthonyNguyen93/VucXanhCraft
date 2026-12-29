@@ -9,6 +9,13 @@ export const sitesBelow=[
   {name:'Rạn Nguyệt',key:'moon',marker:'Trai ngọc',depth:19,voice:'An',story:'Một viên trắng ngà, một viên lam đậm. Đặt cạnh nhau mới thấy hình trăng tròn. Mình sẽ ghép chúng vào đôi nhẫn.'},
   {name:'Đèo Trúc',key:'panther',marker:'Lối lên đồi',voice:'Mai',boss:'Báo Gai',hp:21,story:'Báo Gai rút vào rừng sâu. Trên đường mòn vừa mở lại, em nhặt được một dải vải đỏ từ trạm gió.'},
 ];
+// The shark's return strike can begin within contact range. Cue the dodge
+// before movement starts and cover the full sweep even on a slow frame.
+const chargeSeconds=.52, dodgeLead=.5;
+export const dodgeSpan=dodgeLead+chargeSeconds+.13;
+export function dodgeNow(foe){
+  return foe.phase==='charge'||foe.phase==='warn'&&foe.left<=dodgeLead;
+}
 export const diveGear=['mask','fins','air','speargun'];
 export function maxDepth(g){return g.stat('mask')?(g.stat('air')?32:16):6;}
 export function diveNeed(g,i){
@@ -141,7 +148,7 @@ export function wildAction(g,action){
     d.auto='target';return;
   }
   if(action==='dash'&&d.evade<=0){
-    d.evade=1.38;d.dodge=.65;d.auto='';g.emit('sound','swing');return true;
+    d.evade=1.38;d.dodge=dodgeSpan;d.auto='';g.emit('sound','swing');return true;
   }
   if(action!=='fire'||d.cool>0||d.time<.8)return;
   const ranged=land?g.s.weapon==='bow':g.stat('speargun');
@@ -193,9 +200,9 @@ function combatTick(g,d,dt){
       d.auto='';a.turn++;
     }
   }else if(a.phase==='warn'&&a.left<=0){
-    a.phase='charge';a.left=.52;
+    a.phase='charge';a.left=chargeSeconds;
   }else if(a.phase==='charge'){
-    const f=1-Math.max(0,a.left)/.52;
+    const f=1-Math.max(0,a.left)/chargeSeconds;
     const u=d.i===1?Math.sin(f*Math.PI/2):f;
     a.x=a.from+(a.to-a.from)*u;a.y=a.sy+(a.ty-a.sy)*u;
     if((dist(a,d)<87||d.i===2&&u>.68&&Math.hypot(a.to-d.x,a.ty-d.y)<114)&&d.dodge<=0&&d.hit<=0){
@@ -224,7 +231,7 @@ export function wildTick(g,dt,input){
   const length=Math.hypot(dx,dy);
   d.move=length>0;
   if(d.move){
-    const speed=(land?183:g.stat('fins')?167:115)*(d.dodge>.36?2:1);
+    const speed=(land?183:g.stat('fins')?167:115)*(d.dodge>dodgeSpan-.29?2:1);
     if(dx)d.dir=dx>0?1:-1;
     d.x=clamp(d.x+dx*speed*dt/length,56,1350);
     d.y=clamp(d.y+dy*speed*dt/length,0,Math.min(maxDepth(g)*24,24*(sitesBelow[d.i].depth||0)+96));

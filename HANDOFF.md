@@ -4,14 +4,15 @@
 
 Tiếp tục trên `feat/hoang-dao-v1` của `AnthonyNguyen93/VucXanhCraft`. Nhánh nguồn trước vòng này ở `7ff1698`. Chỉ xuất tệp đóng gói thành `HoangDao/index.html` trên `gh-pages`, mốc trước khi xuất là `ed3a538`. Giữ nguyên `main` và trang gốc Vực Xanh 3D.
 
-[Bản phát hành 57b4ac0](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/57b4ac02f7fa4446216c3e253288f6646cbf8467) đã [triển khai thành công](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467117804). SHA-256 của tệp HTML là `4c619b073f88336dafc17cad924b635834ac34439dc79c2de788b1ce42ac78f1`.
+[Bản hiện tại e1216d6](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/e1216d6cc8eab47315c4be9dfaee846613fdf1fa) đã [triển khai thành công](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467602102). SHA-256 của tệp HTML là `ed1d1c8310f0770bc079d0c12cf7179bce8dd35cdb44dee465b109d172a547f4`. [Ba lượt kiểm tra trên bản đầu v1.3](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467266415) đã đạt, trong đó có ván mới gặp Mai, giao đồ rồi về Bãi Trăng lúc 7 giờ ngày 4.
 
 ### Mốc tiến độ và cách thử
 
 - Tạo ván để chọn An nam hoặc nữ sau đoạn mở đầu. Trong ván cũ An vẫn là nữ. Cờ `ending` giữ lựa chọn của An ở hải đăng. Truyện nối tiếp qua giấc ngủ sang chương 16. Chỉ `stat('child')` mới xác nhận phá đảo. Sau đó người chơi có thể tự do xây làng. Giữ khóa lưu `hoang_dao_v1`.
 - Thử từ bờ bằng **Ra khơi → Lặn từ bờ**. Thử ngoài khơi ở chương 9 bằng **Nhật ký → Lái tới Xác tàu kéo → Thả neo → Nhảy xuống**. Bơi ngược về dây neo bằng Q, lên thuyền bằng E rồi nhổ neo bằng N. Hành trình có thể tiếp tục sau khi nạp giữa lượt lặn.
 - Trong `HoangDao/src`, sửa khu lặn và trận đấu ở `expedition.js`, hình và chuyển động ở `wild-art.js`, cảnh truyện ở `chapters.js`, gia đình và câu đố ở `family.js`. `guide.js` quyết định việc nên làm tiếp. Chỉnh chương trong `data.js` rồi đóng gói lại theo [hướng dẫn](HoangDao/README.md#phát-triển).
-- Đã qua 36/36 bài kiểm tra và 45 lượt mô phỏng tiếp từ bản lưu cũ. Đã thử thao tác chạm trên Chromium mô phỏng, các trận đấu, lễ cưới, sinh con và mở lại chơi tự do. `[check-pages]` kiểm tra hai trò chơi, `[story-pages]` chơi ván mới tới Mai, `[depth-pages]` tạo mốc lưu từ chiến dịch rồi thử lặn và đoạn cuối trên Pages. Chỉ thêm các nhãn này vào commit sau khi bản công khai đã cập nhật.
+- Khi quay lại lượt lặn gặp cá mập, hai lần bấm sau tín hiệu cũ vẫn mất 64 máu. Chuyển “Né ngay!” lên trước cú lao nửa giây và kéo dài động tác né qua đoạn nguy hiểm. Đã thử bấm ngay, trễ 300 và 450 ms trong mô phỏng. Cả hai lượt lao đều né được.
+- Đã qua 37/37 bài kiểm tra và 45 lượt mô phỏng tiếp từ bản lưu cũ. Đã thử thao tác chạm trên Chromium mô phỏng, các trận đấu, lễ cưới, sinh con và mở lại chơi tự do. `[check-pages]` kiểm tra hai trò chơi, `[story-pages]` chơi ván mới tới Mai, `[depth-pages]` tạo mốc lưu từ chiến dịch rồi thử lặn và đoạn cuối trên Pages. Chỉ thêm các nhãn này vào commit sau khi bản công khai đã cập nhật.
 - Lần tiếp theo nên thử trên Safari và Android thật, đo độ dễ hiểu của nhịp né và hỏi người chơi mới có tự tìm được dây neo hay không. Khi mở rộng truyện sau chương 20, giữ bản lưu có tên con và lựa chọn địa điểm cưới.
 
 ---

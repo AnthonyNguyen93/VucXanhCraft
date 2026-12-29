@@ -1,5 +1,5 @@
 import { btn, icon, art } from './icons.js';
-import { sitesBelow, targetBelow, lootNear, entryX, maxDepth, diveSpot } from './expedition.js';
+import { sitesBelow, targetBelow, lootNear, entryX, maxDepth, diveSpot, dodgeNow } from './expedition.js';
 import { beloved, atEvent, homeEvents, gardenFlow } from './family.js';
 import { dist } from './world.js';
 
@@ -66,10 +66,10 @@ export function wildHud(g,ui){
   const meter=(label,pct,col)=>'<span>'+label+'<b><i style="width:'+Math.max(0,pct)+'%;background:'+col+'"></i></b></span>';
   let text=land?'Tiến lại gần và tấn công':d.auto==='exit'?'Đang bơi về '+exit:d.auto==='air'?'Đang nổi lên':near?'Lấy '+near.name:
     goal?goal.name+' · '+Math.ceil(dist(d,goal)/24)+' m':'Bơi về '+exit;
-  if(alive)text=danger?'Né khi '+info.boss+' lao tới!':foe.phase==='rest'?'Đang mất sức · Phản công!':'Tấn công '+info.boss+' · '+foe.hp+'/'+foe.max;
+  if(alive)text=foe.phase==='rest'?'Đang mất sức · Phản công!':'Tấn công '+info.boss+' · '+foe.hp+'/'+foe.max;
   if(d.until>d.time&&!danger)text=d.message;
   if(!land&&!alive&&isHome&&g.stat(info.key)&&d.loot.includes('story'))text='Đã tới · Chọn Lên '+exit;
-  if(alive&&danger)text=foe.phase==='charge'?'Né ngay!':info.boss+' lấy đà · '+foe.left.toFixed(1)+' s';
+  if(alive&&danger)text=dodgeNow(foe)?(d.dodge>0?'Đang né':'Né ngay!'):info.boss+' lấy đà · '+foe.left.toFixed(1)+' s';
   if(!land&&d.air<13)text='Sắp hết oxy · Nổi lên ngay!';
   stat.innerHTML='<div class="eyebrow">'+info.name+(land?'':' · '+(d.y/24).toFixed(1)+' / '+maxDepth(g)+' m')+'</div>'+
     '<div class="gauges">'+meter('♥ '+Math.ceil(d.life),d.life,'#ff8368')+(!land?meter('O₂ '+Math.ceil(d.air)+' s',d.air/airMax*100,d.air<13?'#ff8368':'#64dfef'):'')+'</div>'+
@@ -78,14 +78,14 @@ export function wildHud(g,ui){
   const html=(!land?btn('wild target',d.auto==='target'?'Dừng bơi':'Bơi tới dấu','compass')+
     btn('wild take',near?'Lấy đồ':isHome?'Lên '+exit:'Tương tác','hand',!alive&&(near||isHome&&d.loot.includes('story'))?'primary':''):'')+
     (land||g.stat('speargun')||g.stat('spear')||g.stat('harpoon')?btn('wild fire',fire,'attack',alive?'primary':''):'')+
-    btn('wild dash',d.evade>0?'Hồi né':'Né','run',danger&&alive?'danger':'',d.evade>0)+
+    btn('wild dash',d.evade>0?'Hồi né':'Né','run',dodgeNow(foe)&&alive?'danger':'',d.evade>0)+
     (land?btn('wild retry','Rút lui','back'):btn('wild air','Nổi lên','drop')+btn('wild exit','Về '+exit,'back'))+
     btn('panel depthHelp','Cách chơi','book');
   if(ui.wildKeys!==html){keys.innerHTML=html;ui.wildKeys=html;}
 }
 export function depthHelp(g){
   const land=g.s.explore.i===4;
-  return '<p>'+(land?'Dùng A và D hoặc chạm hai bên để di chuyển. Dùng F để đánh, chờ Báo Gai lao rồi né bằng Space. Khi nó nghỉ, mỗi đòn gây thêm 2 sát thương.':
+  return '<p>'+(land?'Dùng A và D hoặc chạm hai bên để di chuyển. Dùng F để đánh, nhấn Space khi thấy “Né ngay!”. Khi nó nghỉ, mỗi đòn gây thêm 2 sát thương.':
     'Bơi bằng WASD, chạm đích hoặc Bơi tới dấu. Lên mặt nước để hồi oxy. Bấm E hoặc Lấy đồ khi ở cạnh vật sáng. Dùng F để bắn lao khi đối thủ ở gần, Space để né. Đến chỗ xuất phát rồi bấm E để lên.')+
     '</p><small>Dây cứu hộ giữ lại đồ khi hụt hơi. Sau mỗi lần thua, bạn có thêm giáp và thời gian né.</small>'+
     btn('close','Tiếp tục','play','primary')+btn('wild retry',land?'Rút khỏi rừng':'Kéo dây cứu hộ','back');

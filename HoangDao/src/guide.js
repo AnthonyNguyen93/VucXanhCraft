@@ -135,7 +135,7 @@ export function focusStep(g) {
   if(key==='panther'){
     if(!g.weapon)return item('Cầm lao tre','panel weapons','Trang bị lao hoặc cung trước khi lên đồi.');
     const hill=g.site('hill');
-    const advice='Chọn Đối đầu Báo Gai. Lúc nó lao, né bằng Space rồi đánh bằng F khi nó dừng.';
+    const advice='Chọn Đối đầu Báo Gai. Bấm Space khi thấy “Né ngay!”, rồi dùng F khi nó dừng.';
     return g.closeTo(hill)?item('Đối đầu Báo Gai','dive 4',advice):point(hill,'Lên Đồi Gió tìm Báo Gai',advice);
   }
   const depthTask=sitesBelow.findIndex(s=>s.key===key);

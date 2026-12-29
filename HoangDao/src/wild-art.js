@@ -1,5 +1,5 @@
 import { clamp, random, dist } from './world.js';
-import { diveTargets, sitesBelow, targetBelow, entryX } from './expedition.js';
+import { diveTargets, sitesBelow, targetBelow, entryX, dodgeSpan } from './expedition.js';
 
 // Small articulated figures are drawn in local coordinates. Each limb turns
 // around a joint, with delayed follow-through at the ankles, wrists and tail.
@@ -387,7 +387,7 @@ export function wildFrame(view,g){
   }
   c.save();c.translate(d.x,d.y);
   if(d.hit>.67)c.globalAlpha=.58;
-  if(d.dodge>0){c.translate(0,-Math.sin(d.dodge/.65*Math.PI)*56);halo(0,0,65,'#c5fffe98');}
+  if(d.dodge>0){c.translate(0,-Math.sin(d.dodge/dodgeSpan*Math.PI)*56);halo(0,0,65,'#c5fffe98');}
   if(land)walkFigure(c,0,42,1.09,g.s.avatar==='man',t,{stride:d.move?Math.sin(t*12):0,weapon:g.s.weapon,hit:d.flash*2.6,dir:d.dir});
   else{
     if(d.time<.8){

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Game} from '../src/game.js';
 import {launch,returnToPort} from '../src/sea.js';
 import {BERTH,focusStep} from '../src/guide.js';
-import {gatherBelow,anchor,enterWild,maxDepth,wildExit,wildAction} from '../src/expedition.js';
+import {gatherBelow,dodgeNow,anchor,enterWild,maxDepth,wildExit,wildAction} from '../src/expedition.js';
 import {atEvent,chooseLife} from '../src/family.js';
 function advance(g,t,input){
   for(let i=0;i<Math.round(t*20);i++)g.tick(.05,input);
@@ -78,4 +78,26 @@ test('wrong shell sequence does not advance the finale. The baby milestone is pe
   assert.equal(chooseLife(g,'child',100),false);assert.equal(chooseLife(g,'child',1),true);
   assert.equal(g.s.done,true);assert.equal(g.s.family.baby,'Hải Đăng');
   assert.equal(chooseLife(g,'child',3),false);assert.equal(g.s.family.baby,'Hải Đăng');
+});
+
+test('the dodge cue allows a 300 ms reaction plus HUD latency for both shark strikes',()=>{
+  for(const delay of [0,.3,.45]){
+    const g=boat();
+    Object.assign(g.s.tools,{spear:true,mask:true,fins:true});
+    assert.ok(anchor(g,true));assert.ok(enterWild(g,1));
+    wildAction(g,'target');
+    const d=g.s.explore;
+    let cues=0;
+    for(let k=0;k<320&&d.foe.phase!=='rest';k++){
+      if(dodgeNow(d.foe)&&d.foe.turn>cues){
+        cues++;
+        advance(g,delay);
+        assert.ok(wildAction(g,'dash'));
+      }
+      advance(g,.05);
+    }
+    assert.equal(cues,2);
+    assert.equal(d.foe.phase,'rest');
+    assert.equal(d.life,100);
+  }
 });
