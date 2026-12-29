@@ -223,6 +223,57 @@ h1{font-size:9vw}.seal svg{width:51px;height:29px}.subtitle{font-size:11px}
 #gear{top:12px;right:115px}#gear span{display:none}
 #departure{top:57px}
 }
+
+.tale{width:100%;height:auto;display:block;border-radius:14px;border:1px solid #ffda874d}
+.cast{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cast button{padding:2px 8px 0;gap:2px}
+.cast small{display:block;color:inherit;font-weight:400}
+.cast canvas{width:min(62px,14vw);height:auto}
+#wildHud{position:absolute;inset:0;pointer-events:none}
+#wildStatus,#wildKeys{position:absolute;left:50%;transform:translateX(-50%);border-radius:18px;border:1px solid #fff3c450;background:linear-gradient(120deg,#0b2935f2,#113f46eb);box-shadow:0 4px 24px #001b2c38}
+#wildStatus{top:max(18px,env(safe-area-inset-top));display:grid;width:min(390px,92vw);padding:12px 19px;gap:6px;text-align:center}
+#wildStatus strong{font-size:15px;color:#fff5c2}
+#wildStatus .warn{color:#ff9875}
+.gauges{display:flex;gap:14px;font-size:13px;font-weight:bold}
+.gauges span{display:flex;align-items:center;gap:8px;flex:1}
+.gauges b{background:#021920;border-radius:6px;flex:1;height:7px}
+.gauges i{display:block;border-radius:inherit;height:100%}
+#wildKeys{bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:center;padding:7px;gap:5px;width:max-content;max-width:97vw;flex-wrap:wrap}
+#wildKeys button{font-size:13px;padding:10px;min-height:42px}
+#wildKeys .danger{background:#cc4c3c;color:white}
+#prompt.atSea{bottom:max(24px,env(safe-area-inset-bottom));max-width:96vw;flex-wrap:wrap;justify-content:center}
+#prompt.atSea .primary{color:#123;background:#ffdb89;transition:none}
+#hud:has(#wildHud:not([hidden])) #climate{display:none}
+@media(max-width:900px){
+  #wildStatus{top:58px;font-size:12px;padding:8px 12px}
+  #wildStatus strong{font-size:13px}
+  #wildKeys button,#prompt.atSea button{font-size:12px;gap:4px;padding:8px 10px}
+  #wildKeys svg{width:16px;height:16px}
+}
+@media(max-width:510px){
+  #wildKeys{display:grid;grid-template-columns:repeat(3,1fr);width:min(96vw,392px)}
+  #wildKeys button{padding:6px 2px}
+  #wildKeys:has(button:nth-child(4):last-child){grid-template-columns:1fr 1fr}
+  #wildKeys button:last-child:nth-child(7){grid-column:1/-1;min-height:33px}
+  #prompt.atSea button{padding:9px 8px;font-size:11px}
+  #prompt.atSea svg{display:none}
+}
+@media(max-height:510px){
+  #wildStatus{top:6px;gap:2px;padding:6px 11px;width:min(335px,50vw)}
+  #wildKeys{bottom:5px}
+  #wildKeys svg{display:none}
+  #wildKeys button{padding:6px}
+}
+
+
+.portrait{float:left;width:64px;height:77px;margin:0 12px 4px 0}
+.waterGrid{display:grid;grid-template-columns:repeat(3,1fr);margin:auto;width:min(60vw,243px);gap:2px}
+.waterGrid button{height:auto;border-radius:8px;padding:0;aspect-ratio:1;color:#b98653;background:#342f29;position:relative}
+.waterGrid button.wet{color:#65e1ec;background:#143b46}
+.waterGrid svg{width:100%;height:100%}
+.waterGrid button:first-child:before,.waterGrid button:last-child:after{position:absolute;font-size:13px;color:#6df3ff;white-space:nowrap}
+.waterGrid button:first-child:before{content:"Suối ›";right:110%}
+.waterGrid button:last-child:after{content:"› Cây";left:110%;color:#9dec97}
 </style>
 </head>
 <body>
@@ -240,7 +291,7 @@ h1{font-size:9vw}.seal svg{width:51px;height:29px}.subtitle{font-size:11px}
     <div class="subtitle">Ánh đèn cuối vịnh</div>
     <div id="actions"></div>
   </div>
-  <div id="version">HOANG ĐẢO &nbsp; / &nbsp; v1.2</div>
+  <div id="version">HOANG ĐẢO &nbsp; / &nbsp; v1.3</div>
 </section>
 <div id="hud" hidden>
   <div id="vitals" class="bar"></div>
@@ -251,6 +302,7 @@ h1{font-size:9vw}.seal svg{width:51px;height:29px}.subtitle{font-size:11px}
   <button id="gear" data-do="panel weapons" aria-label="Vũ khí"></button>
   <div id="dock" class="bar"></div>
   <div id="prompt"></div><div id="fish"></div>
+  <div id="wildHud" hidden><div id="wildStatus"></div><div id="wildKeys"></div></div>
   <div id="touch"></div><div id="stick" hidden><i></i></div>
 </div>
 <div id="shade" hidden><section id="panel" role="dialog" aria-modal="true"></section></div>
@@ -511,7 +563,7 @@ function launch(g,o,i){
 }
 function returnToPort(g,won=false){
   const b=g.s.voyage;
-  if(!b)return;
+  if(!b||g.s.explore)return;
   g.s.voyage=null;g.chart=null;
   if(won){
     const first=!g.s.runs[b.i];
@@ -524,6 +576,7 @@ function returnToPort(g,won=false){
 }
 function seaTick(g,dt,input) {
   const b=g.s.voyage,{marks,reefs,boxes,wind}=g.chart;
+  if(b.anchored)return;
   b.guard=Math.max(0,b.guard-dt);b.seconds+=dt;
   const x=input.x||0,y=input.y||0;
   b.moving=!!(x||y);
@@ -557,6 +610,7 @@ function seaTick(g,dt,input) {
 // One tide is a full solar day. The clock pauses in menus.
 const DAY = 480, VERSION = 1, SAVE = 'hoang_dao_v1';
 const ITEMS = {
+  pearl:['Ngọc trai',8],relic:['Mảnh sứ tàu cổ',15],kelp:['Rong biển',9],coral:['San hô trôi',1],
   wood:['Gỗ',0], stone:['Đá',1], fiber:['Sợi',2], rope:['Dây thừng',3],
   coco:['Dừa',4,8,24], fruit:['Quả rừng',5,12,4], fish:['Cá',6],
   meal:['Đồ nướng',7,34,0,6], water:['Nước',8,0,40], herb:['Lá thuốc',9,0,0,12],
@@ -592,6 +646,12 @@ const UPGRADES = [
 ];
 const HOUSES = ['Mái trú','Nhà lá','Nhà sàn'];
 const TOOLS = {
+  mask:['Kính lặn',8,{fiber:4,stone:2},'Nhìn xa trong bóng nước và lặn xuống 16 m. Tự đeo khi xuống nước.','bench'],
+  fins:['Chân vịt',11,{wood:3,rope:1},'Tăng tốc bơi 45%, hữu ích khi né cá mập.','bench'],
+  air:['Bình dưỡng khí',8,{bar:2,rope:1,cloth:1},'Tăng dưỡng khí từ 45 lên 100 giây. Cùng kính lặn mở độ sâu 32 m.','kiln'],
+  speargun:['Súng phóng lao',7,{bar:2,rope:1,wood:4},'Dưới nước tự ngắm mục tiêu. Bắn xa 9 m bằng F, thu dây sau mỗi phát.','kiln'],
+  rings:['Nhẫn thủy triều',15,{pearl:2,bar:1},'Hai chiếc nhẫn ghép từ hai nửa một vỏ trai. Tìm ngọc ở Rạn Nguyệt.','bench'],
+  cradle:['Nôi gỗ du',0,{wood:8,cloth:2,rope:1},'Lót vải mềm và treo quả chuông vỏ ốc bên nôi.','bench'],
   axe:['Rìu đá',12,{wood:3,stone:3,fiber:2},'Đốn cây lớn lấy gỗ và dừa.'],
   pick:['Cuốc chim',12,{wood:4,stone:6,rope:1},'Đập đá tảng và đào quặng ở sườn núi.', 'bench'],
   rod:['Cần câu',13,{wood:4,rope:2,stone:1},'Thả câu tại các bãi cá hoặc ở bến.', 'bench'],
@@ -612,7 +672,7 @@ const WEAPONS={
   bow:{rank:2,reach:405,damage:4,cool:1.08,energy:12,row:2,use:'Săn hươu từ xa'},
   harpoon:{rank:3,reach:185,damage:5,cool:.79,energy:11,row:1,use:'Xuyên giáp · Chặn thú'},
 };
-const TOOL_ART={axe:0,pick:1,rod:2,spear:3,bronze:4,drill:5,hook:6,harpoon:7,bow:8,blade:9,pack:10,boots:11,coat:12};
+const TOOL_ART={mask:10,fins:11,air:12,speargun:7,rings:6,cradle:0,axe:0,pick:1,rod:2,spear:3,bronze:4,drill:5,hook:6,harpoon:7,bow:8,blade:9,pack:10,boots:11,coat:12};
 const TOOL_RANK={axe:1,pick:1,rod:1,bronze:2,drill:2,hook:2};
 // Station access is unlocked settlement-wide after construction.
 const RECIPES = {
@@ -678,28 +738,28 @@ const STORY = [
   },{
     name:'Chum hạt giống', voice:'Bảy',
     text:'Mai đang cứu vườn giống ở giữa Hòn Mầm. Cháu mang 4 lá thuốc, 2 vải và 3 dừa đến cho cô ấy. Thiếu vải thì hái bông trên đảo để dệt. Nhớ chế lao tre phòng thân.',
-    goals:[['mai',1,'Vượt biển và đón Mai','mai'],['spear',1,'Chế lao tre ở bàn mộc'],['tank',1,'Đặt bể hứng nước'],['plot',2,'Lập hai luống rau']],
+    goals:[['mai',1,'Vượt biển và đón Mai','mai'],['spear',1,'Chế lao tre ở bàn mộc'],['tank',1,'Đặt bể hứng nước'],['plot',2,'Lập hai luống rau'],['shell',1,'Lặn tìm vỏ ốc của mẹ ở bãi cạn']],
     receiver:'mai',cost:{herb:4,cloth:2,coco:3},
     reply:{voice:'Mai',title:'Mai và chum hạt giống',
       text:'Vải này vừa đủ bọc chum hạt. Chị giữ lấy năm hạt giống và ba bình nước nhé. Em về xóm trước, chị ra thuyền ở bờ tây rồi về cùng trồng rau!',
       journal:'Mai đã nhận đủ đồ. Cô ấy gửi mình năm hạt giống và ba bình nước để cùng gây lại vườn rau ở xóm.'},
-    end:'Mai mở chiếc chum men nâu. Trong đó có cả túi hạt và cuốn sổ của người giữ đèn, ướt mất nửa đầu.',
+    end:'Vỏ ốc có ba vạch chì giống dấu trên cuốn sổ của mẹ. Giữa hai trang giấy ướt là một tấm vé tàu Phù Sa.',
   },{
     name:'Bữa cơm ba người', voice:'Mai',
     text:'Mẹ chị gửi em giữ hạt bí này. Chị tưới từng luống nhé, em sẽ gom thêm thức ăn. Mình nấu nồi canh đầu tiên mừng ngày về.',
-    goals:[['harvest',4,'Thu hoạch 4 lượt tại vườn','plot'],['kitchen',1,'Xây bếp đất'],['make:stew',4,'Nấu 4 phần canh chua'],['level',1,'Nâng mái trú thành nhà lá','home']],
+    goals:[['harvest',4,'Thu hoạch 4 lượt tại vườn','plot'],['kitchen',1,'Xây bếp đất'],['make:stew',4,'Nấu 4 phần canh chua'],['level',1,'Nâng mái trú thành nhà lá','home'],['mask',1,'Mài kính lặn'],['fins',1,'Ghép chân vịt']],
     end:'Nét chì hiện lên trên trang giấy khô. Đèn biển cạn dầu. Cuộn dây dẫn đã bị tháo và mang vào tận mỏ đồng.',
   },{
     name:'Mạch đồng đỏ', voice:'An',
     text:'Phải có đồng mới làm lại được máy phát. Vách Đỏ ở phía tây bắc vẫn còn đường mòn. Cuốc chim sẽ giúp mình mở lối.',
-    goals:[['pick',1,'Chế cuốc chim'],['mine',6,'Khai thác 6 vỉa quặng','mine'],['kiln',1,'Xây lò luyện'],['make:bar',10,'Đúc 10 thỏi đồng'],['drill',1,'Lắp cuốc đồng']],
+    goals:[['pick',1,'Chế cuốc chim'],['mine',6,'Khai thác 6 vỉa quặng','mine'],['kiln',1,'Xây lò luyện'],['make:bar',10,'Đúc 10 thỏi đồng'],['drill',1,'Lắp cuốc đồng'],['air',1,'Chế bình dưỡng khí'],['speargun',1,'Ráp súng phóng lao']],
     end:'Dưới chân lò là mảnh biển số tàu Phù Sa. Thuyền của đội sơ tán vẫn chưa ra khỏi vùng biển này.',
   },{
     name:'Lối mòn bị xới', voice:'Mai',
-    text:'Có dấu lợn rừng quanh chân đồi. Chúng bị nước đẩy lên cao. Cần trữ thuốc và dựng chòi để nhìn thấy chúng từ xa.',
-    goals:[['make:tonic',4,'Sắc 4 phần cao thuốc'],['boar',3,'Săn 3 lợn rừng ở vùng đồi (F)','hill'],['tower',1,'Dựng chòi canh'],['watch',1,'Tiếp tế cho chòi gác','tower']],
+    text:'Báo Gai đã dồn đàn lợn về sát xóm. Em sẽ giữ lối sau chòi. Cần trữ thuốc và dựng chòi để nhìn thấy chúng từ xa.',
+    goals:[['make:tonic',4,'Sắc 4 phần cao thuốc'],['boar',3,'Săn 3 lợn rừng ở vùng đồi (F)','hill'],['tower',1,'Dựng chòi canh'],['watch',1,'Tiếp tế cho chòi gác','tower'],['panther',1,'Đẩy lùi Báo Gai ở Đồi Gió','hill']],
     receiver:'tower',cost:{meal:5,tonic:2,water:4},flag:'watch',
-    end:'Từ chòi cao, An nhìn thấy một mảnh vải đỏ trên nóc trạm khí tượng. Có người cố ra hiệu.',
+    end:'Báo Gai rút vào rừng sâu. Từ chòi cao, An nhìn thấy một mảnh vải đỏ trên nóc trạm khí tượng. Có người cố ra hiệu.',
   },{
     name:'Cánh quạt ngược gió', voice:'Bảy',
     text:'Trạm trên đỉnh Đồi Gió có bản vẽ cánh quạt. Đồng hồ kẹt, nhớ đọc mấy con số người trực để lại. Đủ gió rồi thì thử phát điện.',
@@ -707,8 +767,8 @@ const STORY = [
     end:'Máy phát chạy. Trong tiếng gió rít, Mai nhận ra tiếng lạch cạch của một đài phát tín hiệu ngoài khơi.',
   },{
     name:'Ba tiếng còi', voice:'An',
-    text:'Tàu Phù Sa gọi bằng ba hồi còi. Mẹ vẫn dặn mình phải nghe đủ ba tiếng mới trả lời. Cần dựng máy thu và dò tần số của tàu.',
-    goals:[['radio',1,'Lắp máy vô tuyến'],['tune',1,'Dò kênh Phù Sa ở máy vô tuyến','radio'],['cabin',1,'Dựng nhà ngư dân'],['aid',1,'Gửi gói tiếp tế qua bến','pier']],
+    text:'Tàu Phù Sa gọi bằng ba hồi còi. Mẹ vẫn dặn mình phải nghe đủ ba tiếng mới trả lời. Máy thu sẽ dẫn đến hộp tín hiệu mẹ buộc trên xác một chiếc tàu kéo. Mình cần thả neo, lặn xuống đó.',
+    goals:[['radio',1,'Lắp máy vô tuyến'],['tune',1,'Dò kênh Phù Sa ở máy vô tuyến','radio'],['wreckLog',1,'Tìm hộp tín hiệu dưới xác tàu'],['cabin',1,'Dựng nhà ngư dân'],['aid',1,'Gửi gói tiếp tế qua bến','pier']],
     receiver:'pier',cost:{stew:6,tonic:3,cloth:4},flag:'aid',
     end:'“Phù Sa gọi đảo. Chúng tôi có 23 người. Người giữ đèn đang ở đây. Chúng tôi không thấy luồng vào.”',
   },{
@@ -731,8 +791,8 @@ const STORY = [
     end:'Bão qua, nhà vẫn đứng. Rạng sáng có giọng nói quen thuộc vọng ra từ chiếc đài. “An, con nghe thấy mẹ không?”',
   },{
     name:'Tọa độ của mẹ', voice:'Mẹ',
-    text:'Mẹ tháo lõi đèn làm nguồn cho tàu cứu nạn. Bây giờ mẹ đọc cho con cách quấn lại. Con về trạm đồi, lấy cuộn dự phòng trước nhé.',
-    goals:[['coil',1,'Tìm lõi dự phòng ở Đồi Gió','hill'],['make:wire',18,'Kéo đủ 18 sợi dây đồng'],['power',1,'Đấu điện từ cối xay','mill'],['cabin',2,'Cất nhà ngư dân thứ hai']],
+    text:'Mẹ tháo lõi đèn làm nguồn cho tàu cứu nạn. Bây giờ mẹ đọc cho con cách quấn lại. Con lấy cuộn dự phòng ở Đồi Gió. Nhật trình mẹ cất trong hang dưới chân vách đá. Cẩn thận con mực canh cửa hang!',
+    goals:[['coil',1,'Tìm lõi dự phòng ở Đồi Gió','hill'],['abyss',1,'Lấy nhật trình của mẹ trong hang Mực Đèn'],['make:wire',18,'Kéo đủ 18 sợi dây đồng'],['power',1,'Đấu điện từ cối xay','mill'],['cabin',2,'Cất nhà ngư dân thứ hai']],
     receiver:'mill',cost:{wire:8,bar:5,gear:3,rope:4},flag:'power',
     end:'Hai vệt sáng chớp trên biển. Phù Sa đã trông thấy điện ở xóm. Chỉ còn ngọn đèn trên tháp vẫn tắt.',
   },{
@@ -744,9 +804,35 @@ const STORY = [
   },{
     name:'Ánh đèn cuối vịnh', voice:'An',
     text:'Mẹ từng giữ ngọn đèn một mình. Hôm nay cả xóm cùng đốt nó. Phải mang dầu, dây và bánh răng ra tháp, rồi chọn đường về cho mình.',
-    goals:[['fuel',1,'Mang nhiên liệu đến Hòn Mắt','light'],['ending',1,'Thắp đèn và chọn kết truyện','light']],
+    goals:[['fuel',1,'Mang nhiên liệu đến Hòn Mắt','light'],['ending',1,'Thắp đèn và chọn hướng đi','light']],
     receiver:'light',cost:{oil:8,wire:6,gear:3,cloth:4},flag:'fuel',
     end:'Đèn bừng sáng. Hai mươi ba người theo những chiếc phao đỏ vào bến. Mẹ bước xuống cuối cùng, tay ôm chiếc la bàn cũ của An.',
+  },
+  {
+    name:'Những người trở về',voice:'Mẹ',
+    text:'Con nhớ vỏ ốc mẹ buộc lên mũi thuyền chứ? Đặt nó cạnh hộp tín hiệu và nhật trình. Ba kỷ vật sẽ cho con biết vì sao mẹ quay lại đây.',
+    goals:[['shell',1,'Nhặt vỏ ốc ba vạch'],['panther',1,'Giữ lối lên đồi'],['wreckLog',1,'Tìm hộp tín hiệu'],['abyss',1,'Tìm nhật trình'],['album',1,'Ghép kỷ vật với mẹ ở nhà','home'],['date',1,'Nhận lời hẹn ở bến','pier']],
+    end:'Lần đầu sau nhiều tháng, An vẽ lên hải đồ một nơi mình muốn đến, thay vì một nơi có người cần cứu.',
+  },{
+    name:'Hai người trồng một khu vườn',voice:'An',
+    text:'Một mùa gió đã qua. Chúng mình thay nhau trực đèn. Hôm nay đến lượt mình chuẩn bị bữa tối và giữ lời hứa trồng một cây trước hiên.',
+    goals:[['gardenDate',1,'Trồng cây bên vườn','plot'],['irrigate',1,'Nối mương tưới cây bên vườn','plot'],['picnic',1,'Mang hai phần canh đến suối','spring'],['duet',1,'Đáp lại tiếng chuông ở nhà','home']],
+    end:'Hai chiếc võng treo cạnh nhau dưới hiên. Tiếng chuông ấy từ nay là lời hẹn về nhà.',
+  },{
+    name:'Trăng nằm trong vỏ trai',voice:'Bảy',
+    text:'Muốn tìm ngọc làm nhẫn, đi Rạn Nguyệt. Mặt trăng lên, vỏ trai mở. Nhưng nhớ hỏi người ta có muốn cùng cháu đi đến già không đã!',
+    goals:[['promise',1,'Nói chuyện tương lai ở nhà','home'],['moon',1,'Lặn đến hai vỏ trai ở Rạn Nguyệt'],['rings',1,'Chế nhẫn thủy triều'],['proposal',1,'Hẹn nhau trên hải đăng','light']],
+    end:'Hai người cùng nói “đồng ý”, rồi bật cười vì mỗi người đã chuẩn bị một lời cầu hôn riêng.',
+  },{
+    name:'Lễ cưới mùa gió nam',voice:'Mẹ',
+    text:'Mẹ đã lấy bộ bát sơn mài xuống. Hai đứa chọn nơi làm lễ, nhờ bác Bảy dẫn cả xóm tới. Mẹ sẽ thắp ngọn đèn đầu tiên.',
+    goals:[['venue',1,'Chọn nơi cưới với bác Bảy','bay'],['feastDay',1,'Bày tiệc ở bếp đất','kitchen'],['wedding',1,'Trao nhẫn và đọc lời thề']],
+    end:'Đêm ấy cả vịnh treo đèn. Đôi vợ chồng mới cưới cùng chèo về mái nhà trên Đảo Trăng.',
+  },{
+    name:'Vạch chì đầu tiên',voice:'An',
+    text:'Một năm sau lễ cưới, chúng mình sắp đón một em bé. Mẹ gửi lại cái thước gỗ từng đo chiều cao của mình. Trên thước vẫn còn nét chì nhòe muối.',
+    goals:[['cradle',1,'Đóng nôi gỗ'],['lullaby',1,'Tập bài ru ba tiếng chuông ở bến','pier'],['child',1,'Về nhà đón con và đặt tên','home']],
+    end:'Mặt trời lên. Trên khung cửa có thêm một vạch chì bé xíu. Từ biển nhìn vào, ba ô cửa sổ sáng như ba ngôi sao.',
   },
 ];
 const PUZZLES = {
@@ -765,6 +851,318 @@ const CONTRACTS = [
   ['Chuyến lưới đêm','bay',{oil:5,meal:6},{wire:8,lens:1}],
   ['Bàn tiệc nhỏ','mai',{stew:8,fruit:5},{bar:8,herb:6}],
 ];
+
+
+// The diver is local to an anchored boat or the stretch of beach we left.
+// Distances here are 24 units per metre. Land and boat positions stay intact.
+const sitesBelow=[
+  {name:'Bãi Vỏ Ốc',key:'shell',marker:'Vỏ ốc ba vạch',depth:4,voice:'An',story:'Mẹ khắc dấu này lên chiếc tù và của hai mẹ con. Trong lòng ốc còn mẩu giấy vẽ một con tàu gãy cột buồm.'},
+  {name:'Xác tàu kéo',key:'wreckLog',marker:'Hộp tín hiệu',depth:14,voice:'Mẹ',boss:'Cá mập Sẹo',hp:19,story:'“An, mẹ chuyển mọi người sang Phù Sa rồi. Mẹ để lại cuộn băng này để con biết cả hai mươi ba người đều còn sống.”'},
+  {name:'Động Vệt Lam',key:'abyss',marker:'Nhật trình',depth:26,voice:'Mẹ',boss:'Mực Đèn',hp:27,story:'Trang cuối vẽ một ngôi nhà có ba cửa sổ. Bên cạnh là dòng chữ “đường về nhà, con tự vẽ lấy nhé”.'},
+  {name:'Rạn Nguyệt',key:'moon',marker:'Trai ngọc',depth:19,voice:'An',story:'Một viên trắng ngà, một viên lam đậm. Đặt cạnh nhau mới thấy hình trăng tròn. Mình sẽ ghép chúng vào đôi nhẫn.'},
+  {name:'Đèo Trúc',key:'panther',marker:'Lối lên đồi',voice:'Mai',boss:'Báo Gai',hp:21,story:'Báo Gai rút vào rừng sâu. Trên đường mòn vừa mở lại, em nhặt được một dải vải đỏ từ trạm gió.'},
+];
+const diveGear=['mask','fins','air','speargun'];
+function maxDepth(g){return g.stat('mask')?(g.stat('air')?32:16):6;}
+function diveNeed(g,i){
+  if(i===4)return g.weapon?'':'Trang bị vũ khí trong mục Vũ khí.';
+  if(i===0)return '';
+  if(!g.stat('mask'))return 'Cần kính lặn ở mục Chế tạo.';
+  if(i>1&&!g.stat('air'))return 'Cần bình dưỡng khí ở lò luyện.';
+  if(i<3&&!g.stat('speargun')&&!g.stat('spear')&&!g.stat('harpoon'))return 'Cần lao tre, đinh ba hoặc súng phóng lao.';
+  return '';
+}
+function diveSpot(g){
+  const i=sitesBelow.findIndex(s=>s.key===g.goal?.[0]);
+  if(i>0&&i<4)return i;
+  const b=g.s.voyage;
+  if(!b)return g.stat('speargun')?1:0;
+  const type=(Math.floor(b.x/525)+Math.floor(b.y/525)*3+b.i)%4;
+  return diveNeed(g,type)?0:type;
+}
+function anchor(g,down){
+  const b=g.s.voyage;
+  if(!b||g.s.explore)return false;
+  b.anchored=down;b.moving=false;b.guard=3;
+  g.emit('sound','drink');g.emit('save');return true;
+}
+const entryX=250;
+function diveTargets(i){
+  const main={x:935,y:sitesBelow[i].depth*24,id:'story',name:sitesBelow[i].marker};
+  if(i===4)return [];
+  const y=Math.min(main.y+35,125);
+  const list=[main,{x:505,y,id:'kelp',name:'Rong biển'},{x:92,y:y-20,id:'coral',name:'San hô trôi'},
+    {x:1270,y:main.y+4,id:'cache',name:'Rương chìm'},{x:715,y:Math.min(250,main.y),id:'fish',name:'Đàn cá'}];
+  if(i===3)list.push({x:655,y:337,id:'mate',name:'Trai ngọc'});
+  return list;
+}
+function enterWild(g,i){
+  const s=g.s,b=s.voyage;
+  if(s.explore||g.fishing||g.work||!Number.isInteger(i)||!sitesBelow[i])return false;
+  const forest=i===4;
+  if(forest){
+    if(b||!g.closeTo(g.site('hill'))||!g.stat('spear'))return false;
+  }else if(b?!b.anchored:i!==0||shore(g.p.x,g.p.y)>140)return false;
+  const need=diveNeed(g,i);if(need)return g.say(need);
+  const info=sitesBelow[i],cleared=g.stat(info.key);
+  const hp=forest||!cleared?info.hp||0:0;
+  const assisted=Math.min(3,g.stat('retry:'+i));
+  const air=g.stat('air')?100:45;
+  const cell=b?i+'-'+Math.floor(b.x/525)+'-'+Math.floor(b.y/525):'coast';
+  s.explore={i,x:entryX,y:0,dir:1,time:0,air,life:100,assisted,auto:'',move:false,
+    cool:0,dodge:0,evade:0,hit:0,flash:0,fx:0,shot:null,cell,loot:b?.cell===cell?[...b.salvage]:[],message:'',until:0,
+    foe:{x:forest?735:1090,y:forest?0:info.depth*24-24,hp,max:hp,dir:-1,
+      phase:forest?'watch':'idle',left:2.2,turn:0,from:0,to:0,ty:0,sy:0,blink:0}};
+  g.pose=null;g.dash=0;g.emit('sound',forest?'swing':'drink');g.emit('save');return true;
+}
+function restoreWild(s){
+  s.avatar??='woman';s.family??={};s.explore??=null;
+  const f=s.family;
+  if(!['woman','man'].includes(s.avatar)||!f||Object.getPrototypeOf(f)!==Object.prototype||
+    Object.keys(f).some(k=>!['date','venue','proposal','vow','baby'].includes(k)||typeof f[k]!=='string'||!/^[\p{L} ]{1,36}$/u.test(f[k])))throw Error('Gia đình không hợp lệ');
+  const d=s.explore,b=s.voyage;
+  if(b&&((b.anchored!=null&&typeof b.anchored!=='boolean')||
+    (b.route!=null&&(!Number.isInteger(b.route)||b.route<0||b.route>3))))throw Error('Neo lỗi');
+  if(b&&b.cell!=null&&(typeof b.cell!=='string'||!Array.isArray(b.salvage)||b.salvage.some(k=>typeof k!=='string')))throw Error('Khoang thuyền lỗi');
+  if(!d)return;
+  const a=d.foe;
+  const finite=(o,keys)=>!!o&&keys.split(' ').every(k=>Number.isFinite(o[k])&&Math.abs(o[k])<1e8);
+  if(!finite(d,'i x y dir time air life assisted cool dodge evade hit flash fx until')||
+    !Number.isInteger(d.i)||!sitesBelow[d.i]||d.x<0||d.x>1400||d.y<0||d.y>800||
+    !finite(a,'x y dir hp max left turn from to ty sy blink')||!['idle','watch','warn','charge','rest'].includes(a.phase)||
+    !Array.isArray(d.loot)||d.loot.some(k=>!diveTargets(d.i).some(o=>o.id===k))||
+    (d.shot&&!finite(d.shot,'x y tx ty t span damage'))||
+    (d.i===4?!!b:b?!b.anchored:d.i!==0)||!['','target','exit','air'].includes(d.auto))throw Error('Vị trí thám hiểm lỗi');
+  d.message='';d.until=0;d.move=false;
+}
+function tell(d,text){d.message=text;d.until=d.time+2;}
+function wildExit(g,failed=false){
+  const {explore:d,voyage:b}=g.s;if(!d)return false;
+  if(failed){
+    g.bump('retry:'+d.i);
+    g.say(d.i===4?'Bác Bảy đã kéo bạn ra. Thử lại với thêm giáp.':'Dây cứu hộ đã kéo bạn lên. Đồ nhặt được vẫn còn. Có thể thử lại ngay.');
+  }
+  if(b){b.cell=d.cell;b.salvage=d.loot.slice();b.guard=3;}
+  g.s.explore=null;
+  g.emit('sound','drink');g.checkStory();g.emit('save');return true;
+}
+function targetBelow(g){
+  const d=g.s.explore;if(!d||d.i===4)return;
+  const open=diveTargets(d.i).filter(o=>!d.loot.includes(o.id));
+  return open.find(o=>o.id==='mate')||open.find(o=>o.id==='story')||open.find(o=>o.id==='cache')||open[0];
+}
+function lootNear(d){
+  return diveTargets(d.i).filter(o=>!d.loot.includes(o.id)&&dist(d,o)<=73).sort((a,b)=>dist(d,a)-dist(d,b))[0];
+}
+function completeWild(g,d){
+  const info=sitesBelow[d.i],first=!g.stat(info.key);
+  if(first){
+    g.bump(info.key);
+    if(d.i===4)g.give({herb:3,meat:2});
+    if(d.i===1)g.give({wire:3,gear:1});
+    if(d.i===2)g.give({bar:3,oil:2});
+    g.panel('discovery',{id:String(d.i)});
+  }
+  g.emit('save');
+}
+function gatherBelow(g){
+  const d=g.s.explore;if(!d||d.i===4||d.time<.8)return;
+  const o=lootNear(d);
+  if(!o){tell(d,'Bơi tới gần vật phát sáng.');return;}
+  if((o.id==='story'||o.id==='cache')&&d.foe.hp){tell(d,'Hạ quái canh giữ trước.');return;}
+  if(o.id==='fish'&&!g.stat('spear')&&!g.stat('speargun')&&!g.stat('harpoon')){tell(d,'Cần lao tre để săn cá.');return;}
+  d.loot.push(o.id);d.fx=.55;d.auto='';
+  const reward=({kelp:{kelp:2,herb:1},coral:{coral:1,stone:2},fish:{fish:3},cache:{relic:1,ore:2,pearl:1},
+    story:d.i===3?{pearl:1}:null,mate:{pearl:1}})[o.id];
+  if(reward)g.give(reward);
+  if(o.id==='story'&&(d.i!==3||d.loot.includes('mate'))||
+    o.id==='mate'&&d.loot.includes('story'))completeWild(g,d);
+  tell(d,'Đã lấy '+o.name.toLowerCase());g.emit('sound','craft');g.emit('save');return true;
+}
+function wildAction(g,action){
+  const d=g.s.explore;if(!d)return;
+  const land=d.i===4,a=d.foe;
+  if(action==='retry'){return wildExit(g);}
+  if(action==='exit'||action==='air'||action==='target'){
+    if(land)return;
+    d.auto=d.auto===action?'':action;return;
+  }
+  if(action==='take'){
+    if(land)return;
+    if(lootNear(d))return gatherBelow(g);
+    if(Math.hypot(d.x-entryX,d.y)<76)return wildExit(g);
+    d.auto='target';return;
+  }
+  if(action==='dash'&&d.evade<=0){
+    d.evade=1.38;d.dodge=.65;d.auto='';g.emit('sound','swing');return true;
+  }
+  if(action!=='fire'||d.cool>0||d.time<.8)return;
+  const ranged=land?g.s.weapon==='bow':g.stat('speargun');
+  const damage=land?g.weapon.damage:ranged?4:g.stat('harpoon')?5:3;
+  const reach=land?(ranged?500:g.weapon.reach+54):ranged?415:194;
+  if(!a.hp){
+    const fish=diveTargets(d.i).find(o=>o.id==='fish'&&!d.loot.includes('fish'));
+    if(fish&&dist(fish,d)<reach&&(g.stat('spear')||g.stat('harpoon')||ranged)){
+      d.loot.push('fish');g.give({fish:3});d.flash=.32;g.emit('sound','swing');tell(d,'Săn được 3 cá');return true;
+    }
+    tell(d,'Chưa có mục tiêu trong tầm.');return;
+  }
+  d.dir=a.x<d.x?-1:1;
+  if(dist(a,d)>reach){tell(d,'Ngoài tầm · Lại gần hơn');return;}
+  d.cool=ranged?.81:.58;d.flash=.38;g.emit('sound','swing');
+  d.shot={x:d.x,y:d.y,tx:a.x,ty:a.y,t:0,span:ranged?.23:.13,damage:damage+(a.phase==='rest'?2:0)};
+  return true;
+}
+function combatTick(g,d,dt){
+  const a=d.foe,land=d.i===4;
+  if(!a.hp)return;
+  if(d.shot){
+    const s=d.shot;s.t+=dt;
+    if(s.t>=s.span){
+      if(Math.hypot(s.tx-a.x,s.ty-a.y)<112){
+        a.hp=Math.max(0,a.hp-s.damage);a.blink=.22;g.emit('sound','chop');
+      }
+      d.shot=null;
+      if(!a.hp){
+        if(land){completeWild(g,d);wildExit(g);return;}
+        tell(d,'Lối đã mở · Bơi đến '+sitesBelow[d.i].marker);return;
+      }
+    }
+  }
+  a.blink=Math.max(0,a.blink-dt);
+  if(a.phase==='idle'){
+    if(dist(a,d)<420)a.phase='watch';
+    return;
+  }
+  a.left-=dt;
+  if(a.phase==='watch'){
+    a.dir=d.x<a.x?-1:1;
+    const dx=d.x-a.x,dy=d.y-a.y;
+    if(Math.abs(dx)>147)a.x+=a.dir*dt*(land?142:103);
+    if(!land)a.y+=clamp(dy,-85,85)*dt;
+    if(a.left<0&&dist(a,d)<(d.i===2?420:340)){
+      a.phase='warn';a.left=1.12+.11*d.assisted;
+      a.from=a.x;a.sy=a.y;a.to=clamp(d.x+a.dir*(d.i===2?0:70),64,1340);a.ty=d.y;
+      d.auto='';a.turn++;
+    }
+  }else if(a.phase==='warn'&&a.left<=0){
+    a.phase='charge';a.left=.52;
+  }else if(a.phase==='charge'){
+    const f=1-Math.max(0,a.left)/.52;
+    const u=d.i===1?Math.sin(f*Math.PI/2):f;
+    a.x=a.from+(a.to-a.from)*u;a.y=a.sy+(a.ty-a.sy)*u;
+    if((dist(a,d)<87||d.i===2&&u>.68&&Math.hypot(a.to-d.x,a.ty-d.y)<114)&&d.dodge<=0&&d.hit<=0){
+      d.hit=1;d.life-=32-5*d.assisted;g.emit('hurt');
+    }
+    if(u>=1){
+      if(d.i===1&&a.turn%2){
+        a.turn++;a.phase='warn';a.left=1.35;a.dir*=-1;a.from=a.x;a.sy=a.y;
+        a.to=clamp(d.x+a.dir*104,60,1340);a.ty=d.y;
+      }else {a.phase='rest';a.left=1.7;}
+    }
+  }else if(a.phase==='rest'&&a.left<=0){a.phase='watch';a.left=1.8;}
+}
+function wildTick(g,dt,input){
+  const d=g.s.explore,land=d.i===4;
+  d.time+=dt;
+  if(d.time<.8)return;
+  for(const k of ['cool','evade','hit','dodge','flash','fx'])d[k]=Math.max(0,d[k]-dt);
+  let dx=input.x||0,dy=land?0:input.y||0;
+  if(dx||dy)d.auto='';
+  if(d.auto){
+    const target=d.auto==='exit'?{x:entryX,y:0}:d.auto==='air'?{x:d.x,y:0}:targetBelow(g);
+    if(!target||dist(target,d)<14)d.auto='';
+    else {dx=target.x-d.x;dy=target.y-d.y;}
+  }
+  const length=Math.hypot(dx,dy);
+  d.move=length>0;
+  if(d.move){
+    const speed=(land?183:g.stat('fins')?167:115)*(d.dodge>.36?2:1);
+    if(dx)d.dir=dx>0?1:-1;
+    d.x=clamp(d.x+dx*speed*dt/length,56,1350);
+    d.y=clamp(d.y+dy*speed*dt/length,0,Math.min(maxDepth(g)*24,24*(sitesBelow[d.i].depth||0)+96));
+  }
+  if(!land){
+    const max=g.stat('air')?100:45;
+    d.air=clamp(d.air+dt*(d.y<19?22:-(1+d.y/1400)),0,max);
+    if(!d.air)return wildExit(g,true);
+  }
+  combatTick(g,d,dt);
+  if(d.life<=0)wildExit(g,true);
+}
+
+// Only a completed action advances the chapter. Closing a conversation or
+// mistyping the bell pattern never charges supplies or consumes a choice.
+function beloved(g){return g.s.avatar==='man'?'Mai':'Khôi';}
+const homeEvents={
+  album:{title:'Hải đồ của mẹ',line:'Ghép vỏ ốc với mảnh băng ở xác tàu. Nhật trình chỉ về đâu?',pattern:[0,2,1],clue:'Mẹ đặt vỏ ốc trước, nhật trình sau cùng. Hộp tín hiệu nằm giữa.',parts:['Vỏ ốc','Nhật trình','Hộp tín hiệu']},
+  date:{title:'Một lời mời',line:'“Từ ngày về bờ, mình vẫn tự hỏi ngoài những con tàu, An thích vẽ gì? Mai mình cùng đi nhé?”',options:['Vẽ vịnh lúc bình minh','Ngắm sao trên bến']},
+  gardenDate:{title:'Dưới mái hiên',line:'Hai người lấy hạt trong chum cũ, trồng một cây bàng cạnh luống rau. “Mười năm nữa, chỗ này sẽ có đủ bóng mát cho cả nhà.”',cost:{seed:1,water:1},options:['Cùng trồng cây']},
+  irrigate:{title:'Mương dẫn nước',line:'Xoay các ống tre để nối dòng nước từ suối bên trái đến gốc cây dưới cùng bên phải. Đoạn đã có nước sẽ sáng màu xanh.',options:[]},
+  picnic:{title:'Bữa tối bên suối',line:'“Hồi bão lớn, mình sợ nhất là quên mất mùi một bữa cơm nhà. An có muốn sau này mình cùng nấu mỗi tối không?”',cost:{stew:2},options:['Chia hai bát canh']},
+  duet:{title:'Chuông gió ngoài hiên',line:'Hai người buộc ba vỏ ốc ngoài cửa. Gõ đáp lại tín hiệu hẹn nhau về nhà.',pattern:[2,0,1,0],clue:'Vỏ lớn gọi trước, vỏ bé trả lời. Vỏ vừa xen vào, bé đáp lần cuối.',parts:['Bé','Vừa','Lớn']},
+  promise:{title:'Hẹn qua mùa bão',line:'“Mình muốn già đi bên An. Trước khi chọn nhẫn, ta hứa với nhau một điều được không?”',options:['Luôn cùng nhau ra khơi','Thay nhau giữ đèn']},
+  proposal:{title:'Hai chiếc nhẫn',line:'An mở lòng bàn tay. Người bên cạnh cũng đang giấu một chiếc hộp. “Chúng mình làm một gia đình nhé?”',options:['Trao nhẫn dưới ngọn đèn','Trao nhẫn khi bình minh lên']},
+  venue:{title:'Thiệp cưới của xóm',line:'Bác Bảy đã gọi đủ thuyền về. “Hai đứa muốn bác kết hoa ở đâu?”',options:['Bến thuyền','Hải đăng']},
+  feastDay:{title:'Mâm cơm sum họp',line:'Mẹ bày bát. Bác Bảy nhóm lửa. Cả xóm cùng gói những phần cá nướng trong lá chuối.',cost:{meal:3,crop:2,water:2},options:['Dọn tiệc mời xóm chài']},
+  wedding:{title:'Ngày thành hôn',line:'Hai người nắm tay trước gia đình và cả xóm. “Trước biển và những người thân yêu, mình nguyện cùng An chăm sóc mái nhà này.”',options:['Dẫu bão cũng về bên nhau','Cùng nhau đi trọn đời']},
+  lullaby:{title:'Lời ru của biển',line:'Mấy tháng sau, mẹ mang chuông xuống bến. “Con nhớ tiếng gọi của tàu Phù Sa không? Thử gõ thật khẽ cho bé nghe.”',pattern:[1,1,1,0,2,2],clue:'Ba tiếng sóng, một tiếng gió, hai tiếng mưa.',parts:['Gió','Sóng','Mưa']},
+  child:{title:'Chào con đến với đảo',line:'Ngày đầu mùa nắng, em bé chào đời. Hai vợ chồng đặt con vào chiếc nôi gỗ. Ngoài hiên, bà đã mài sẵn bút chì.',options:['Bình An','Hải Đăng','Minh Châu','An Nhiên']},
+};
+function familySite(g,key){
+  const id=key==='wedding'?(g.s.family.venue==='Hải đăng'?'light':'pier'):g.goal?.[3];
+  return g.building(id)||g.site(id);
+}
+function atEvent(g,key){
+  const event=homeEvents[key];
+  return key===g.goal?.[0]&&!!event&&!g.s.voyage&&!g.s.explore&&g.closeTo(familySite(g,key))&&(!event.cost||g.can(event.cost));
+}
+function chooseLife(g,key,choice){
+  if(!atEvent(g,key)||!Number.isInteger(choice))return false;
+  const event=homeEvents[key],f=g.s.family;
+  if(key==='irrigate')return turnPipe(g,choice);
+  if(event.pattern){
+    g.chimes??=[];
+    if(choice!==event.pattern[g.chimes.length]){
+      g.chimes=[];return g.say('Chưa khớp. Thử từ đầu theo dòng gợi ý.');
+    }
+    g.chimes.push(choice);g.emit('sound','craft');
+    if(g.chimes.length!==event.pattern.length)return false;
+    g.chimes=[];
+  }else if(!event.options[choice])return false;
+  if(event.cost&&!g.pay(event.cost))return false;
+  const field=({date:'date',venue:'venue',promise:'vow',proposal:'proposal',child:'baby'})[key];
+  if(field)f[field]=event.options[choice];
+  g.bump(key);g.emit('sound','build');g.checkStory();g.emit('save');return true;
+}
+
+// Corner and straight tiles connect the spring at the left to the tree at
+// the right. Follow the real connections to highlight the first loose joint.
+const pipes=[[3,1],[3,1],[3,2],[1,2],[1,3],[0,3],[0,1],[3,1],[3,1]];
+const startTurns=[1,0,3,2,1,0,3,0,1];
+function gardenFlow(g){
+  const turns=g.pipes||startTurns,wet=new Set();
+  const ends=pipes.map((pair,i)=>pair.map(n=>(n+turns[i])%4));
+  let i=0,inlet=3;
+  while(i>=0&&i<9&&!wet.has(i)){
+    if(!ends[i].includes(inlet))break;
+    wet.add(i);
+    const out=ends[i].find(e=>e!==inlet);
+    if(i===8&&out===1)return {ends,wet,solved:true};
+    if((i%3===0&&out===3)||(i%3===2&&out===1))break;
+    i+=[-3,1,3,-1][out];inlet=(out+2)%4;
+  }
+  return {ends,wet,solved:false};
+}
+function turnPipe(g,i){
+  if(!atEvent(g,'irrigate')||!Number.isInteger(i)||i<0||i>=9)return false;
+  g.pipes??=startTurns.slice();
+  g.pipes[i]=(g.pipes[i]+1)%4;g.emit('sound','drink');
+  if(!gardenFlow(g).solved)return false;
+  g.bump('irrigate');g.give({crop:4,fruit:3});g.emit('save');g.checkStory();return true;
+}
+
+
 
 
 
@@ -820,7 +1218,8 @@ function focusStep(g) {
     }
     return item(verb,g.closeTo(o)?'use '+o.id:'pin '+o.id,detail,o);
   };
-  if(g.s.ending)return item('Tiếp tục dựng xóm','panel journal 4','Tìm cờ đỏ và khôi phục các công trình trên đảo.');
+  if(g.stat('child'))return item('Tiếp tục dựng xóm','panel journal 4','Tìm cờ đỏ và khôi phục các công trình trên đảo.');
+  if(g.s.voyage)return item(g.s.voyage.anchored?'Nhảy xuống nước hoặc nhổ neo':'Thả neo để lặn','panel runs','Chọn Về bến để tiếp tục câu chuyện trên đảo.');
   if(g.s.done&&g.s.chapter===2&&g.stat('boat'))return point(g.building('pier'),'Lên thuyền đến Hòn Mầm','Chọn Đến Hòn Mầm tại bến. An qua đêm trên thuyền, mở chương 4 khi cập bờ.');
   if(g.s.done)return point(g.building('home'),'Về nhà ngủ để sang chương '+(g.s.chapter+2),'Chạm mái trú hoặc nhấn E rồi chọn Ngủ đến sáng. Bạn cũng có thể ở lại làm việc đến bình minh.');
   const plan=(id,visited=new Set(),quantity=1,purpose='')=>{
@@ -838,9 +1237,9 @@ function focusStep(g) {
     const cost=tool?tool[2]:(build||recipe)[3];
     // Plan a full batch for repeated early chores, including ingredients
     // of the sail. Never round four needed items up to the generic ×5.
-    const batch=['rope','cloth','roast'].includes(id)?Math.min(5,quantity):1;
+    const batch=recipe?Math.min(5,Math.ceil(quantity/recipe[2])):1;
     const total=Object.fromEntries(Object.entries(cost).map(([k,n])=>[k,n*batch]));
-    const task=(build||tool||recipe)[0]+(batch>1?' ×'+batch:'');
+    const task=(build||tool||recipe)[0]+(batch>1?' ×'+batch*recipe[2]:'');
     const missing=ingredient(total,visited,task);
     if(missing)return missing;
     if(id==='pier'&&shore(g.p.x,g.p.y)>330)return item('Đến bờ cát để đóng bến','berth','Theo dấu vàng tới Bãi Trăng, mở Xây dựng (B) và chọn Bến thuyền. Dùng Đặt tự động để đặt sát mép nước.',BERTH);
@@ -853,6 +1252,8 @@ function focusStep(g) {
   const ingredient=(cost,visited=new Set(),purpose='')=>{
     const need=Object.keys(cost).find(k=>(g.s.inv[k]||0)<cost[k]);
     if(!need)return null;
+    if(need==='crop')return gardenStep();
+    if(need==='pearl')return forDive(3);
     const via=need==='meal'?'roast':need;
     if(RECIPES[via])return plan(via,visited,cost[need]-(g.s.inv[need]||0),purpose);
     if(need==='coco'&&!g.stat('axe'))return plan('axe',visited);
@@ -860,9 +1261,48 @@ function focusStep(g) {
     const source=g.supply(need);
     const text='Cần thêm '+(cost[need]-(g.s.inv[need]||0))+' '+ITEMS[need][0].toLowerCase();
     if(!source&&islandId)return point(g.site('spring'),'Về Đảo Trăng lấy vật liệu',text);
-    if(!source)return item(text,'panel map','Tài nguyên mọc lại theo thời gian. Có thể đổi hàng ở bến.');
+    if(!source){
+      const stock=g.building('store')||g.site('bay');
+      if(g.s.stock[need])return point(stock,'Nhận '+ITEMS[need][0].toLowerCase()+' ở kho','Chọn Nhận tất cả để dùng vật liệu dân làng gom được.');
+      return item(text,'panel map','Tạm hết trên đảo. Đóng bảng để chờ mọc lại, ngủ qua đêm hoặc đổi hàng tại bến.');
+    }
     return point(source,text+' · '+source.name,text+(purpose?' cho '+purpose:'')+'. '+(need==='crop'?'Gieo hạt, tưới và đóng bảng chờ cây lớn.':need==='fish'?'Thả cần tại bến, kéo khi phao vào vùng vàng.':'Chọn Đi tới rồi nhấn E hoặc chạm trực tiếp vào vật.'));
   };
+  const forDive=i=>{
+    if(i===0){
+      if(shore(g.p.x,g.p.y)<=140)return item('Tìm vỏ ốc ở bãi cạn','dive 0','Chọn Bơi tới dấu, lấy vỏ ốc rồi bơi về bờ.');
+      if(islandId)return point(g.site('spring'),'Về Bãi Trăng','Tìm thuyền ở bờ tây.');
+      return item('Đến bãi cạn tìm vỏ ốc','berth','Chọn Đi tới để ra bãi cát. Mở lại nhật ký, chọn Lặn từ bờ.',BERTH);
+    }
+    const missing=diveGear.find(k=>!g.stat(k));
+    if(missing)return plan(missing);
+    const pier=g.building('pier'),name=sitesBelow[i].name;
+    const detail='Chọn Lái tới '+name+'. Ra khơi, thả neo rồi nhảy xuống. Theo dấu vàng và bơi về thuyền khi xong.';
+    return g.closeTo(pier)?item('Lặn ở '+name,'expedition '+i,detail):point(pier,'Đến bến · '+name,detail);
+  };
+  const gardenStep=()=>{
+    const plot=g.supply('crop');
+    if(!plot)return plan('plot');
+    if(!plot.crop&&!g.s.inv.seed)return plan('seed');
+    if(plot.crop==='dry'&&!g.s.inv.water)return ingredient({water:1});
+    const wait=plot.crop>g.s.time;
+    return point(plot,plot.crop==='dry'?'Tưới nước cho rau':!plot.crop?'Gieo hạt ở vườn rau':!wait?'Thu hoạch rau':'Chờ rau lớn · '+Math.ceil(plot.crop-g.s.time)+' giây',
+      wait?'Đóng bảng để cây lớn. Trong lúc đợi có thể câu cá và lấy nước.':'Gieo hạt rồi tưới nước. Đóng bảng để cây lớn trong 69 giây.');
+  };
+  if(homeEvents[key]){
+    const event=homeEvents[key],o=familySite(g,key);
+    if(event.cost&&!g.can(event.cost))return ingredient(event.cost,new Set(),event.title);
+    const detail='Đến '+o.name.toLowerCase()+' rồi chọn “'+event.title+'”.';
+    return g.closeTo(o)?item(event.title,'panel family',detail):point(o,goal[2],detail);
+  }
+  if(key==='panther'){
+    if(!g.weapon)return item('Cầm lao tre','panel weapons','Trang bị lao hoặc cung trước khi lên đồi.');
+    const hill=g.site('hill');
+    const advice='Chọn Đối đầu Báo Gai. Lúc nó lao, né bằng Space rồi đánh bằng F khi nó dừng.';
+    return g.closeTo(hill)?item('Đối đầu Báo Gai','dive 4',advice):point(hill,'Lên Đồi Gió tìm Báo Gai',advice);
+  }
+  const depthTask=sitesBelow.findIndex(s=>s.key===key);
+  if(depthTask>=0)return forDive(depthTask);
   if(key==='wreck')return point(g.site('wreck'),'Nhặt túi đồ ở xác tàu','Đi theo dấu vàng bằng WASD hoặc chọn Đi tới. Đến gần, nhấn E hoặc chạm xác tàu để nhặt túi.');
   if(g.s.chapter===3&&islandId===1&&!g.stat('mai')){
     const mai=g.site('mai');
@@ -873,16 +1313,15 @@ function focusStep(g) {
   if(g.s.chapter===3&&g.stat('mai')&&islandId===1)
     return point(g.site('boat1'),'Về Đảo Trăng gặp lại Mai','Đến thuyền ở bờ tây rồi chọn Về Đảo Trăng. Tiếp tục dựng vườn ở xóm.');
   if(key==='spring')return point(g.site('spring'),'Lấy nước ở suối Lưng Đồi','Đến gần rồi chạm suối hoặc nhấn E để uống và lấy nước. Bác Bảy cần 2 nước, 4 quả rừng và 2 dây thừng.');
-  if(key==='harvest'){
-    const plot=g.supply('crop');
-    if(!plot)return plan('plot');
-    if(!plot.crop&&!g.s.inv.seed)return plan('seed');
-    if(plot.crop==='dry'&&!g.s.inv.water)return ingredient({water:1});
-    return point(plot,plot.crop==='dry'?'Tưới nước cho rau':!plot.crop?'Gieo hạt ở vườn rau':plot.crop<=g.s.time?'Thu hoạch rau':'Chờ rau lớn','Gieo hạt rồi tưới nước. Đóng bảng để cây lớn trong 69 giây.');
-  }
+  if(key==='harvest')return gardenStep();
   if(key==='catch')return point(g.building('pier')||g.site('shoal'),'Thả câu ở bến · '+g.stat(key)+'/'+goal[1],'Tại bến, chọn Thả câu. Khi phao vào vùng vàng, chạm Kéo cần hoặc nhấn E.');
   if(key==='boar'&&!g.weapon)return item('Trang bị lao trước khi săn','panel weapons','Chọn lao hoặc đinh ba. Chạm vào lợn rừng hoặc bấm F khi nó lấy đà.');
   if(key==='mai'&&!islandId&&g.can(g.story.cost))return point(g.site('mai'),'Đến Hòn Mầm tìm Mai','Mang thuốc, vải và dừa tới cho Mai.');
+  if(key==='boar'){
+    if(islandId)return point(g.site('hill'),'Về đảo săn lợn rừng','Tìm thuyền ở bờ tây.');
+    return point(g.marker(),'Săn lợn rừng · '+g.stat('boar')+'/3','Theo dấu đến gần. Dùng F hoặc chạm vào lợn lúc nó lấy đà. Né bằng Space hoặc nút chạy.');
+  }
+  if(key==='mine'&&islandId&&!g.supply('ore'))return point(g.site('mine'),'Về mỏ đồng','Hết quặng trên đảo này.');
   if(key==='level')return ingredient(UPGRADES[g.s.level])||point(g.building('home'),goal[2],'Chạm vào nhà hoặc nhấn E để nâng cấp.');
   if(key==='repair')return ingredient({wood:4,stone:3,rope:1})||point(g.marker(),goal[2],'Sửa từng công trình được đánh dấu.');
   if(g.story.cost&&key===(g.story.flag||g.story.receiver)){
@@ -896,7 +1335,7 @@ function focusStep(g) {
 }
 function seaStep(g) {
   const id=island(g.p.x,g.p.y),o=id?g.site('boat'+id):g.building('pier');
-  if(!g.stat('boat')||!o)return focusStep(g);
+  if(!g.stat('boat')||!o||g.s.chapter>=3&&!id&&sitesBelow.slice(0,4).some(row=>row.key===g.goal?.[0]))return focusStep(g);
   const target=g.s.chapter>=9&&g.goal?.[0]!=='buoy1'?'Hòn Mắt':'Hòn Mầm';
   return {target:o,action:g.closeTo(o)?'use '+o.id:'pin '+o.id,
     label:id?'Về bến Đảo Trăng':g.closeTo(o)?'Mở bến thuyền':'Chỉ đường đến bến',
@@ -907,8 +1346,10 @@ function seaStep(g) {
 
 
 
+
+
 const initial=()=>({
-  version:VERSION,time:0,played:0,chapter:0,after:0,done:false,level:0,ending:null,
+  version:VERSION,avatar:'woman',family:{},explore:null,time:0,played:0,chapter:0,after:0,done:false,level:0,ending:null,
   p:{...START,hp:100,food:86,water:81,energy:100,dir:1,look:0},
   inv:{fruit:2},weapon:null,tools:{},count:{},buildings:[],serial:0,
   projects:{},runs:{},voyage:null,jobs:{bay:0,mai:0},orders:[],stock:{},notes:[],rescues:0,seed:9081,
@@ -1030,7 +1471,7 @@ class Game {
       .sort((a,b)=>score(a)-score(b))[0];
   }
   marker() {
-    if(this.s.ending)return;
+    if(this.stat('child')||this.s.ending&&this.s.chapter<14)return;
     const id=this.s.done?(this.s.chapter===2?'pier':'home'):this.goal?.[3];
     if(this.s.chapter===11&&this.goal?.[0]==='repair')return this.s.buildings.find(b=>b.damage);
     let t=this.site(id)||this.building(id);
@@ -1047,7 +1488,7 @@ class Game {
       s.done=true;s.after=this.day;
       this.emit('chapter',s.chapter);this.emit('save');
     }
-    if(s.done&&this.day>s.after&&s.chapter<STORY.length-1){
+    if(s.done&&!s.voyage&&this.day>s.after&&s.chapter<STORY.length-1){
       s.chapter++;s.done=false;
       if(s.chapter===11) {
         const candidates=s.buildings.filter(b=>['mill','tower','cabin','tank'].includes(b.type));
@@ -1161,6 +1602,7 @@ class Game {
     if(!o)return this.say('Lại gần rồi nhấn E, hoặc chạm trực tiếp vào vật.');
     if(!this.closeTo(o)||!this.visible(o)||this.fishing||this.work||this.s.voyage)return false;
     if(this.pose?.strike&&!this.pose.hit&&o.kind==='animal')return false;
+    if(atEvent(this,this.goal?.[0])&&o===(this.site(this.goal?.[3])||this.building(this.goal?.[3]))){this.panel('family');return true;}
     if(o.kind==='node') {
       const [,,,time,,need]=NODES[o.type];
       if(this.requires(need)&&!(o.type==='bamboo'&&this.s.weapon==='blade'))return this.say(this.requires(need)+' · Mở Chế tạo (C)');
@@ -1391,9 +1833,12 @@ class Game {
   tick(dt,input={}) {
     if(dt<=0||!Number.isFinite(dt))return;
     const {s,p}=this;
-    s.time+=dt;s.played+=dt;
+    s.played+=dt;
+    if(s.explore){wildTick(this,dt,input);return;}
+    s.time+=dt;
     this.cool=Math.max(0,this.cool-dt);this.dash=Math.max(0,this.dash-dt);this.invul=Math.max(0,this.invul-dt);
     const afloat=!!s.voyage;
+    if(afloat&&s.voyage.anchored)return;
     if(afloat){seaTick(this,dt,input);input={};}
     let dx=input.x||0,dy=input.y||0;
     if(this.fishing) {
@@ -1508,7 +1953,7 @@ class Game {
     // V1 automatically used the strongest spear in the bag.
     if(!Object.hasOwn(WEAPONS,s.weapon)||s.tools[s.weapon]!==true)
       s.weapon=['harpoon','spear','bow','blade'].find(k=>s.tools[k]===true)||null;
-    this.s=s;
+    restoreWild(s);this.s=s;
     for(const n of this.world.nodes)n.ready=ready[n.id]||0;
     this.world.animals.forEach((a,i)=>{
       const data=animals[i];
@@ -1549,6 +1994,25 @@ const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="c
 const btn=(act,label,k='',cls='',disabled=false)=>`<button data-do="${act}" class="${cls}" ${disabled?'disabled':''}>${k?icon(k):''}${label}</button>`;
 const circle=(act,label,k)=>`<button data-do="${act}" title="${label}" aria-label="${label}" class="circle">${icon(k)}</button>`;
 const art=(sheet,frame,size=44)=>`<i class="art ${sheet}" style="width:${size}px;height:${size}px;background-position:${frame%4*100/3}% ${Math.floor(frame/4)*100/3}%"></i>`;
+
+// Distinct silhouettes for expedition and household equipment.
+const gearPaths={
+  mask:'M8 20Q12 15 32 20Q52 15 56 20L53 38Q47 48 36 40L32 32L27 40Q15 48 11 38ZM56 26H61V5H55V12H56Z M14 26L25 24 M39 26L47 24',
+  fins:'M10 18Q6 3 18 5Q27 6 24 21L29 54L8 59ZM40 18Q33 6 45 4Q55 3 54 18L59 54L38 59Z M11 22L23 21M41 22L53 21M17 27L18 49M47 27L48 49',
+  air:'M13 26Q13 14 20 14H27Q34 14 34 26V55H13ZM36 23Q46 11 53 24V55H36ZM23 14V6H45V18M17 6H28M13 31H53V38H13Z',
+  speargun:'M7 45L47 12L51 17L10 53Z M21 39L31 50L27 55L15 44M31 28L43 30L45 24M13 35L55 4L53 11L61 14L51 18M10 40Q8 15 40 18',
+  rings:'M33 35A14 14 0 1 1 5 35A14 14 0 1 1 33 35M59 33A16 16 0 1 1 27 33A16 16 0 1 1 59 33M33 13L38 6H47L52 13L43 22Z',
+  cradle:'M5 30Q12 57 32 54Q52 57 59 30ZM6 26Q8 8 27 8V26ZM7 52Q31 66 57 52M20 35V43M31 35V48M43 35V43',
+  pearl:'M31 54Q-3 33 6 23Q10 15 18 18Q21 7 31 14Q43 6 46 18Q58 11 58 25Q62 37 31 54ZM43 40A11 11 0 1 1 21 40A11 11 0 1 1 43 40M22 26L19 19M43 26L46 19',
+  kelp:'M31 59Q4 45 12 25Q23 29 29 42Q17 16 35 4Q42 19 33 40Q42 22 54 22Q51 47 31 59Z',
+  relic:'M14 6H45L39 17Q62 37 41 56H20Q-2 39 20 17ZM13 25H46M14 32H47M22 7L30 16L26 19L36 28',
+  coral:'M30 57V8H35V27Q49 27 47 9H54Q57 35 35 35V57ZM29 46Q7 46 7 22H13Q13 39 29 39Z',
+};
+function equipmentArt(key,size){
+  const cool=['mask','fins','air','kelp','pearl'].includes(key);
+  if(!gearPaths[key])return '';
+  return `<svg viewBox="0 0 64 64" style="width:${size}px;height:${size}px" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#0b2934"/><path d="${gearPaths[key]}" fill="${cool?'#287a85':'#9d5235'}" stroke="${cool?'#92f5e3':'#ffcf7f'}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
 
 
 function surface(w,h){
@@ -1631,6 +2095,480 @@ function paintIsland(){
   }
   return {canvas,waves};
 }
+
+
+
+// Small articulated figures are drawn in local coordinates. Each limb turns
+// around a joint, with delayed follow-through at the ankles, wrists and tail.
+function inks(c){
+  const path=(s,f,l,w=1)=>{
+    const p=new Path2D(s);
+    if(f){c.fillStyle=f;c.fill(p);}
+    if(l){c.strokeStyle=l;c.lineWidth=w;c.stroke(p);}
+  };
+  const oval=(x,y,rx,ry,f,a=0)=>{
+    c.beginPath();c.ellipse(x,y,rx,ry,a,0,Math.PI*2);c.fillStyle=f;c.fill();
+  };
+  const line=(x,y,u,v,w,f)=>{
+    c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w;c.strokeStyle=f;c.stroke();
+  };
+  const fade=(y,h,...colors)=>{
+    const a=c.createLinearGradient(0,y,0,h);
+    colors.forEach((col,i)=>a.addColorStop(i/(colors.length-1),col));return a;
+  };
+  const halo=(x,y,r,color)=>{
+    const a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,color);a.addColorStop(1,color.slice(0,7)+'00');oval(x,y,r,r,a);
+  };
+  return {path,line,oval,fade,halo};
+}
+function humanFace(c,male,t,mask=false){
+  const {oval,path,line}=inks(c);
+  const skin='#eba061',edge='#482c2e';
+  const wind=Math.sin(t*4);
+  if(!male){
+    path(`M-6 -7 Q-18 -15 -20 -4 Q-26 ${-2+wind*6} -38 ${6+wind*8} Q-24 ${9+wind*5} -15 3 L-4 1`,'#392331',edge);
+    oval(-14,-5,3,4,'#e54e33');
+  }
+  path('M-10 -3 Q-9 -14 3 -12 Q11 -11 11 -2 L13 2 L11 3 Q10 11 3 11 L-4 9 L-9 5Z',skin,edge,1.1);
+  path('M-9 1 Q-1 10 10 6 Q10 11 4 11 L-4 9Z',male?'#af644a':'#d47e4f');
+  path('M-9 6 Q-15 3 -13 -7 L-16 -7 L-10 -11 L-12 -15 L-5 -13 Q5 -21 14 -12 L11 -11 L14 -7 Q6 -5 2 -9 L-4 -2 L-6 4Z','#30202b','#281b27',1.4);
+  path('M-12 -7 Q-6 -16 7 -13 L-4 -10 L-1 -12Z','#734334');
+  oval(-6,2,2.6,3.4,skin);
+  if(mask){
+    line(-10,-2,10,0,4,'#162f45');
+    path('M2 -5 L13 -5 Q18 0 13 4 L4 4 Q0 1 2 -5Z','#55c8dd','#132939',2);
+    line(6,-3,11,-3,1.5,'#fff9db');oval(11,7,3,3,'#123346');
+  }else{
+    line(3,-3,8,-4,1.5,edge);
+    oval(6.8,-.5,1.6,Math.sin(t*3)>.99?.3:2.2,'#301b25');oval(7,-1.3,.55,.55,'#fffbe2');
+    line(7,6,10,5.5,.9,edge);
+  }
+}
+function walkFigure(c,x,y,k,male,t,opts={}){
+  const {oval,path,line,fade}=inks(c),{stride=0,lean=0,weapon,hit=0,act='',dress=false}=opts;
+  const skin='#e99d61',dark='#112b3b',coat=dress?male?'#0f7373':'#c23837':male?'#13777a':'#e4a144';
+  c.save();c.translate(x,y);c.scale(k*(opts.dir||1),k);c.lineCap='round';c.lineJoin='round';
+  const hip=-39+Math.abs(stride)*3+lean*14;
+  for(const side of [-1,1]){
+    const bend=side*stride,footX=side*6+bend*15,footY=-6-Math.max(0,-bend)*9;
+    const kneeX=side*5+bend*6+lean*15,kneeY=hip*.54;
+    line(side*5,hip,kneeX,kneeY,12,side<0?dark:'#314859');
+    line(kneeX,kneeY,footX,footY,9,side<0?dark:'#2b4051');
+    line(footX,footY-4,footX,footY+2,10,'#4b2c24');line(footX,footY+2,footX+7,footY+3,7,'#422925');
+    line(footX-4,footY-4,footX+3,footY-3,1.8,'#c78d49');
+  }
+  c.translate(0,hip);c.rotate(lean*.87+.04*Math.sin(t*3));
+  const swing=act==='chop'?hit*1.9-1:act==='drink'?-1.35:act==='fish'?-.38:act==='lift'?.95:
+    weapon?-.18-hit*.27:.96-stride*.59;
+  function arm(far){
+    c.save();c.translate(far?6:-6,-23);c.rotate(far?.95+stride*.67:swing);
+    line(0,0,11,4,9,far?'#184850':coat);
+    line(11,4,23,1,6,far?'#ba6845':skin);oval(23,1,4,4,skin);
+    if(!far){
+      c.translate(23,1);
+      if(act==='drink')path('M-3 2L-3 -10L0 -12L0 -17H6V-12L8 -9V2Z','#75c5c8',dark,1.7);
+      else if(act==='fish'){
+        line(-4,3,44,-18,3,'#774632');line(44,-18,65,45,1,'#ffefdb');
+      }else if(act==='chop'){
+        line(-6,5,16,-21,4,'#73432b');
+        path(weapon==='pick'?'M7 -24Q20 -27 30 -12L18 -18L2 -21Z':'M10 -26L26 -21L29 -11L16 -15L9 -20Z',opts.copper?'#ea7742':'#adc7c9',dark,1.2);
+      }else if(weapon){
+        c.translate(hit*19,0);
+        if(weapon==='bow')path('M0 -28 Q21 0 0 28 L-9 0Z',null,'#f6bb62',2.4);
+        const end=weapon==='blade'?19:43;
+        line(-14,0,end,0,4,'#8d5231');
+        path('M'+(end-7)+' -4L'+(end+11)+' 0L'+(end-7)+' 5Z',weapon==='harpoon'?'#ff9c59':'#e2ffff',dark,1);
+        if(weapon==='harpoon')for(const sign of [-1,1])line(end-6,0,end+6,sign*7,2.7,'#ffbd74');
+      }
+    }
+    c.restore();
+  }
+  arm(true);
+  if(!dress)path('M-8 -30Q-19 -31 -20 -20L-18 -5Q-12 0 -6 -4Z','#85512a','#462e2b',1.5);
+  path('M-13 1L-13 -22Q-9 -34 8 -30L13 -23L11 2Z',fade(-30,4,coat,coat,dress?'#712d35':'#14505c'),dark,1.5);
+  if(dress)path('M-12 -8L11 -8L19 27Q2 36 -19 28Z',coat,'#ffc65f',1.6);
+  line(-10,-23,8,-3,4,'#663c2b');line(-11,-1,10,-1,5,'#502b20');line(4,-1,9,-1,4,'#f5be61');
+  path(`M-8 -31L10 -31L6 -21L-9 -27Q-20 -22 -32 ${-29+4*Math.sin(5*t)}L-17 -31Z`,dress?'#ffda78':'#d5482b');
+  c.save();c.translate(0,-40+Math.sin(t*2)*.8);humanFace(c,male,t);c.restore();
+  arm(false);c.restore();
+}
+function diver(c,g,d,t){
+  const {path,line,oval}=inks(c),male=g.s.avatar==='man',suit=male?'#14797d':'#d47b28';
+  c.save();c.scale(d.dir,1);c.rotate(d.time<.8?-.92+1.95*d.time:.055*Math.sin(t*3));
+  const stroke=t*(d.move?10:4.1);
+  for(let j=-1;j<=1;j+=2){
+    const a=Math.sin(stroke+j*1.58),knee=7*a,ankle=15*a+5*Math.cos(stroke+j*1.58);
+    line(-9,j*3,-29,knee,10,j>0?'#234661':'#112b44');
+    line(-29,knee,-45,ankle,7,j>0?'#335d77':'#0a2339');
+    c.save();c.translate(-45,ankle);c.rotate(-a*.57);
+    if(g.stat('fins')){
+      path('M2 -3L-18 -8L-26 -5L-23 1L-27 6L-14 6L3 2Z','#e6ac36','#153142',1.4);
+      line(-3,0,-20,-2,1.5,'#ffe88b');
+    }else line(0,0,-8,1,7,'#482e2b');
+    c.restore();
+  }
+  line(11,1,32,-4,7,'#ce7241');
+  path('M-16 -7Q5 -15 20 -6L18 7Q4 14 -16 6Z',suit,'#0e2940',2);
+  line(-8,-7,-8,7,4,'#0b2941');
+  if(g.stat('air')){
+    line(-11,-11,12,-11,11,'#052838');line(-11,-12,11,-12,8,'#90d1c6');line(3,-16,3,-9,4,'#224457');
+    path('M10 -14Q38 -16 37 5',null,'#102438',2);
+  }
+  c.save();c.translate(26,-2);humanFace(c,male,t,g.stat('mask'));c.restore();
+  const aim=g.stat('speargun')||g.stat('spear')||g.stat('harpoon'),arm=d.fx>0?21:aim?13:12+7*Math.sin(stroke);
+  if(aim){
+    const gun=g.stat('speargun');
+    line(9,12,56,12,gun?5:3,gun?'#102234':'#905539');
+    if(gun){line(19,11,31,11,4,'#fa933d');line(17,12,15,18,4,'#142939');}
+    if(!d.flash)path('M32 11H56V8L66 12L56 16V13H32Z','#eefdf6');
+  }
+  line(9,3,17,arm,7,suit);line(17,arm,33,arm-1,5,'#f4ac71');
+  oval(34,arm-1,4,3,'#ffc38a');c.restore();
+}
+function beast(c,d,t){
+  const {oval,path,line,fade,halo}=inks(c),a=d.foe;
+  if(!a.hp)return;
+  const warn=a.phase==='warn',rush=a.phase==='charge',rest=a.phase==='rest';
+  const breath=Math.sin(t*(warn?13:4)),swing=Math.sin(t*(rush?12:5));
+  c.save();c.translate(a.x,a.y);c.scale(a.dir,1);
+  if(a.blink>0)c.globalAlpha=.5;
+  if(d.i===1){
+    c.translate(0,5*breath);
+    // The caudal fin follows a travelling wave along the spine.
+    c.save();c.translate(-67,1);c.rotate(.38*swing);
+    path('M6 -9Q-22 -11 -38 -39Q-42 -18 -33 0Q-46 14 -39 30Q-20 9 7 7Z','#30496b','#142c47',2);
+    c.restore();
+    path('M-32 -16 Q-21 -38 -27 -53 Q-6 -45 8 -19Z','#386580','#172b47',2);
+    path('M-76 -7 Q-8 -37 50 -18 Q99 -2 59 11 L43 21 Q0 31 -75 6Z',fade(-25,22,'#8bc2c4','#406384','#203e5a','#d7ebd6'),'#142943',2);
+    path('M-47 10 Q8 14 63 1L41 20Q9 28 -47 10Z','#e9e7ca');
+    path(`M36 5 L69 2 L54 ${warn?24:13} L38 9Z`,'#501e31');
+    for(let j=0;j<5;j++)path(`M${40+5*j} 4 l3 ${warn?8:4} l3 -5Z`,'#fff7cf');
+    for(let j=0;j<3;j++)line(14-j*6,-8,10-j*6,3,2,'#142d43');
+    path(`M7 1 Q-12 5 -32 ${42+breath*5} L2 19Z`,'#244862','#132f4c',2);
+    line(36,-18,44,-4,2,'#ffc098');line(31,-17,37,-6,1.3,'#efb69b');
+    oval(48,-6,5,4,'#152437');oval(49,-6,2,2,'#ffc766');
+  }else if(d.i===2){
+    c.translate(0,6*breath);halo(0,0,112,'#24e9e362');
+    for(let i=0;i<8;i++){
+      let x=-19+i*6,y=9;
+      for(let j=1;j<16;j++){
+        const angle=(i-3.5)*.46+Math.sin(t*3+i*.74-j*.33)*.96+(rush||warn?1.4:0);
+        const u=x+Math.sin(angle)*6,v=y+Math.cos(angle)*6;
+        line(x,y,u,v,13-j*.72,i%2?'#ac4275':'#602e68');
+        if(j%3===0)oval(u,v,2.1,1.6,'#ffb287');
+        x=u;y=v;
+      }
+    }
+    path('M-19 16Q-57 -12 -24 -48Q-2 -75 23 -42Q47 -4 20 17Z',fade(-60,24,'#fb875f','#af447d','#47245d'),'#371f52',2);
+    for(let i=0;i<6;i++)oval(-20+i*7,-26+6*Math.cos(i),2,3,'#62efda');
+    for(const side of [-1,1]){
+      oval(15*side,-3,12,14,'#451e4b');oval(15*side,-4,9,10,'#ffd272');oval(15*side+3,-4,3,warn?9:6,'#152647');
+    }
+    halo(0,-46,25,'#71fff4dd');oval(0,-46,5,6,'#e1fff6');
+  }else{
+    const lift=rush?20:warn?-7:rest?-5:breath*2;
+    c.translate(0,-lift);
+    path(`M-41 -9 C-99 -4 -76 ${-68+17*swing} -105 ${-25+8*swing}`,null,'#151b34',10);
+    for(const j of [-1,1])for(const k of [-1,1]){
+      const step=warn?0:Math.sin(t*8+j*1.5+k*1.5)*(a.phase==='watch'?16:3);
+      const knee=j*35-11+step*.55;
+      const foot=j*(rush?63:38)+step;
+      const y=39+lift-Math.max(0,step*.55);
+      const col=k<0?'#0a1727':'#27344a';
+      line(j*35,-2,knee,18,14,col);line(knee,18,foot,y,9,col);line(foot,y,foot+8,y,8,col);
+      for(let f=3;f<=9;f+=3)line(foot+f,y,foot+f+3,y+4,1.4,'#ffe5bf');
+    }
+    path('M-54 4 Q-68 -33 -30 -31 L2 -23 Q43 -46 56 -7 Q29 12 1 6 L-40 14Z',fade(-36,18,'#566981','#21283b','#101726'),'#0b1425',2);
+    for(let i=0;i<6;i++){
+      const x=-23+i*10;
+      path(`M${x} -19 l-7 ${-16-i*2} l16 15Z`,'#e89842','#823640',1.4);
+      line(x,-17,x-7,-3,3,'#bc6949');
+    }
+    c.save();c.translate(47,-17+breath*2);
+    path('M-22 -7L-30 -34L-8 -23L11 -24L23 -36L21 -10L30 4L23 20L0 24L-20 13Z','#263248','#101322',2);
+    path('M-19 -9L2 -2L6 13L-10 4Z M10 -2L23 -8L14 8Z','#d28645');
+    path('M-11 -5L1 -2L-5 1Z M11 -1L21 -5L14 1Z','#ffed71');
+    oval(14,10,13,8,'#b87550');oval(19,6,6,4,'#180f17');
+    if(warn||rush){oval(15,17,12,8,'#50172c');path('M5 11L10 23L12 11M18 11L21 22L25 10','#fff0bb');}
+    for(let k=0;k<3;k++)line(8,10+k*3,-20,6+k*8,.8,'#f8d9a4');
+    c.restore();
+  }
+  c.restore();
+}
+function littleFish(c,x,y,s,t,color){
+  const {oval,path}=inks(c);c.save();c.translate(x,y);c.scale(s,Math.abs(s));
+  path(`M-9 0L${-17+Math.sin(7*t)*3} -6V6Z`,color);
+  oval(0,0,12,6,color);oval(1,-1,2,5,'#fff4c2');oval(7,-2,1.4,1.4,'#172a3c');c.restore();
+}
+function reef(c,x,y,h,color,t){
+  const {path,oval}=inks(c);
+  c.save();c.translate(x,y);c.scale(h/60,h/60);c.rotate(Math.sin(t*.8+x)*.074);
+  for(let n=-2;n<=2;n++){
+    c.save();c.rotate(n*.46);c.scale(1,1-Math.abs(n)*.16);
+    path('M0 0 Q-6 -34 2 -58 M-2 -24 Q-17 -27 -16 -39 M0 -38 Q11 -41 10 -54',null,color,6);
+    oval(2,-58,3,3,'#ffdfac');oval(10,-54,2,2,'#fbecb6');c.restore();
+  }c.restore();
+}
+function skiff(c,t){
+  const {line,path}=inks(c);
+  c.save();c.translate(entryX,-6+3*Math.sin(t*2));c.rotate(.035*Math.cos(t));
+  path('M-117 -17Q20 -3 120 -28L90 8Q5 28 -98 8Z','#6f3623','#271c28',3);
+  path('M-114 -16Q12 -1 118 -28L104 -12Q-10 9 -108 -8Z','#edad52');
+  line(-10,-5,-10,-164,6,'#54282a');
+  path('M-16 -154Q-94 -77 -92 -30L-15 -39Z','#fa8844','#7e3b2b',2);
+  path('M-4 -145Q79 -54 87 -45L-4 -29Z','#fff1bf','#b06833',2);
+  path(`M-11 -165Q-40 ${-177+Math.sin(t*4)*12} -63 -161L-10 -148Z`,'#c93e34');
+  c.restore();
+}
+function underWorld(c,g,d,t,l,r,h){
+  const {oval,path,line,fade,halo}=inks(c),rng=random(415+d.i),floor=sitesBelow[d.i].depth*24+97;
+  const cave=d.i===2;
+  c.fillStyle=fade(-300,0,'#4397bb','#98e7ec','#ffde9f');
+  c.fillRect(l,-1800,r-l,1800);
+  halo(495,-134,135,'#fff1b0ee');oval(495,-134,44,44,'#fff7d8');
+  for(let i=0;i<17;i++){
+    const x=200*i-600,y=-40-rng()*67;
+    path(`M${x-250} 10 Q${x} ${y*1.95} ${x+170} 0Z`,i%2?'#387777':'#578b87');
+  }
+  if(!g.s.voyage){
+    path('M-630 -300 Q-102 -191 158 -59L236 0H-630Z','#366e48');
+    path('M-630 -70 Q117 -64 255 0H-630Z','#ebc181');
+    path('M-240 -58L207 -19H257V-5L-240 -22Z','#925439');
+    for(let j=0;j<4;j++)line(82+j*50,-24,82+j*50,35,10,'#4d3334');
+  }
+  c.fillStyle=fade(0,Math.max(540,floor+80),'#60e1d6','#10768d',cave?'#172753':'#103d63','#06172c');
+  c.fillRect(l,0,r-l,1800);
+  for(let i=0;i<24;i++){
+    const x=i*126-600+Math.sin(t*.23+i)*45,w=15+rng()*115;
+    path(`M${x} 0h${w}l-305 850h${-w*2}Z`,fade(0,780,'#f6ffe41d','#96f9fc00'));
+  }
+  for(let j=0;j<60;j++){
+    const x=(j*37)%2080-390,y=Math.sin(j-t*2)*4;
+    line(x,y,x+20+rng()*70,y+1,2.6,'#fdffe89a');
+  }
+  if(g.s.voyage){
+    line(entryX,0,entryX,floor-19,2.5,'#8c8c79');
+    path(`M250 ${floor-45}v36m-18 -17q18 31 36 0m-24 -11h12`,null,'#243849',5);skiff(c,t);
+  }
+  for(let j=0;j<32;j++){
+    const x=j*80-530-d.x*.12,y=floor-40-rng()*173;
+    path(`M${x-155} ${floor+5} Q${x-60} ${y} ${x} ${y} L${x+100} ${floor+10}Z`,'#0d365452');
+  }
+  for(let i=0;i<23;i++){
+    const x=((t*31+i*317)%1900)-230,y=floor*.23+rng()*floor*.52+12*Math.sin(t+i);
+    littleFish(c,x,y,.42+rng()*.46,t+i,i%2?'#9af4ee7d':'#ffe99380');
+  }
+  if(d.i===1){
+    c.save();c.translate(968,floor-58);c.rotate(-.18);
+    path('M-251 -56L-80 -37L-58 -10L-46 -41L60 -25L220 -51L177 43L-177 80Z','#653e38','#183942',5);
+    for(let i=-3;i<=3;i++){
+      line(i*48,-35,i*48+2,-55-rng()*47,8,'#50423b');
+      oval(i*48,3,16,16,'#aa7948');oval(i*48,3,12,12,'#152e37');
+    }
+    line(67,-36,45,-251,12,'#543c31');line(-21,-210,125,-232,9,'#694338');
+    path('M44 -211L-128 -49M45 -223L152 -53',null,'#334445',2);
+    path('M46 -241L-22 -225L-7 -207L-31 -178L45 -201Z','#ab493a');
+    c.restore();
+  }
+  if(cave){
+    for(let j=0;j<24;j++){
+      const x=540+j*47,y=246+rng()*127;
+      path(`M${x-124} 224 Q${x} ${y} ${x+100} 222 L${x+145} 298 L${x+20} ${y+115} L${x-44} 290Z`,'#101f46aa');
+      halo(x+21,y+114,24,'#77ffd885');
+    }
+  }
+  c.fillStyle=fade(floor-40,floor+190,cave?'#404c79':'#6aa695','#153753','#06182b');
+  c.fillRect(l,floor,r-l,1600);
+  for(let i=0;i<65;i++){
+    const x=-260+i*32,y=floor+Math.sin(x/72)*13;
+    oval(x,y,29+rng()*36,17+rng()*21,i%2?'#175063':'#205673');
+    if(i%3===0)reef(c,x,y,28+rng()*58,['#e37266','#51c9a8','#f5ac6d','#cd6790'][i%4],t);
+    if(i%2===0)oval(x,y+27,45,19,'#103053');
+  }
+  for(const o of diveTargets(d.i)){
+    if(d.loot.includes(o.id))continue;
+    const x=o.x,y=o.y+Math.sin(2*t+o.x)*3;
+    halo(x,y,69,o.id==='cache'?'#ffbf5577':'#63fff690');
+    c.save();c.translate(x,y);
+    if(o.id==='cache'){
+      path('M-29 -14Q0 -33 29 -14V18H-29Z','#833c29','#e9ac51',3);
+      line(-29,-5,29,-5,5,'#ffc85f');line(0,-7,0,3,9,'#ffdc90');
+    }else if(o.id==='fish'){
+      for(let j=-1;j<=1;j++)littleFish(c,j*17,j*14,1.2,t+j,'#f69742');
+    }else if(o.id==='kelp'||o.id==='coral')reef(c,0,19,39,o.id==='kelp'?'#7fcb64':'#f2815e',t);
+    else if(d.i===1||d.i===2){
+      path('M-22 -18H22V18H-22Z','#804c2b','#ffe387',3);
+      line(-12,-17,-12,16,4,'#edb159');line(12,-17,12,16,4,'#edb159');oval(0,0,6,6,'#64ffe1');
+    }else{
+      path('M0 14 Q-47 -5 -24 -22 Q-18 -35 -7 -29 Q1 -39 11 -29 Q28 -31 28 -15 Q43 1 0 14','#eda981','#ffdba8',2);
+      for(let m=-2;m<=2;m++)line(0,12,m*11,-23+Math.abs(m)*3,2,'#ac5460');
+      oval(0,9,27,8,'#822c4a');oval(0,0,11,11,'#fff4d7');oval(-3,-3,4,4,'#fff');
+    }
+    c.restore();
+  }
+  for(let i=0;i<160;i++){
+    const x=rng()*1850-170+8*Math.sin(i+t),y=(i*51+1100-t*7%1100)%1100;
+    oval(x,y,1.5,1.5,'#cffffa75');
+  }
+}
+function woods(c,t,l,r,trees){
+  const {line,path,fade,oval,halo}=inks(c),rng=random(13);
+  c.fillStyle=fade(-520,175,'#114747','#9cc797','#fadaa0','#227365','#09273c');c.fillRect(l,-1600,r-l,3300);
+  for(let j=0;j<82;j++){
+    const x=j*40-900,w=6+rng()*26;
+    const col=j%4?'#15504e3c':'#12474289';
+    line(x,50,x+Math.cos(j)*135,-620,w,col);
+    for(let m=0;m<4;m++)oval(x+Math.cos(j)*100,-335+rng()*226,w*3.6,w*1.8,col);
+  }
+  for(let j=0;j<16;j++){
+    const x=j*207-650;
+    path(`M${x} -570 l118 0 -300 630 -187 0Z`,fade(-570,66,'#fff8b200','#fff8b234','#fbb25300'));
+    path(`M${x} -360 q-20 176 42 204 t47 -167`,null,'#23594e',3);
+  }
+  for(let j=0;j<12;j++){
+    const x=j*233-515,s=360+rng()*240;
+    if(x+s<l||x-s>r)continue;
+    c.save();c.translate(x,16);c.rotate(Math.sin(t*.72+j)*.012);
+    c.globalAlpha=.45;c.drawImage(trees,trees.width*.5,0,trees.width/4,trees.height/4,-s*.45,-s,s,s);c.restore();
+  }
+  c.fillStyle=fade(36,166,'#c4a768','#705448','#153630');c.fillRect(l,36,r-l,1400);
+  for(let j=0;j<87;j++){
+    const x=j*33-700;
+    oval(x,27,42,17,'#36653b');oval(x,124,51,28,'#184235');
+    for(let k=0;k<6;k++)oval(x+7*k,18,6,14+rng()*25,j%2?'#4c9145':'#488049',k*.42-1);
+    halo(x+21*Math.sin(t+j),-60-rng()*180+13*Math.cos(t*2+j),6,'#ffffacbb');
+  }
+  for(let j=0;j<220;j++){
+    const x=l+rng()*(r-l),y=48+rng()*65;
+    oval(x,y,rng()*8+2,1.5,j%4?'#71382257':'#ffe48d93',rng()*.32);
+    if(j%6===0)oval(x,y+105,48,27,j%12?'#12312d':'#174033');
+  }
+  for(let j=0;j<45;j++){
+    const x=j*61-500,y=154+Math.sin(j*5)*25;
+    for(let k=0;k<6;k++){
+      const a=k-3+Math.sin(j+t)*.11;
+      oval(x+a*9,y,8,23+rng()*25,k%2?'#0d5147':'#286347',a*.41);
+    }
+  }
+}
+function wildFrame(view,g){
+  const {c,w,h,dpr,t}=view,d=g.s.explore,land=d.i===4,a=d.foe;
+  const {line,path,oval,halo}=inks(c);
+  const zoom=clamp(Math.min(w/(w<h?470:900),h/610),.47,1.36);
+  const track=land||a.hp>0&&a.phase!=='idle';
+  const z=track?Math.min(zoom,w/(Math.abs(d.x-a.x)+206)):zoom;
+  const cx=w/2,cy=h*(land?.55:.48),camX=track?(d.x+a.x)*.5:d.x;
+  view.wildCam={cx,cy,x:camX,y:d.y,z};
+  const left=camX-cx/z,right=camX+cx/z;
+  c.setTransform(dpr,0,0,dpr,0,0);c.save();c.lineCap='round';c.lineJoin='round';
+  c.translate(cx,cy);c.scale(z,z);c.translate(-camX,-d.y);
+  if(land)woods(c,t,left,right,view.art.f);else underWorld(c,g,d,t,left,right,h);
+  if(a.hp&&a.phase==='warn'){
+    if(d.i===2){
+      c.strokeStyle='#ff9870';c.lineWidth=3;
+      c.beginPath();c.arc(a.to,a.ty,78+6*Math.sin(15*t),0,7);c.stroke();
+    }
+    line(a.x,a.y,a.to,a.ty,59,'#ff3c4277');line(a.x,a.y,a.to,a.ty,3,'#fff0a3');
+    halo(a.x,a.y,119,'#ff3c2490');
+  }
+  if(a.hp&&a.phase==='charge'){
+    for(let j=0;j<16;j++){
+      const u=j/16,x=a.x+(a.from-a.x)*u,y=a.y+(a.sy-a.y)*u+27*Math.sin(j*1.4);
+      oval(x,y,2+u*6,1+u*3,land?'#ffed9890':d.i===2?'#7deaf4b5':'#e4ffff9c');
+    }
+  }
+  beast(c,d,t);
+  if(a.hp){
+    line(a.x-43,a.y-87,a.x+43,a.y-87,9,'#111832');
+    line(a.x-43,a.y-87,a.x-43+86*a.hp/a.max,a.y-87,5,'#ff7056');
+  }
+  c.save();c.translate(d.x,d.y);
+  if(d.hit>.67)c.globalAlpha=.58;
+  if(d.dodge>0){c.translate(0,-Math.sin(d.dodge/.65*Math.PI)*56);halo(0,0,65,'#c5fffe98');}
+  if(land)walkFigure(c,0,42,1.09,g.s.avatar==='man',t,{stride:d.move?Math.sin(t*12):0,weapon:g.s.weapon,hit:d.flash*2.6,dir:d.dir});
+  else{
+    if(d.time<.8){
+      const u=d.time/.8;c.translate(-63*(1-u),-76*(1-u)-88*Math.sin(Math.PI*u));c.rotate(u*.54);
+    }
+    if(g.stat('mask')){
+      c.save();c.scale(d.dir,1);
+      path('M32 0L287 -95V116Z','#ffeab91f');c.restore();
+    }
+    for(let j=0;j<9;j++){
+      const age=(d.time*.6+j*.113)%1;
+      if(d.y<age*98)continue;
+      c.strokeStyle='#c4fff8a6';c.lineWidth=1.3;c.beginPath();c.arc(29*d.dir-age*29+Math.sin(t*3+j)*6,-age*98,2+j%4,0,7);c.stroke();
+    }
+    diver(c,g,d,t);
+  }
+  c.restore();
+  if(d.shot){
+    const s=d.shot,u=s.t/s.span;
+    const x=s.x+(s.tx-s.x)*u,y=s.y+(s.ty-s.y)*u;
+    c.save();c.translate(x,y);c.rotate(Math.atan2(s.ty-s.y,s.tx-s.x));line(-39,0,0,0,3,'#ffe4b0');path('M7 0L-6 -5V5Z','#fdfafa');c.restore();
+  }
+  const target=d.auto==='exit'?{x:entryX,y:0}:d.auto==='air'?{x:d.x,y:0}:targetBelow(g);
+  if(target){
+    const x=clamp(target.x,left+48/z,right-48/z),y=clamp(target.y-54,d.y-h*.22/z,d.y+h*.19/z);
+    c.save();c.translate(x,y+Math.sin(t*4)*5);
+    if(dist(target,d)>200)c.rotate(Math.atan2(target.y-d.y,target.x-d.x)-Math.PI/2);
+    path('M-13 -12L0 -7L13 -12L0 8Z','#ffe98a','#664531',2);c.restore();
+  }
+  if(d.time>.54&&d.time<1.5&&!land){
+    const f=d.time-.54;
+    for(let j=0;j<22;j++)oval(entryX+f*(j-11)*9,f*(f*310-130-62*Math.sin(j)),3,4,'#cdfff9b0');
+  }
+  c.restore();
+  if(d.hit>.6){c.fillStyle='#fd52442b';c.fillRect(0,0,w,h);}
+}
+// Story panels use the same cast, costumes and movement as the playable map.
+function vignette(canvas,g,kind){
+  const c=canvas.getContext('2d'),{line,path,oval,fade,halo}=inks(c);
+  const dawn=kind==='baby',storm=kind==='intro',male=g?.s.avatar==='man';
+  c.save();c.scale(2,2);
+  c.fillStyle=fade(0,156,storm?'#10253e':dawn?'#2582a2':'#50385f',storm?'#426979':'#ee8970','#ffdb86');
+  c.fillRect(0,0,480,200);
+  halo(341,90,104,'#ffd484dc');oval(341,90,30,30,'#fff4c3');
+  path('M0 100 Q43 32 79 66L118 52L212 102L304 99L395 60L481 23V140H0Z','#27515a');
+  c.fillStyle=fade(96,200,'#389394','#173854');c.fillRect(0,96,480,112);
+  const rng=random(26);
+  for(let i=0;i<156;i++){
+    const y=rng()*94,x=rng()*480;
+    line(x,97+y,x+rng()*33,97+y,1,Math.abs(x-330)<50?'#ffd586':'#9fe6c596');
+  }
+  path('M48 81L54 18H69L76 81Z','#f9dbaa');line(52,35,70,35,7,'#b94937');
+  path('M46 14L61 4L77 14V18H46Z','#482c36');
+  if(!storm){halo(61,21,28,'#ffe68ab3');path('M60 20L350 0V33Z','#ffeda42d');}
+  path('M0 72L79 66L158 113H0Z','#133b3b');
+  if(storm){
+    c.save();c.translate(154,134);c.scale(.6,.6);skiff(c,3);c.restore();
+    for(let k=0;k<140;k++){let x=rng()*480,y=rng()*200;line(x,y,x-12,y+22,1,'#caeefe82');}
+    path('M105 0L89 28L102 26L85 52L115 21H98L118 0Z','#fffad3');
+  }else{
+    path('M0 155 Q105 139 254 151L481 132V201H0Z','#322e37');
+    for(const side of [-1,1]){
+      const x=240+134*side;
+      line(x,168,x,15,5,'#61382d');
+      for(let j=0;j<10;j++)oval(x+9*Math.sin(j*8),24+j*11,5,13,'#55895a',j*1.2);
+    }
+    path('M105 15Q239 47 375 15',null,'#4f3735',2);
+    for(let i=0;i<11;i++){
+      const x=105+i*27,y=22+16*Math.sin(i*.314);
+      halo(x,y,17,'#ffc45dbf');oval(x,y,5,7,i%2?'#ffcf65':'#fff1c5');
+    }
+    walkFigure(c,208,163,1.15,male,0,{dress:true,dir:1});
+    walkFigure(c,274,163,1.15,!male,1,{dress:true,dir:-1});
+    if(dawn){
+      path('M204 134H278Q277 172 243 172Q207 171 204 134Z','#c47138','#fab865',3);
+      oval(242,131,28,10,'#ffefbf');oval(226,127,10,10,'#ffc18f');
+      line(224,127,227,127,1.6,'#542d33');oval(248,130,18,9,'#f7d66d');
+    }
+    for(let i=0;i<56;i++)oval(rng()*480,164+rng()*36,3,1.4,i%2?'#ffc858':'#ee7556',i);
+  }
+  c.restore();
+}
+
+
 
 
 
@@ -1802,6 +2740,13 @@ class Renderer {
     }
     ellipse(c,0,0,36*z,63*z,'#063d5669');c.restore();
     draw(0,cx,cy,137*z,b.a+Math.PI/2,b.guard>0&&Math.cos(t*16)<0?.7:1);
+    const site=sitesBelow[b.route??diveSpot(g)];
+    for(let j=0;j<19;j++){
+      const n=(t*.36+j*.06)%1;
+      c.strokeStyle='rgba(206,255,246,'+(1-n)*.85+')';c.lineWidth=1.3;
+      c.beginPath();c.arc(cx+(90+Math.cos(j*7)*34)*z,cy+(80-164*n)*z,1+j%5,0,7);c.stroke();
+    }
+    label(c,cx,cy+95*z,(b.anchored?'⚓ ':'')+site.name+' · '+site.depth+' m');
     const a=Math.atan2(gy-cy,gx-cx),r=Math.min(w*.34,h*.29,dist(b,goal)*z);
     const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
     if(r<dist(b,goal)*z){
@@ -1813,6 +2758,15 @@ class Renderer {
   }
   drawActor(g,x,y,size){
     const {c,t,scale:z,art}=this,{p,work,pose,fishing}=g;
+    if(g.s.avatar==='man'){
+      const action=work?.kind||pose?.kind,u=work?(1-work.left/work.time)*work.cycles:pose?pose.t/pose.duration:0;
+      const act=fishing?'fish':['drink','eat'].includes(action)?'drink':action==='lift'?'lift':work||action==='hammer'?'chop':'';
+      const hit=Math.sin(Math.PI*(u%1))**2;
+      walkFigure(c,x,y,size/103,true,t,{dir:p.dir,stride:g.moving?Math.sin(t*13):0,act,hit,
+        lean:act==='lift'?hit:act==='chop'?.46*hit:g.moving?.14:.025,
+        copper:action==='axe'?g.stat('bronze'):g.stat('drill'),weapon:act==='chop'?action:act?'':g.s.weapon});
+      return;
+    }
     let sheet='l',idx=g.moving?Math.floor(t*(g.dash?21:10))%4:p.look<0?5:4;
     let d=p.dir,lift=g.moving?Math.abs(Math.sin(t*15))*3:Math.sin(t*3)*1.3;
     const phase=(frames,progress)=>frames[Math.min(frames.length-1,Math.floor(progress*frames.length))];
@@ -1880,6 +2834,7 @@ class Renderer {
     const {p,s}=g,{w,h,dpr,c,scale:z,cx,cy}=this;
     this.t+=dt;
     const t=this.t;
+    if(s.explore){this.hits=[];wildFrame(this,g);return;}
     if(s.voyage){this.sailing(g,ui);return;}
     this.x=p.x;this.y=p.y;
     const X=p.x-cx/z,Y=p.y-cy/(z*STRETCH),W=w/z,H=h/(z*STRETCH);
@@ -1934,6 +2889,10 @@ class Renderer {
       if(me){
         this.drawActor(g,x,y,size);
         continue;
+      }
+      if(o.type==='home'&&g.stat('wedding')){
+        walkFigure(c,x+68*z,y+10*z,z*.87,g.s.avatar!=='man',t,{dir:-1});
+        if(g.stat('child')){sprite(c,this.art,'i',11,x+48*z,y+10*z,40*z);ellipse(c,x+50*z,y-17*z,7*z,7*z,'#ffbf8c');}
       }
       const bob=animal?Math.sin(t*(o.run?16:5)+o.x*.1)*z*2:0;
       const swing=g.work?.o===o&&g.work.kind!=='lift'?((1-g.work.left/g.work.time)*g.work.cycles)%1:0;
@@ -2077,12 +3036,110 @@ class Sounds {
 
 
 
+const panelArt=k=>'<canvas class="tale" width="960" height="400" data-art="'+k+'"></canvas>';
+function opening(){
+  return panelArt('intro')+'<div class="eyebrow">Đêm cuối cùng ngọn đèn còn sáng</div>'+
+    '<p>Ngày còn bé, cứ nghe ba tiếng tù và là An chạy ra bến. Mẹ đã về.</p>'+
+    '<p>Mười tám năm sau, trong cơn bão lớn, ba tiếng gọi ấy lại vang lên. An quay mũi thuyền về phía hải đăng. Đèn vụt tắt. Một con sóng cuốn phăng cả cột buồm…</p>'+
+    '<strong>Chọn người tỉnh dậy trên bãi cát</strong><div class="cast">'+
+    btn('begin man','<canvas width="124" height="150" data-actor="man"></canvas><span>An · Nam<small>26 tuổi</small></span>','','primary')+
+    btn('begin woman','<canvas width="124" height="150" data-actor="woman"></canvas><span>An · Nữ<small>26 tuổi</small></span>')+'</div>';
+}
+function lineFor(g,text){
+  if(g?.s.avatar!=='man')return text;
+  return text.replace(/\bChị(?=[\s.,!?”])/gu,'Anh').replace(/ chị(?=[\s.,!?”])/gu,' anh');
+}
+function lifePanel(g,ui){
+  const key=g.goal?.[0],event=homeEvents[key],f=g.s.family;
+  if(!atEvent(g,key))return btn('panel journal','Mở nhật ký');
+  const name=beloved(g);
+  let top=key==='date'?(name==='Mai'?'Mai, 25 tuổi, đặt chiếc chum quen thuộc bên hai tách trà.':'Khôi, 27 tuổi, thợ đóng tàu trên Phù Sa, mang theo bản phác thảo cây cầu dẫn ra bến.') :
+    key==='wedding'?name+' và An · '+f.venue+' · '+f.proposal:
+    key==='child'?'An và '+name+' · Đầu mùa nắng':
+    key==='picnic'?f.date+' · '+name:key==='album'?'Mẹ trải tấm hải đồ lên bàn.':name+' và An';
+  if(key==='irrigate'){
+    const {ends,wet}=gardenFlow(g);
+    const arms=['V0','H48','V48','H0'];
+    return '<p>'+event.line+'</p><div class="waterGrid">'+ends.map((pair,i)=>
+      btn('life irrigate '+i,'<svg viewBox="0 0 48 48" aria-label="Ống '+(i+1)+'">'+
+        '<path stroke="currentColor" stroke-width="9" fill="none" stroke-linejoin="round" d="'+pair.map(n=>'M24 24'+arms[n]).join('')+'"/><circle cx="24" cy="24" r="7" fill="currentColor"/></svg>','',wet.has(i)?'wet':'')).join('')+'</div>'+
+      '<small>Chạm để xoay 90°. Dẫn nước qua cả 9 ô, men theo từng hàng như chữ S.</small>';
+  }
+  const options=event.pattern?'<p>'+event.clue+'</p><div class="tags">'+event.pattern.map((n,i)=>
+    '<span class="'+(i<g.chimes.length?'ok':'')+'">'+(i<g.chimes.length?'✓ '+event.parts[n]:i+1)+'</span>').join('')+'</div>':'';
+  return (key==='wedding'?panelArt('wedding'):key==='child'?panelArt('baby'):'')+
+    '<div class="eyebrow">'+top+'</div><p class="story">'+event.line+'</p>'+options+
+    (event.cost?ui.cost(g,event.cost):'')+(key==='child'?'<b>Đặt tên cho con</b>':'')+
+    '<div class="row">'+(event.options||event.parts).map((name,i)=>btn('life '+key+' '+i,name,'',!event.pattern&&i===0?'primary':'')).join('')+'</div>'+
+    btn('panel journal','Xem lại hành trình','book');
+}
+function lastPage(g){
+  const f=g.s.family;
+  return panelArt('baby')+'<div class="eyebrow">Đã phá đảo · 20 chương</div><h2>Chào con, '+f.baby+'!</h2>'+
+    '<p>An và '+beloved(g)+' cưới nhau ở '+f.venue+'. Lời hứa “'+f.vow+'” được khắc ở đầu nôi.</p><p>'+g.story.end+'</p>'+
+    '<p>Mẹ vạch nét chì đầu tiên cho '+f.baby+'. Ngày mai cả nhà lại cùng nhau vẽ tiếp tấm hải đồ.</p>'+
+    btn('close','Tiếp tục sống trên đảo','heart','primary');
+}
+function waterButtons(g){
+  return '<h3>Thả neo và lặn</h3><p>Lái thuyền bằng WASD hoặc chạm mặt biển. Thả neo ở nơi bạn thích rồi nhảy xuống. Thuyền sẽ đợi đúng chỗ đó.</p>'+
+    [0,1,2,3].map(i=>btn('expedition '+i,'Lái tới '+sitesBelow[i].name+' · '+sitesBelow[i].depth+' m','compass',i===diveSpot(g)?'primary':'')).join('');
+}
+function helm(g){
+  const b=g.s.voyage;
+  return (b.anchored?btn('jump','Nhảy xuống','drop','primary')+btn('weigh','Nhổ neo','compass'):
+    btn('anchor','Thả neo','drop','primary'))+btn('abandon','Về bến','back')+btn('panel runs','Hải trình','book');
+}
+function wildHud(g,ui){
+  const d=g.s.explore,info=sitesBelow[d.i],land=d.i===4,foe=d.foe;
+  const exit=g.s.voyage?'thuyền':'bờ',near=lootNear(d),goal=targetBelow(g);
+  const isHome=Math.hypot(d.x-entryX,d.y)<76,alive=foe.hp>0&&foe.phase!=='idle';
+  const stat=document.getElementById('wildStatus'),keys=document.getElementById('wildKeys');
+  const danger=foe.phase==='warn'||foe.phase==='charge';
+  const airMax=g.stat('air')?100:45;
+  const meter=(label,pct,col)=>'<span>'+label+'<b><i style="width:'+Math.max(0,pct)+'%;background:'+col+'"></i></b></span>';
+  let text=land?'Tiến lại gần và tấn công':d.auto==='exit'?'Đang bơi về '+exit:d.auto==='air'?'Đang nổi lên':near?'Lấy '+near.name:
+    goal?goal.name+' · '+Math.ceil(dist(d,goal)/24)+' m':'Bơi về '+exit;
+  if(alive)text=danger?'Né khi '+info.boss+' lao tới!':foe.phase==='rest'?'Đang mất sức · Phản công!':'Tấn công '+info.boss+' · '+foe.hp+'/'+foe.max;
+  if(d.until>d.time&&!danger)text=d.message;
+  if(!land&&!alive&&isHome&&g.stat(info.key)&&d.loot.includes('story'))text='Đã tới · Chọn Lên '+exit;
+  if(alive&&danger)text=foe.phase==='charge'?'Né ngay!':info.boss+' lấy đà · '+foe.left.toFixed(1)+' s';
+  if(!land&&d.air<13)text='Sắp hết oxy · Nổi lên ngay!';
+  stat.innerHTML='<div class="eyebrow">'+info.name+(land?'':' · '+(d.y/24).toFixed(1)+' / '+maxDepth(g)+' m')+'</div>'+
+    '<div class="gauges">'+meter('♥ '+Math.ceil(d.life),d.life,'#ff8368')+(!land?meter('O₂ '+Math.ceil(d.air)+' s',d.air/airMax*100,d.air<13?'#ff8368':'#64dfef'):'')+'</div>'+
+    '<strong class="'+(alive&&danger?'warn':'')+'">'+text+'</strong>';
+  const fire=land?'Đánh':g.stat('speargun')?'Bắn lao':'Đâm lao';
+  const html=(!land?btn('wild target',d.auto==='target'?'Dừng bơi':'Bơi tới dấu','compass')+
+    btn('wild take',near?'Lấy đồ':isHome?'Lên '+exit:'Tương tác','hand',!alive&&(near||isHome&&d.loot.includes('story'))?'primary':''):'')+
+    (land||g.stat('speargun')||g.stat('spear')||g.stat('harpoon')?btn('wild fire',fire,'attack',alive?'primary':''):'')+
+    btn('wild dash',d.evade>0?'Hồi né':'Né','run',danger&&alive?'danger':'',d.evade>0)+
+    (land?btn('wild retry','Rút lui','back'):btn('wild air','Nổi lên','drop')+btn('wild exit','Về '+exit,'back'))+
+    btn('panel depthHelp','Cách chơi','book');
+  if(ui.wildKeys!==html){keys.innerHTML=html;ui.wildKeys=html;}
+}
+function depthHelp(g){
+  const land=g.s.explore.i===4;
+  return '<p>'+(land?'Dùng A và D hoặc chạm hai bên để di chuyển. Dùng F để đánh, chờ Báo Gai lao rồi né bằng Space. Khi nó nghỉ, mỗi đòn gây thêm 2 sát thương.':
+    'Bơi bằng WASD, chạm đích hoặc Bơi tới dấu. Lên mặt nước để hồi oxy. Bấm E hoặc Lấy đồ khi ở cạnh vật sáng. Dùng F để bắn lao khi đối thủ ở gần, Space để né. Đến chỗ xuất phát rồi bấm E để lên.')+
+    '</p><small>Dây cứu hộ giữ lại đồ khi hụt hơi. Sau mỗi lần thua, bạn có thêm giáp và thời gian né.</small>'+
+    btn('close','Tiếp tục','play','primary')+btn('wild retry',land?'Rút khỏi rừng':'Kéo dây cứu hộ','back');
+}
+
+
+
+
+
+
+
+
+
 
 
 
 
 const $=id=>document.getElementById(id);
 const titles={
+  opening:['Ba tiếng tù và','compass'],depthHelp:['An toàn khi khám phá','compass'],discovery:['Dấu vết','book'],
+  family:['Mái ấm','heart'],finale:['Vạch chì đầu tiên','heart'],
   thanks:['Gặp lại ở xóm','book'],departure:['Ra khơi','compass'],weapons:['Vũ khí','attack'],
   runs:['Hải trình','compass'],land:['Cập bến','compass'],
   bag:['Túi đồ','bag'],craft:['Chế tạo','craft'],build:['Xây dựng','build'],map:['Hải đồ','map'],
@@ -2095,19 +3152,19 @@ const grade=(key)=>{
   const n=WEAPONS[key]?.rank||TOOL_RANK[key];
   return n?'<span class="grade g'+n+'">Cấp '+['','I','II','III'][n]+'</span>':'';
 };
-const gearArt=(key,size=50)=>art('kit',TOOL_ART[key],size);
+const gearArt=(key,size=50)=>equipmentArt(key,size)||art('kit',TOOL_ART[key],size);
 const stats=key=>{
   const w=WEAPONS[key];
   return w?`<div class="combatStats"><b>${w.damage} sát thương</b> · ${landMetres(w.reach)} m · ${w.energy} sức</div>`:'';
 };
 const tasks=(g)=>g.story.goals.map(([key,n,text])=>`<div class="line ${g.stat(key)>=n?'ok':''}">${icon(g.stat(key)>=n?'check':'compass')}<div class="grow">${text}</div><b>${Math.min(n,g.stat(key))} / ${n}</b></div>`).join('');
-const itemArt=(key,n=34)=>art('i',ITEMS[key][1],n);
+const itemArt=(key,n=34)=>equipmentArt(key,n)||art('i',ITEMS[key][1],n);
 const card=(inside)=>'<div class="card">'+inside+'</div>';
 const actions=(...buttons)=>'<div class="row">'+buttons.join('')+'</div>';
 const tabs=(id,active,labels)=>'<div class="tabs">'+labels.map((name,i)=>btn('panel '+id+' '+i,name,'',+active===i?'current':'')).join('')+'</div>';
 const desc=(item)=>[item[2]?'+'+item[2]+' no':'',item[3]?'+'+item[3]+' nước':'',item[4]?'+'+item[4]+' máu':''].filter(Boolean).join(' · ');
 const heading=(title,pic,below='')=>`<div class="heading">${pic}<div class="grow"><h3>${title}</h3>${below?'<small>'+below+'</small>':''}</div></div>`;
-const intro=(ch)=>`<p class="story">${art('l',ch.voice==='Mai'?7:ch.voice==='Bảy'?6:ch.voice==='Mẹ'?5:4,88)}<b>${ch.voice}</b><br>${ch.text}</p>`;
+const intro=(ch,g)=>`<p class="story">${g?.s.avatar==='man'&&ch.voice==='An'?'<canvas class="portrait" width="124" height="150" data-actor="man"></canvas>':art('l',ch.voice==='Mai'?7:ch.voice==='Bảy'?6:ch.voice==='Mẹ'?5:4,88)}<b>${ch.voice}</b><br>${ch.text}</p>`;
 const ending=(g)=>g.s.ending==='stay'?'An nhận chìa khóa tháp. Từ nay, mỗi đêm có hai người thay nhau giữ đèn. Bảy lo luồng cá, Mai dạy bọn trẻ ươm hạt trên mái.':
   'An đưa mẹ lên Phù Sa đi đo lại những luồng tàu thất lạc. Mỗi lần cập bến, hai mẹ con lại trao cho Mai một tấm hải đồ mới.';
 const clockText=h=>[Math.floor(h),Math.floor(h%1*60)].map(v=>('0'+v).slice(-2)).join(':');
@@ -2160,6 +3217,10 @@ class UI {
       $('v-'+k).parentNode.parentNode.title=({hp:'Máu',water:'Nước',food:'Độ no',energy:'Thể lực'})[k]+' · '+n+'%';
     }
     const boat=s.voyage;
+    $('wildHud').hidden=!s.explore;
+    for(const id of ['vitals','climate','task','departure','gear','dock','touch','prompt'])$(id).hidden=!!s.explore;
+    $('prompt').classList.toggle('atSea',!!boat);
+    if(s.explore){this.step=null;wildHud(g,this);return;}
     $('departure').hidden=!!boat;
     $('gear').hidden=!!boat;
     const armed=s.weapon;
@@ -2171,15 +3232,15 @@ class UI {
       '<b>Ngày '+g.day+'</b>'+clockText(g.hour)+'<span>'+(boat?'Ngoài khơi':zone(p.x,p.y))+'</span>';
     $('task').dataset.do=boat?'panel runs':'panel journal';
     if(boat){
-      $('task').innerHTML=`<small>${icon('compass')} ${VOYAGES[boat.i][0]}</small><div>Phao ${boat.index}/${g.chart.marks.length} · Thân tàu ${boat.hull}%<br>Gió căng buồm ${Math.floor(boat.stamina)}%</div>`;
-      const msg=btn('panel runs','Hướng dẫn · Về bến','compass');
+      $('task').innerHTML=`<small>${icon('compass')} ${boat.anchored?'Đã thả neo':boat.route!=null?sitesBelow[boat.route].name:VOYAGES[boat.i][0]}</small><div>Phao ${boat.index}/${g.chart.marks.length} · Thân tàu ${boat.hull}%<br>Gió căng buồm ${Math.floor(boat.stamina)}%</div>`;
+      const msg=helm(g);
       if(this.lastPrompt!==msg){$('prompt').innerHTML=msg;this.lastPrompt=msg;}
       return;
     }
     this.step=focusStep(g);
     if(this.pin===this.step.target&&this.pin?.id&&g.closeTo(this.pin))this.pin=null;
     const q=g.goal;
-    const subt=s.ending?'Chơi tự do':this.step.label;
+    const subt=g.stat('child')?'Chơi tự do':this.step.label;
     $('task').innerHTML=`<small>${icon('book')} ${s.ending?'Xóm Trăng':(s.chapter+1)+' · '+g.story.name}</small><div>${subt}${q&&q[1]>1&&q[0]!=='catch'&&g.stat(q[0])>0?' · '+g.stat(q[0])+'/'+q[1]:''}</div>`;
     const near=g.nearby(this.pin||this.step.target),f=g.fishing;
     const msg=this.dest?.guide?btn('stop','Dừng lại','close'):this.placing?btn('cancel','Hủy','close')+btn('place','Đặt tự động','build','primary'):
@@ -2200,8 +3261,9 @@ class UI {
   }
   hint(g,step){
     const target=step.target,close=target?.id&&g.closeTo(target);
-    const verb=step.action.startsWith('pin ')?'Chỉ đường':close?g.prompt(target):
-      step.action.startsWith('focus ')?(BUILD[step.action.slice(6)]?'Mở xây dựng':'Mở công thức'):step.action==='berth'?'Tìm bãi đóng bến':'Xem ngay';
+    const verb=step.action==='panel family'?step.label:step.action==='dive 4'?'Đối đầu Báo Gai':step.action==='dive 0'?'Lặn từ bờ':
+      step.action.startsWith('expedition ')?'Lái tới '+sitesBelow[+step.action.split(' ')[1]].name:step.action.startsWith('pin ')?'Chỉ đường':close?g.prompt(target):
+      step.action.startsWith('focus ')?(BUILD[step.action.slice(6)]?'Mở xây dựng':'Mở công thức'):step.action==='berth'?(g.goal?.[0]==='pier'?'Tìm bãi đóng bến':'Ghim bãi cạn'):'Xem ngay';
     const walk=target&&target.kind!=='animal'&&(step.action.startsWith('pin ')||step.action==='berth');
     const button=btn(step.action,verb,close?'hand':'compass',walk?'':'primary');
     const controls=walk?actions(btn('walk '+(target.id||'berth'),'Đi tới','run','primary'),button):button;
@@ -2223,11 +3285,14 @@ class UI {
   departure(g){
     const sea=seaStep(g),away=island(g.p.x,g.p.y);
     const prologue=g.s.chapter<2?'Chiếc tàu đã vỡ. Muốn tìm mẹ, An cần nhờ bác Bảy đóng một chiếc thuyền khác.':
-      'Bảy sẽ chở An ra Hòn Mầm tìm Mai. Những chuyến tự lái có phao vàng là việc phụ.';
+      'Bác Bảy sẽ đưa An sang Hòn Mầm. Khi tự lái, bạn có thể thả neo và lặn ở bất kỳ đâu.';
     const ready=g.stat('boat');
     return heading(away?'Đường về xóm':ready?'Thuyền đã sẵn sàng':'Đóng thuyền cùng bác Bảy',art('kit',14,65),
       ready?'Hòn Mầm · Hòn Mắt mở ở chương 10':'Mở biển ở chương 3 · Đang ở chương '+(g.s.chapter+1))+
       (ready?'':'<p>'+prologue+'</p>')+this.hint(g,sea)+
+      (shore(g.p.x,g.p.y)<=140&&sea.action!=='dive 0'?btn('dive 0','Lặn từ bờ · Bãi Vỏ Ốc','drop'):
+        !away&&shore(g.p.x,g.p.y)>140&&sea.action!=='berth'?btn('walk berth','Đi ra bãi cạn để lặn','drop'):'')+
+      (ready&&g.closeTo(g.building('pier'))?waterButtons(g):'')+
       (ready?this.suppliesForMai(g)+'<p class="sub">Khi qua đảo, tìm thuyền ở bờ tây để về nhà. Có thể mở lại Ra khơi từ bất kỳ đâu trên bờ.</p>':
       '<div class="route">'+departureSteps.map(([key,name,n=1],i)=>{
         const done=g.stat(key)>=n;
@@ -2287,7 +3352,7 @@ class UI {
     const s=g.s,ch=g.story;
     const entry=ch.reply&&g.stat(ch.receiver)?{voice:'An',text:ch.reply.journal}:ch;
     const change=tabs('journal',tab,['Hành trình','Xóm chài','Thư ('+s.notes.length+'/12)','Đã qua','Khôi phục']);
-    if(tab===4)return change+'<h3>Chung tay dựng đảo · '+Object.keys(s.projects).length+' / 15</h3><p>Mỗi chương mở thêm một công trình có cờ đỏ. Mang vật liệu đến tận nơi để mở mẫu trang trí và thu sản vật mỗi 6 phút.</p>'+
+    if(tab===4)return change+'<h3>Chung tay dựng đảo · '+Object.keys(s.projects).length+' / 15</h3><p>Mỗi chương trong 15 chương đầu mở thêm một công trình có cờ đỏ. Mang vật liệu đến tận nơi để mở mẫu trang trí và thu sản vật mỗi 6 phút.</p>'+
       WORKS.slice(0,s.chapter+1).map(([name,,,frame,who,story,cost,goods],i)=>card(
         heading(name,art('s',frame,54),who+' · '+ITEMS[goods][0])+'<p>'+story+'</p>'+
         (builtHere(g,i)?'<b class="ok">Đã khôi phục</b>':this.cost(g,cost))+btn('pin work'+i,'Chỉ đường','compass'))).join('');
@@ -2297,13 +3362,16 @@ class UI {
     if(tab===2)return change+'<p>Các lá thư cất trong rương gỗ trên ba đảo. Tìm rương có dấu sáng nhỏ trên nắp.</p>'+
       [...s.notes].sort((a,b)=>a-b).map(i=>card('<b>Lá thư '+(i+1)+'</b>'+NOTES[i])).join('');
     if(tab===3)return change+(STORY.slice(0,s.chapter+Number(s.done)).map((c,i)=>card('<strong>'+(i+1)+'. '+c.name+'</strong><p>'+c.text+'</p>'+c.end)).join('')||'Chưa có chương đã hoàn thành.');
-    return change+'<div class="eyebrow">Chương '+(s.chapter+1)+' / '+STORY.length+'</div><h2>'+ch.name+'</h2>'+this.hint(g,focusStep(g))+intro(entry)+
+    return change+'<div class="eyebrow">Chương '+(s.chapter+1)+' / '+STORY.length+'</div><h2>'+ch.name+'</h2>'+this.hint(g,focusStep(g))+intro(entry,g)+
       '<div>'+tasks(g)+'</div>'+(ch.cost&&!g.stat(ch.flag||ch.receiver)?card('<b>Giao tại '+destinations[ch.receiver]+'</b>'+this.cost(g,ch.cost)):'')+
-      (s.done?card(ch.end+(s.ending?'<p>'+ending(g)+'</p>':s.chapter===2?btn('panel departure','Ra khơi tìm Mai','compass','primary'):'<strong>Đến nhà để ngủ, hoặc chờ bình minh.</strong>')):'')+actions(btn('panel map','Xem hải đồ','map'),btn('panel craft','Chế tạo','craft'));
+      (s.done?card(ch.end+(g.stat('child')?btn('panel finale','Xem lại ngày đón con','heart'):s.chapter===2?btn('panel departure','Ra khơi tìm Mai','compass','primary'):'<strong>Đến nhà để ngủ, hoặc chờ bình minh.</strong>')):'')+actions(btn('panel map','Xem hải đồ','map'),btn('panel craft','Chế tạo','craft'));
   }
   site(g,o) {
     let html='',s=g.s;
     const type=o.type||o.id, key=g.puzzle(o);
+    if(atEvent(g,g.goal?.[0])&&focusStep(g).action==='panel family')
+      html+=btn('panel family',homeEvents[g.goal[0]].title,'heart','primary');
+    if(type==='hill'&&g.stat('spear'))html+=btn('dive 4','Đối đầu Báo Gai','attack','primary');
     if(o.damage)return '<p>Bão làm hỏng công trình. Sửa lại để tiếp tục sử dụng.</p>'+this.cost(g,{wood:4,stone:3,rope:1})+btn('repair','Sửa chữa','craft','primary');
     if(key&&!g.stat(key)){
       const [name,question]=PUZZLES[key];
@@ -2317,7 +3385,7 @@ class UI {
         btn('deliver',load?'Lắp buồm và chất lương':'Giao vật phẩm','bag','primary'));
     }
     if(type==='light'&&g.stat('fuel')&&!s.ending)
-      html+=card('<h3>Thắp sáng hải đăng</h3><p>An muốn làm gì khi đoàn thuyền cập bến? Cả hai lựa chọn đều cho phép tiếp tục xây làng.</p>'+
+      html+=card('<h3>Thắp sáng hải đăng</h3><p>An muốn làm gì khi đoàn thuyền cập bến? Sau chuyến này, trở về nhà ngủ để gặp lại mẹ và bắt đầu chương 16.</p>'+
         btn('end stay','Ở lại giữ đèn','sun','primary')+btn('end sail','Cùng mẹ đi vẽ hải đồ','map'));
     if(type==='home'){
       const level=s.level;
@@ -2336,7 +3404,8 @@ class UI {
       if(!g.stat('boat')&&s.chapter!==2)html+=btn('panel departure','Cần làm gì để ra biển?','compass');
       if(g.stat('boat'))html+='<b>Đi theo cốt truyện</b><small>'+(s.chapter===2?'Đi Hòn Mầm qua đêm để sang chương 4.':'Chọn đảo, bác Bảy sẽ đưa bạn sang bờ bên kia.')+'</small>';
       if(g.stat('boat'))html+=actions(btn('sail 1','Đến Hòn Mầm','compass','primary'),btn('sail 2',s.chapter<9?'Hòn Mắt · Chương 10':'Đến Hòn Mắt','compass','',s.chapter<9));
-      if(g.stat('boat'))html+=this.suppliesForMai(g)+btn('panel runs','Hải trình phụ · Tự lái thuyền','compass');
+      if(g.stat('boat'))html+=this.suppliesForMai(g)+btn('panel runs','Hải trình phụ · Tự lái thuyền','compass')+
+        btn('expedition '+diveSpot(g),'Lái tới '+sitesBelow[diveSpot(g)].name,'drop','primary');
       html+=btn('cast','Thả câu','hand',g.goal?.[0]==='catch'?'primary':'')+'<h3>Đổi hàng ở bến</h3>'+DEALS.map(([cost,reward],i)=>card(this.cost(g,cost)+btn('trade '+i,'Đổi lấy '+describe(reward)))).join('');
     }
     if(type.startsWith('boat'))html+=btn('sail 0','Về Đảo Trăng','compass','primary');
@@ -2373,6 +3442,19 @@ class UI {
     this.page=id;this.tab=+tab;this.ref=ref;this.dest=null;this.hover=null;
     let [title,k]=titles[id],html='';
     switch(id){
+      case 'opening':html=opening();break;
+      case 'depthHelp':html=depthHelp(g);break;
+      case 'family':title=homeEvents[g.goal?.[0]]?.title||title;html=lifePanel(g,this);break;
+      case 'finale':html=lastPage(g);break;
+      case 'discovery':{
+        const i=Number(ref),area=sitesBelow[i];
+        title=area.name;
+        html=intro({voice:area.voice,text:area.story})+
+          (i===4?btn('close','Trở lại đường mòn','compass','primary'):
+          '<strong>Đã lấy '+area.marker.toLowerCase()+'.</strong><p>Chọn đường về rồi chạm nút Lên khi ở gần. Bạn cũng có thể bơi tiếp và tìm rương chìm.</p>'+
+          btn('wild exit',g.s.voyage?'Bơi về thuyền':'Bơi về bờ','back','primary')+btn('close','Khám phá thêm','compass'));
+        break;
+      }
       case 'thanks':{
         title=g.story.reply.title;
         html=intro(g.story.reply)+
@@ -2389,12 +3471,12 @@ class UI {
       case 'runs':{
         const b=g.s.voyage;
         html='<p>Dùng WASD, chạm hướng muốn đi hoặc kéo nửa trái màn hình. Giữ Shift hoặc kéo xa để tăng tốc. Đi qua vòng phao vàng theo mũi tên. Đá ngầm gây 20 sát thương, vớt thùng sẽ vá 25 điểm và cho sợi khi về đích.</p>';
-        if(b)html+=card('<strong>'+VOYAGES[b.i][0]+'</strong>'+VOYAGES[b.i][2])+btn('close','Tiếp tục lái','compass','primary')+btn('abandon','Bỏ chuyến này và về bến','back');
-        else html+='<h3>Đã hoàn thành '+Object.keys(g.s.runs).length+' / 12 hải trình</h3><small>Mỗi chương từ chương 3 mở một chuyến. Chơi lại nhận 8 gỗ và 4 cá.</small>'+
+        if(b)html+='<p>Thả neo ở bất kỳ đâu, nhảy xuống nước và lặn tìm dấu vàng. Bơi về thuyền rồi nhổ neo để tiếp tục đi qua các phao.</p>'+card('<strong>'+VOYAGES[b.i][0]+'</strong>'+VOYAGES[b.i][2])+btn('close','Tiếp tục lái','compass','primary')+btn('abandon','Bỏ chuyến này và về bến','back');
+        else html+=waterButtons(g)+'<h3>Đã hoàn thành '+Object.keys(g.s.runs).length+' / 12 hải trình</h3><small>Mỗi chương từ chương 3 mở một chuyến. Chơi lại nhận 8 gỗ và 4 cá.</small>'+
           VOYAGES.slice(0,g.s.chapter-1).map(([name,who,story,prize],i)=>card(heading(name,art('s',0,48),who+' · '+(g.s.runs[i]?'Kỷ lục '+g.s.runs[i]+' giây':describe(prize)))+'<p>'+story+'</p>'+btn('launch '+i,'Ra khơi','compass','primary'))).join('');
         break;
       }
-      case 'help':html=help+btn('close','Đã hiểu','check','primary');break;
+      case 'help':html='<p><b>Khám phá đáy biển</b> · Chạm nước sát bờ để lặn hoặc ra khơi, nhấn E để thả neo rồi E lần nữa để nhảy. Bơi bằng WASD hay chạm đích. E lấy đồ, F tấn công, Space né, R nổi lên và Q về thuyền. Nhấn E lên thuyền, N nhổ neo.</p>'+help+btn('close','Đã hiểu','check','primary');break;
       case 'menu':
         html='<small>Ngày '+g.day+' · '+Math.floor(g.s.played/60)+' phút đã chơi · '+g.s.buildings.length+' công trình</small>'+btn('close','Tiếp tục','play','primary')+actions(btn('save','Lưu ngay','save'),btn('export','Xuất bản lưu'),btn('import','Mở tệp lưu'))+
           actions(btn('panel help','Cách chơi','help'),btn('audio','Âm thanh','audio'))+
@@ -2407,9 +3489,9 @@ class UI {
         const ch=g.story,done=g.s.done;
         title=ch.name;
         html='<div class="eyebrow">Chương '+(g.s.chapter+1)+' · '+(done?'Hoàn thành':'Ngày '+g.day)+'</div>'+
-          (done?'<p class="story">'+ch.end+'</p>'+(g.s.ending?card(ending(g)):g.s.chapter===2?'<small>Chọn Đến Hòn Mầm ở bến. Chuyến đi qua đêm mở chương 4.</small>':'<small>Bạn có thể về nhà ngủ để sang chương sau hoặc tiếp tục làm việc tới sáng.</small>'):
-          intro(ch)+'<strong>'+focusStep(g).label+'</strong>'+(g.s.chapter===0?'<small>Chạm mục tiêu bên trái hoặc nhấn J. Chọn Đi tới. Khi An dừng, chạm nút Xác tàu hoặc nhấn E. Nút Ra khơi chỉ đường đóng thuyền.</small>':''))+
-          (done&&g.s.chapter===2?btn('panel departure','Ra khơi tìm Mai','compass','primary'):'')+btn('close',g.s.ending?'Tiếp tục xây làng':done?'Trở lại đảo':'Lên đường','compass',done&&g.s.chapter===2?'':'primary');
+          (done?'<p class="story">'+ch.end+'</p>'+(g.s.chapter===14?card(ending(g)+' Về mái nhà trên Đảo Trăng rồi ngủ để tiếp tục chương 16.'):g.s.chapter===2?'<small>Chọn Đến Hòn Mầm ở bến. Chuyến đi qua đêm mở chương 4.</small>':'<small>Bạn có thể về nhà ngủ để sang chương sau hoặc tiếp tục làm việc tới sáng.</small>'):
+          intro(ch,g)+'<strong>'+focusStep(g).label+'</strong>'+(g.s.chapter===0?'<small>Chạm mục tiêu bên trái hoặc nhấn J. Chọn Đi tới. Khi An dừng, chạm nút Xác tàu hoặc nhấn E. Nút Ra khơi chỉ đường đóng thuyền.</small>':''))+
+          (done&&g.s.chapter===2?btn('panel departure','Ra khơi tìm Mai','compass','primary'):'')+btn('close',done?'Trở lại đảo':'Lên đường','compass',done&&g.s.chapter===2?'':'primary');
         break;
       }
       case 'note':html='<div class="eyebrow">Lá thư thứ '+(+tab+1)+'</div><p class="story">'+NOTES[tab]+'</p>'+btn('close','Cất vào nhật ký','book','primary');break;
@@ -2423,10 +3505,15 @@ class UI {
       case 'map':html='<canvas width="960" height="740" id="chart"></canvas><small>Chấm đỏ là An. Màu vàng chỉ mục tiêu, chấm cam là điểm khôi phục. Chạm bản đồ để ghim đường đi. Cần thuyền để đi giữa các đảo.</small>'+
         actions(btn('pin spring','Suối','drop'),g.stat('home')?btn('pin '+g.building('home').id,'Nhà','build'):'',btn('unpin','Theo nhiệm vụ','compass'));break;
     }
+    if(id==='story'&&g.stat('child')){title=titles.finale[0];html=lastPage(g);}
+    html=lineFor(g,html);
     if($('shade').hidden)$('message').hidden=true;
     $('shade').hidden=false;
-    $('panel').className=['menu','story','site','thanks','departure','note','new','confirm','rescue'].includes(id)?'compact':'';
+    $('panel').className=['menu','story','site','thanks','departure','opening','discovery','family','finale','depthHelp','note','new','confirm','rescue'].includes(id)?'compact':'';
     $('panel').innerHTML=`<header>${icon(k)}<h2>${title}</h2>${circle('close','Đóng','close')}</header><div class="content">${html}</div>`;
+    for(const pic of $('panel').querySelectorAll('canvas[data-art]'))vignette(pic,g,pic.dataset.art);
+    for(const pic of $('panel').querySelectorAll('canvas[data-actor]'))
+      walkFigure(pic.getContext('2d'),68,147,1.49,pic.dataset.actor==='man',0);
     if(scroll)$('panel').querySelector('.content').scrollTop=scroll;
   }
   drawMap(g,renderer){
@@ -2603,6 +3690,8 @@ function titleScene(canvas){
 
 
 
+
+
 const drawTitle=titleScene($('breeze'));
 const ui=new UI(),sound=new Sounds(),keys=new Set(),canvas=$('world');
 let game=null,renderer,ready,loading=false,saveText,pending,stick,axis={},hudAt=0,saveAt=0,last=0;
@@ -2624,7 +3713,7 @@ function save(manual=false){
   if(saveText&&saveText!==raw)storage.set(SAVE+'.bak',saveText);
   if(!storage.set(SAVE,raw))ui.toast('Trình duyệt chặn lưu. Hãy xuất tệp trong menu.');
   else if(manual)ui.toast('Đã lưu ngày '+game.day+'.');
-  saveText=raw;saveAt=game.s.time;
+  saveText=raw;saveAt=game.s.played;
 }
 function exportSave(){
   const json=game?.snapshot()||saveText;
@@ -2638,6 +3727,7 @@ function stopMoving(){
 }
 function show(id,tab=0,ref=null,refresh=false){
   stopMoving();ui.placing=null;
+  if(id==='family'&&!refresh)game.chimes=[];
   ui.show(game,id,tab,ref,refresh);
   if(id==='map')ui.drawMap(game,renderer);
 }
@@ -2646,13 +3736,13 @@ function prepare(){
     .catch(e=>{ready=null;throw e;});
   return ready;
 }
-async function start(raw){
+async function start(raw,avatar){
   if(loading)return;
   loading=true;sound.enable();
   const button=$('actions').querySelector('.primary'),before=button.innerHTML;
   button.textContent='Đang vào đảo…';
   try{
-    const next=new Game(raw);
+    const next=new Game(raw);if(!raw)next.s.avatar=avatar;
     await prepare();game=next;
     stopMoving();ui.close();ui.dest=ui.pin=ui.placing=ui.hover=null;renderer.fx=[];
     $('title').hidden=true;$('hud').hidden=false;
@@ -2677,6 +3767,7 @@ function handleEvents(){
     if(type==='sound')sound.play(data);
     if(type==='land'){ui.result=data;show('land');}
     if(type==='sail'){
+      stopMoving();
       ui.pin=ui.hover=null;renderer.fx=[];sound.play('drink');
       // A chapter panel pauses the loop. Draw the destination behind it now.
       if(ui.page){ui.hud(game);renderer.frame(game,ui,0);}
@@ -2704,7 +3795,37 @@ function command(spec){
   const [action,key,arg]=spec.split(' '),g=game,o=g&&ui.ref?g.byId(ui.ref):null;
   const refresh=()=>show(ui.page,ui.tab,ui.ref,true);
   switch(action){
-    case 'start':return start();
+    case 'start':show('opening');return;
+    case 'begin':ui.close();return start(null,key);
+    case 'life':
+      if(chooseLife(g,key,+arg)){
+        ui.close();ui.pin=null;
+        if(!g.s.done)ui.toast('Tiếp theo · '+focusStep(g).label);
+      }else refresh();
+      break;
+    case 'expedition':{
+      const need=diveNeed(g,+key);
+      if(need){ui.toast(need);break;}
+      if(launch(g,g.building('pier'),0)){
+        g.s.voyage.route=+key;ui.close();ui.pin=null;
+        ui.toast('Lái thuyền rồi thả neo để lặn ở '+sitesBelow[+key].name+'.');
+      }else ui.toast('Tới gần bến thuyền và sửa bến nếu bị hỏng.');
+      break;
+    }
+    case 'anchor':case 'weigh':
+      stopMoving();anchor(g,action==='anchor');$('message').hidden=true;break;
+    case 'jump':case 'dive':{
+      const i=action==='jump'?(g.s.voyage.route??diveSpot(g)):+key;
+      if(enterWild(g,i)){
+        stopMoving();ui.close();ui.pin=null;$('message').hidden=true;
+        if(i===4)sound.play('growl');
+      }
+      break;
+    }
+    case 'wild':
+      if(!g.s.explore)break;
+      if(ui.page)ui.close();
+      ui.dest=null;wildAction(g,key);break;
     case 'continue':return start(saveText);
     case 'replace':return start(pending);
     case 'audio':
@@ -2839,8 +3960,21 @@ document.addEventListener('keydown',e=>{
     else if(game)show('menu');
     return;
   }
+  if(game?.s.explore&&!ui.page){
+    if(e.repeat)return;
+    if(k===' ')e.preventDefault();
+    keys.add(k);
+    const act=({e:'take',f:'fire',' ':'dash',q:'exit',r:'air'})[k];
+    if(act)command('wild '+act);
+    if(k==='j'||k==='m')show('depthHelp');
+    return;
+  }
   if(e.target.id==='code'){if(k==='enter')command('solve');return;}
   if(!game)return;
+  if(game.s.explore)return;
+  if(game.s.voyage&&!ui.page&&!e.repeat&&['e','n'].includes(k)){
+    command(!game.s.voyage.anchored?'anchor':k==='n'?'weigh':'jump');return;
+  }
   if(game.s.voyage&&shortcuts[k]){show('runs');return;}
   if(shortcuts[k]&&!e.repeat){
     if(ui.page===shortcuts[k])ui.close();else show(shortcuts[k]);return;
@@ -2858,6 +3992,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(!game||ui.page)return;
   sound.enable();
   const x=e.clientX,y=e.clientY;
+  if(game.s.explore&&e.pointerType==='mouse'){clickWorld(x,y);return;}
   if(ui.placing){ui.cursor=renderer.world(x,y);command('place');return;}
   if(game.fishing){command('interact');return;}
   if(e.pointerType!=='mouse'&&x<innerWidth*.52){
@@ -2866,8 +4001,15 @@ canvas.addEventListener('pointerdown',e=>{
   clickWorld(x,y);
 });
 function clickWorld(x,y){
+  if(game.s.explore){
+    const m=renderer.wildCam,d=game.s.explore;if(!m)return;
+    const aim={x:m.x+(x-m.cx)/m.z,y:m.y+(y-m.cy)/m.z};
+    if(d.foe.hp&&dist(aim,d.foe)<94)return command('wild fire');
+    d.auto='';ui.dest=aim;return;
+  }
   const b=game.s.voyage;
   if(b){
+    if(b.anchored){ui.toast('Chọn Nhảy xuống hoặc Nhổ neo.');return;}
     const z=clamp(Math.min(innerWidth/1140,innerHeight/730),.5,1);
     ui.dest={x:clamp(b.x+(x-renderer.cx)/z,12,4588),y:clamp(b.y+(y-renderer.cy)/z,12,4588)};
     return;
@@ -2904,7 +4046,11 @@ function input(){
   const manual={x:k('d','arrowright')-k('a','arrowleft')+(axis.x||0),y:k('s','arrowdown')-k('w','arrowup')+(axis.y||0),run:k('shift')||axis.run};
   if(manual.x||manual.y)ui.dest=null;
   if(!ui.dest)return manual;
-  const t=ui.dest,p=game.s.voyage||game.p,d=dist(t,p);
+  const t=ui.dest,p=game.s.explore||game.s.voyage||game.p,d=dist(t,p);
+  if(game.s.explore){
+    if(d<10){ui.dest=null;return {};}
+    return {x:t.x-p.x,y:t.y-p.y};
+  }
   if(game.s.voyage){
     if(d<37){ui.dest=null;return {};}
     return {x:t.x-p.x,y:t.y-p.y,run:manual.run};
@@ -2918,7 +4064,7 @@ function input(){
     if(d<(t.guide.kind?game.reach(t.guide)*.74:22)){
       ui.dest=null;
       if(!t.guide.kind)ui.pin=null;
-      ui.toast(t.guide.kind?'Đã tới · '+game.prompt(t.guide)+(matchMedia('(pointer: coarse)').matches?' · Chạm nút bên dưới':' (E)'):'Đã tới bờ cát. Chọn Bến thuyền rồi Đặt tự động.');
+      ui.toast(t.guide.kind?'Đã tới · '+game.prompt(t.guide)+(matchMedia('(pointer: coarse)').matches?' · Chạm nút bên dưới':' (E)'):game.goal?.[0]==='pier'?'Đã tới bờ cát. Chọn Bến thuyền rồi Đặt tự động.':'Đã tới bờ cát. Chọn Ra khơi rồi Lặn từ bờ.');
       return {};
     }
   }
@@ -2949,22 +4095,22 @@ function loop(now){
   const dt=Math.max(0,Math.min(.12,(now-last)*.001));last=now;
   if(!game){drawTitle(now);return;}
   if(ui.page||loading)return;
-  const afloat=!!game.s.voyage;
+  const afloat=!!game.s.voyage,exploring=!!game.s.explore;
   const move=input();
   if(!game.events.some(ev=>ev.type==='panel'))game.tick(dt,move);
   handleEvents();
-  if(afloat&&!game.s.voyage)ui.dest=null;
-  if(!afloat&&!ui.page&&game.moving&&shore(game.p.x,game.p.y)<9){
+  if(afloat&&!game.s.voyage||exploring&&!game.s.explore)stopMoving();
+  if(!exploring&&!afloat&&!ui.page&&game.moving&&shore(game.p.x,game.p.y)<9){
     const {x,y}=game.p;
     if(shore(x+(move.x||0)*16,y+(move.y||0)*16)<0&&game.s.time>(ui.coastAt||0)){
-      ui.toast('Chọn Ra khơi hoặc bấm R để tìm đường đi thuyền.');
+      ui.toast('Chọn Ra khơi (R) để lặn từ bờ hoặc tìm thuyền.');
       ui.coastAt=game.s.time+10;
     }
   }
   if(ui.pin&&(dist(game.p,ui.pin)<62||ui.pin.id&&!game.visible(ui.pin)))ui.pin=null;
-  if(game.s.time-saveAt>15)save();
-  if(Math.random()<dt*.085&&!game.night)sound.play('bird');
-  if(now-hudAt>130||game.fishing){ui.hud(game);hudAt=now;}
+  if(game.s.played-saveAt>15)save();
+  if(!game.s.explore&&Math.random()<dt*.085&&!game.night)sound.play('bird');
+  if(now-hudAt>130||game.fishing||exploring!==!!game.s.explore||afloat!==!!game.s.voyage){ui.hud(game);hudAt=now;}
   renderer.frame(game,ui,dt);
 }
 sound.muted=storage.get(SAVE+'.mute')==='1';ui.soundButtons(sound.muted);title();
