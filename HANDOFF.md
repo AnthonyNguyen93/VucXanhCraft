@@ -1,31 +1,39 @@
 # Bàn giao Hoang Đảo v1.3 · 29/12/2026
 
-[Chơi trên GitHub Pages](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/) · [Tệp tự chứa](HoangDao/dist/Hoang-Dao-v1.html) · [Hướng dẫn](HoangDao/README.md) · [Kiểm thử](AUDIT_REPORT.md)
+[Chơi trên GitHub Pages](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/) · [Bản HTML tự chứa](HoangDao/dist/Hoang-Dao-v1.html) · [Hướng dẫn](HoangDao/README.md) · [Báo cáo kiểm tra](AUDIT_REPORT.md) · [Lịch sử thay đổi](CHANGELOG.md)
 
-Tiếp tục trên `feat/hoang-dao-v1` của `AnthonyNguyen93/VucXanhCraft`. Nhánh nguồn trước vòng này ở `7ff1698`. Chỉ xuất tệp đóng gói thành `HoangDao/index.html` trên `gh-pages`, mốc trước khi xuất là `ed3a538`. Giữ nguyên `main` và trang gốc Vực Xanh 3D.
+### Bản đang chạy
 
-[Bản đầu vòng kiểm tra e1216d6](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/e1216d6cc8eab47315c4be9dfaee846613fdf1fa) đã [triển khai thành công](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467602102). SHA-256 của tệp HTML là `ed1d1c8310f0770bc079d0c12cf7179bce8dd35cdb44dee465b109d172a547f4`. [Ba lượt kiểm tra trên bản đầu v1.3](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467266415) đã đạt, trong đó có ván mới gặp Mai, giao đồ rồi về Bãi Trăng lúc 7 giờ ngày 4.
-
-[Kiểm tra trước vòng chơi liên tục](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467783483) dùng mã nguồn `e11effb`. Cả hai tác vụ kiểm tra đã chọn đều đạt. Chrome nhận đúng 4.068.426 byte ở máy tính và màn hình cảm ứng mô phỏng. Thử lại lặn, chiến đấu, gia đình và chơi tự do sau khi tải lại thành công. Vực Xanh 3D mở được, di chuyển và lưu được. Từ `ed3a538` đến `e1216d6` trên Pages chỉ đổi `HoangDao/index.html`.
+| Hạng mục | Kết quả |
+|---|---|
+| Mã nguồn game | `feat/hoang-dao-v1` tại [abb04a3](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/abb04a3671a7d98a6d044bbbc105c2a1c1507c86) |
+| GitHub Pages | [35eabd8](https://github.com/AnthonyNguyen93/VucXanhCraft/commit/35eabd892a9e39d0d108b6cba78a268a3cb3382d) · [Triển khai](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52477455272) |
+| Phạm vi | So với `e1216d6`, trên `gh-pages` chỉ thay `HoangDao/index.html`. Giữ nguyên `main` và trang gốc Vực Xanh 3D |
+| HTML | 8.051.206 byte · SHA-256 `3565ba42d1f2eb696e6454de983fe44edfc17a7221d0b005cfb1bba5f1a37383` |
+| Luật chơi và đóng gói | 47/47 bài đạt · Chạy từ gốc kho bằng `node --test HoangDao/tests/*.test.js` |
+| Chrome trực tuyến | [Ván mới trên bản 2da1118](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52477170323) · [Bản 35eabd8](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52477718584) |
 
 ### Chơi liền mạch tới khi đón con
 
-Dùng `node HoangDao/tools/play-to-mai.mjs --family` với Chrome và Playwright Core. Commit có `[family-pages]` trên nhánh này chạy một trình duyệt duy nhất từ lúc chọn An nam tới khi cưới Mai và đặt tên con. Các bước theo dõi đọc dòng báo chương trong nhật ký kiểm thử của cùng tiến trình. Không nạp tệp hay tạo mốc để tiếp tục giữa chừng. [Lượt công khai đầu](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52468802034) tới cửa trạm chương 8. Công cụ đã bỏ sót từ “thổi” trong câu đố. Đã sửa cách đọc, thêm nhắc số chữ số khi nhập sai, sửa điểm dừng ngoài bãi cạn khi thử từ đất liền, hướng dẫn đúng bến, giao hàng và trồng rau. Bản đóng gói qua 41/41 bài kiểm tra. [Lượt thứ hai](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52471489813) bắt đầu trên [bản sửa hướng dẫn](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52471375730) và đã vượt bãi cạn.
+Hai lượt đều qua 20 chương. Bản 35eabd8 khớp từng byte trên Chrome và ghi `FAMILY PASS 745 5`. Có 5 lần được cứu về trại sau khi An gặp Mai. Cả 5 đều do lợn rừng. [Ảnh và nhật ký thực tế](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52477718584/artifacts/18128058539) giữ trong 14 ngày trên GitHub.
 
-### Mỹ thuật và thiết bị
+Kết quả từ ván mới chọn An nam, 26 tuổi. Mở Cách chơi và làm theo Nhật ký. Đón Mai ở Hòn Mầm, lặn lấy kỷ vật, thắp đèn, gặp lại mẹ, hẹn hò, nối mương, tìm ngọc, cầu hôn trên hải đăng và cưới Mai tại bến thuyền. Sau khi đóng nôi, gõ chuông ở bến rồi về nhà sàn đặt tên con là Bình An. Màn kết phải hiện “Đã phá đảo · 20 chương” và “Chào con, Bình An!”.
 
-- Thay hình ghép bằng tranh cùng phong cách Bãi Trăng. Bốn vùng lặn, Đèo Trúc, động tác của An, vật phẩm và sáu tranh kể chuyện dùng WebP cục bộ. `src/wild-art.js` dùng chung tọa độ với logic lặn. `src/render.js` chọn động tác theo mốc va chạm của game. `src/chapters.js` giữ tên kỷ vật khi đường bơi qua đàn cá.
-- Đã thử giao diện mở đầu và vào đảo ở 390×844, 852×393, 1130×755. Đã kiểm tra 45 bài, gồm tranh, dụng cụ, hướng dẫn và tệp HTML. Màn hình ngang 852×393 đã hiện đủ hai nút chọn nhân vật mà không phải cuộn. Bản 8.049.828 byte có SHA-256 `32da45a3c3bf90f15490d01ea151092cd5427c7cafdfb590f2e07301b345c185`. [Bản 2da1118](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52472771612) đã lên Pages. [Lượt Chrome trên bản tranh](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52472905840) kiểm tra nội dung HTTP trước khi mở Cách chơi. [Lượt trên bản 8da49cf](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52471489813) dừng ở bước 712, chương 19. Chrome hiển thị MAI VÀ AN. Công cụ so sánh phân biệt chữ hoa và chữ thường nên dừng trước lời thề. Sửa xác nhận ở lễ cưới và màn đặt tên, kiểm tra cả khi sai tên. Chạy lại từ đầu trên bản có hướng dẫn cứu hộ.
-- Khi thử từ đầu có lần phải quay về trại liên tiếp ở mỏ đồng. Bản tiếp theo ghi nguyên nhân cứu hộ qua sự kiện trong phiên chơi. Bảng cứu hộ cho biết phím đỡ, né, tìm nước hoặc thức ăn và có nút mở nhật ký. Thêm cảnh báo màu trên thanh sinh tồn. Đạt 46/46 bài kiểm tra, bao gồm đòn húc ngay trước khi cạn nước. Thử lại vào đảo ở ba kích thước màn hình không có lỗi JavaScript. Kiểm tra thêm tên hiển thị được viết hoa trên trình duyệt, tổng cộng 47/47. [Ván mới aa830b6](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52477170323) đã tải đúng tệp 2da1118 và chọn An nam. [Bản cứu hộ 35eabd8](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52477455272) chứa 8.051.206 byte, SHA-256 `3565ba42d1f2eb696e6454de983fe44edfc17a7221d0b005cfb1bba5f1a37383`. Từ `e1216d6` đến đây trên Pages chỉ đổi `HoangDao/index.html`. Cần đối chiếu ở Chrome trực tuyến trên đúng bản này.
+Chạy `node HoangDao/tools/play-to-mai.mjs --family` với Chrome và Playwright Core. Có thể đặt `HOANG_CAPTURE` để lưu ảnh. `HOANG_EXPECT=HoangDao/dist/Hoang-Dao-v1.html` đối chiếu toàn bộ phản hồi trước khi chơi. Các bước của `[family-pages]` chỉ theo dõi cùng một tiến trình Chrome. Trình điều khiển đọc chữ hiển thị, chấm màu trên bản đồ và hình ống nước, dùng phím và nút của người chơi. Mỗi lần thử mở hồ sơ trống. Không nạp mốc, thay đồng hồ hay can thiệp trạng thái. Xem [nhật ký kiểm tra](AUDIT_REPORT.md) để phân biệt các lần công cụ dừng do đọc sai với vướng mắc trong game.
 
-### Mốc tiến độ và cách thử
+### Vị trí thay đổi
 
-- Tạo ván để chọn An nam hoặc nữ sau đoạn mở đầu. Trong ván cũ An vẫn là nữ. Cờ `ending` giữ lựa chọn của An ở hải đăng. Truyện nối tiếp qua giấc ngủ sang chương 16. Chỉ `stat('child')` mới xác nhận phá đảo. Sau đó người chơi có thể tự do xây làng. Giữ khóa lưu `hoang_dao_v1`.
-- Thử từ bờ bằng **Ra khơi → Lặn từ bờ**. Thử ngoài khơi ở chương 9 bằng **Nhật ký → Lái tới Xác tàu kéo → Thả neo → Nhảy xuống**. Bơi ngược về dây neo bằng Q, lên thuyền bằng E rồi nhổ neo bằng N. Hành trình có thể tiếp tục sau khi nạp giữa lượt lặn.
-- Trong `HoangDao/src`, sửa khu lặn và trận đấu ở `expedition.js`, hình và chuyển động ở `wild-art.js`, cảnh truyện ở `chapters.js`, gia đình và câu đố ở `family.js`. `guide.js` quyết định việc nên làm tiếp. Chỉnh chương trong `data.js` rồi đóng gói lại theo [hướng dẫn](HoangDao/README.md#phát-triển).
-- Khi quay lại lượt lặn gặp cá mập, hai lần bấm sau tín hiệu cũ vẫn mất 64 máu. Chuyển “Né ngay!” lên trước cú lao nửa giây và kéo dài động tác né qua đoạn nguy hiểm. Đã thử bấm ngay, trễ 300 và 450 ms trong mô phỏng. Cả hai lượt lao đều né được.
-- Đã qua 37/37 bài kiểm tra và 45 lượt mô phỏng tiếp từ bản lưu cũ. Đã thử thao tác chạm trên Chromium mô phỏng, các trận đấu, lễ cưới, sinh con và mở lại chơi tự do. `[check-pages]` kiểm tra hai trò chơi, `[story-pages]` chơi ván mới tới Mai, `[depth-pages]` tạo mốc lưu từ chiến dịch rồi thử lặn và đoạn cuối trên Pages. Chỉ thêm các nhãn này vào commit sau khi bản công khai đã cập nhật.
-- Lần tiếp theo nên thử trên Safari và Android thật, đo độ dễ hiểu của nhịp né và hỏi người chơi mới có tự tìm được dây neo hay không. Khi mở rộng truyện sau chương 20, giữ bản lưu có tên con và lựa chọn địa điểm cưới.
+- `src/guide.js`, `src/ui.js` và `src/main.js` trong `HoangDao` dùng chung đích bãi cạn và bán kính dừng. Khi đã tới nơi, nút trong nhật ký chuyển sang hành động thích hợp. Kiểm tra cả lúc đi từ đất liền. Nếu bảng đang mở, thời gian trồng rau tạm dừng.
+- `src/expedition.js` giữ luật lặn. `src/wild-art.js` vẽ bốn vùng lặn và Đèo Trúc bằng cùng hệ tọa độ. `src/chapters.js` giữ kỷ vật làm mục tiêu khi bơi qua đàn cá, ưu tiên đòn đánh và né trong chiến đấu. Thử từ bờ bằng **Ra khơi → Lặn từ bờ**. Chương 9 dùng **Nhật ký → Lái tới Xác tàu kéo → Thả neo → Nhảy xuống**.
+- `src/render.js` chọn tư thế theo nhịp thao tác. Các bộ tranh WebP được khai báo trong `sources`. `tools/pack.mjs` chỉ gắn biến CSS cho ảnh cần hiển thị trong bảng. Khi thêm bộ tranh, đóng gói lại rồi kiểm tra ảnh và kích thước tệp trên thiết bị di động.
+- `src/game.js` gửi nguyên nhân cứu hộ cho giao diện trước khi đặt lại các chỉ số. Màn hình báo cách tìm nước, thức ăn hoặc né, đỡ theo vũ khí. Không thay độ khó hay hình phạt.
+- Giữ khóa `hoang_dao_v1`. Ván cũ giữ An nữ. `ending` lưu quyết định ở hải đăng. Về nhà ngủ sau chương 15 để tiếp tục. Chỉ `stat('child')` xác nhận hoàn tất truyện. Vẫn có thể tiếp tục xây xóm sau khi đặt tên con.
+
+### Đóng gói và lần thử tiếp theo
+
+Chạy `node HoangDao/tools/pack.mjs HoangDao/dist/Hoang-Dao-v1.html` trước khi chạy kiểm thử. Khi phát hành, chỉ chép tệp này sang `HoangDao/index.html` ở `gh-pages`. Đợi triển khai thành công rồi dùng nhãn `[family-pages]` trong commit nguồn để kiểm tra bản công khai. `[story-pages]` chơi ván mới đến khi gặp Mai. `[depth-pages]` là kiểm tra riêng dùng mốc tạo tự động.
+
+Đã thử vào đảo với Chromium ở 390×844, 852×393 và 1130×755. Bố cục ngang thấp hiện cả hai nút chọn vai mà không phải cuộn. Nên thử tiếp trên Safari và Android thật, đặc biệt độ rõ của dấu né khi vừa lên bờ và mức độ dễ hiểu của cảnh báo sinh tồn khi đi mỏ.
 
 ---
 

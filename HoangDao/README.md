@@ -31,6 +31,8 @@ Chọn **Ra khơi** hoặc nhấn **R** bất cứ lúc nào trên bờ. Chạm 
 3. **Con nước bạc**. Dựng bến trên cát sát nước. Có thể dùng **Đặt tự động** gần dấu vàng ở Bãi Trăng. Tại bến, chọn **Thả câu**. Chạm **Kéo cần** hoặc nhấn **E** mỗi khi phao vào vạch vàng. Câu thành công 5 mẻ, vào **Chế tạo → Nấu ăn** để nướng 4 phần cá rồi **Vật liệu → May buồm**. Mang 1 buồm, 4 phần đồ nướng và 3 nước tới bến. Chọn **Lắp buồm và chất lương**.
 4. **Sang Hòn Mầm**. Mở lại bến và chọn **Đến Hòn Mầm**. Chuyến đầu qua đêm mở chương 4. Mai cần 4 lá thuốc, 2 vải và 3 dừa. Có thể tìm thêm trên đảo. Giao đồ cho Mai để nhận 5 hạt giống và 3 nước. Chọn **Đi tới** ở cuối lời nhắn của Mai để ra thuyền bờ tây, sau đó chọn **Về Đảo Trăng**. Khi về xóm, chế lao tre để phòng thân.
 
+Sau khi đã nhận đồ, hãy đọc **Việc tiếp theo** trong nhật ký. Khi đến gần, nút **Đi tới** chuyển thành hành động cụ thể. Nếu đang chờ rau, đóng bảng để thời gian trôi. Gợi ý ở cửa trạm và các máy sẽ hiện sau lần thử mã chưa khớp.
+
 **Hải trình phụ** cho phép tự lái qua phao và đá ngầm. Bến mở tuyến đến Hòn Mắt ở chương 10.
 
 ## Thả neo và lặn
@@ -100,7 +102,9 @@ Bài kiểm tra so sánh từng byte bản đóng gói với mã nguồn. Khi s�
 
 Lệnh `node HoangDao/tools/play-to-mai.mjs` chơi thử từ ván mới trên GitHub Pages đến khi nhật ký xác nhận đón Mai. Có thể truyền URL bản thử cục bộ làm tham số đầu tiên. Lệnh này chỉ đọc chỉ dẫn, điểm đánh dấu và điều khiển hiển thị. Dùng `HOANG_CAPTURE` nếu cần lưu ảnh các mốc truyện.
 
-Để thử lại các đoạn lặn và phần kết trong Chrome, dùng các tệp lưu sinh từ lượt chơi kiểm thử. Lệnh dưới đây dùng bản công khai. Có thể truyền địa chỉ bản đóng gói cục bộ sau tên tệp `check-depth.mjs`. Đặt `HOANG_PHONE=1` để thử thao tác chạm trên màn hình mô phỏng.
+Để kiểm tra liền mạch từ màn hình đầu qua 20 chương, chạy `node HoangDao/tools/play-to-mai.mjs --family`. Lệnh tạo phiên trình duyệt mới, mở Cách chơi, chọn An nam và làm theo nhật ký. `HOANG_CAPTURE` chọn thư mục ảnh. Đặt `HOANG_EXPECT=HoangDao/dist/Hoang-Dao-v1.html` để kiểm tra từng byte trả về trước khi chơi. Trên nhánh `feat/hoang-dao-v1`, thông điệp commit chứa `[family-pages]` sẽ chạy kiểm tra này với bản công khai. Cần chờ Pages triển khai đúng tệp trước khi đẩy commit đó.
+
+Một quy trình độc lập dành cho hồi quy bản lưu có thể thử riêng các đoạn lặn và phần kết trong Chrome bằng tệp sinh từ lượt chơi kiểm thử. Lệnh dưới đây dùng bản công khai. Có thể truyền địa chỉ bản đóng gói cục bộ sau tên tệp `check-depth.mjs`. Đặt `HOANG_PHONE=1` để thử thao tác chạm trên màn hình mô phỏng.
 
 ```sh
 export HOANG_CAPTURE="$(mktemp -d)"
@@ -120,10 +124,11 @@ Kiểm tra tiếp ván cũ bằng `HOANG_LEGACY=/tmp/v10:/tmp/v11:/tmp/v12 node 
 | Lặn, sinh vật và trận đấu | `src/expedition.js` và `src/wild-art.js` |
 | Mở đầu, minigame và gia đình | `src/chapters.js` và `src/family.js` |
 | Nhật ký xuyên suốt, thử thách và hồi phục | `tests/guide-route.test.js` và `tests/depth.test.js` |
+| Hình nhân vật, trang bị và gợi ý lúc bơi | `tests/illustrations.test.js` |
 | Hoạt cảnh màn hình đầu | `src/title.js` |
 | Vẽ, bảng, âm thanh, đầu vào | `src/render.js`, `src/ui.js`, `src/icons.js`, `src/audio.js`, `src/main.js` |
 | Tuyến chơi và hồi quy | `tests/campaign.test.js`, `tests/rules.test.js`, `tests/guide-combat.test.js` |
 
 Mỗi đảo có tâm và bán kính riêng. Khi thêm đảo, cập nhật `SIZE`, `ISLANDS`, hàm chọn vùng `island`, bến về, tuyến `travel` và mục tiêu bản đồ. Giữ ID tài nguyên ổn định hoặc bổ sung chuyển đổi bản lưu khi thay đổi bộ sinh. Các hải trình dùng hạt giống riêng. Thêm mục ở cuối danh sách để duy trì thành tích cũ.
 
-Tranh bìa và chín bộ hình được tạo riêng cho Hoang Đảo bằng công cụ tạo ảnh và đóng gói WebP. Hình trên trang này là ảnh chụp game. Phông Noto Sans được rút gọn từ tài nguyên của kho theo [SIL OFL](assets/OFL.txt). Tiếng sóng, lá, bước chế tạo và hiệu ứng được tổng hợp trực tiếp qua Web Audio.
+Tranh bìa và 19 bộ hình được tạo riêng cho Hoang Đảo bằng công cụ tạo ảnh và đóng gói WebP. Ảnh Xác tàu kéo là khung hình đối chiếu ở 9,9 m dựng bằng bộ vẽ trong game. Phông Noto Sans được rút gọn từ tài nguyên của kho theo [SIL OFL](assets/OFL.txt). Tiếng sóng, lá, bước chế tạo và hiệu ứng được tổng hợp trực tiếp qua Web Audio.

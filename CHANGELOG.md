@@ -1,5 +1,16 @@
 # Hoang Đảo v1.3 · 29/12/2026
 
+### Chỉnh hướng dẫn và mỹ thuật sau khi chơi từ ván mới
+
+- Sửa đường đi từ đất liền ra Bãi Vỏ Ốc. An dừng đủ gần để lặn. Khi bơi tự động ngang đàn cá, chỉ dẫn vẫn trỏ đến vỏ ốc.
+- Khi đã tới nơi, nhật ký nêu hành động cần làm. Bến đánh dấu đúng chuyến đi, nút giao hàng có giải thích nếu còn thiếu việc. Vườn rau có nút đóng bảng để thời gian chạy tiếp. Các câu đố số có gợi ý sau lần thử sai.
+- Cảnh xác tàu, động biển, bãi cạn, rạn ngọc và rừng trúc dùng tranh cùng phong cách với màn hình đầu. Động tác bơi, tung đòn, nhặt đồ, chặt cây, câu cá và uống nước có khung hình riêng. Cá tản ra khi An tới gần. Khi giao chiến, ưu tiên dấu báo đòn.
+- Bổ sung tranh cho mở đầu, hai cặp đôi, lễ cưới và lúc đón em bé. Thiết bị lặn, kỷ vật, nhẫn và nôi có hình riêng trong túi. Trên màn hình ngang thấp, đặt tranh bên cạnh lời kể để dễ thấy hai nút chọn vai.
+- Khi máu, độ no hay nước xuống thấp, chỉ số tương ứng chuyển màu. Sau khi được cứu, bảng thông báo nêu nguyên nhân, cách chống lợn rừng theo vũ khí đang cầm hoặc cách tìm đồ ăn, lấy nước. Có thể mở lại nhật ký ngay từ bảng này.
+- Thêm lượt kiểm tra Chrome xuyên suốt trên GitHub Pages. Dùng ván mới, kiểm tra đúng tệp phát hành và chụp ảnh các mốc hành trình.
+
+### Nội dung v1.3 ban đầu
+
 - Thêm đoạn mở đầu về ba tiếng tù và, lựa chọn An nam hoặc nữ và câu chuyện gia đình sau khi ngọn đèn sáng lại. Truyện có 20 chương và 86 mục trong nhật ký, bao gồm các mục ôn lại ở chương 16.
 - Có thể lặn từ bờ hoặc thả neo giữa hải trình. Thêm Bãi Vỏ Ốc, Xác tàu kéo, Động Vệt Lam và Rạn Nguyệt, kính lặn, chân vịt, bình dưỡng khí và súng phóng lao. Có cá, rong, rương, san hô, kỷ vật và ngọc trai.
 - Báo Gai, Cá mập Sẹo và Mực Đèn có dáng di chuyển, dấu báo đòn và nhịp phản công riêng. Khi thua có thể thử lại với hỗ trợ. Hết hơi có dây cứu hộ.

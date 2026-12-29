@@ -1,11 +1,38 @@
 # Hoang Đảo v1.3 · 29/12/2026
 
-[Chơi thử](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/) · [Trận trong rừng](HoangDao/docs/bao-gai.jpg) · [Dưới xác tàu](HoangDao/docs/xac-tau.jpg) · [Mực Đèn trên màn hình dọc](HoangDao/docs/dong-vet-lam.jpg) · [Cảnh kết](HoangDao/docs/gia-dinh.jpg)
+[Chơi thử](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/) · [Trận trong rừng](HoangDao/docs/bao-gai.jpg) · [Dưới xác tàu](HoangDao/docs/xac-tau.jpg) · [Trận Mực Đèn](HoangDao/docs/dong-vet-lam.jpg) · [Lễ cưới](HoangDao/docs/gia-dinh.jpg)
+
+### Hành trình từ Bãi Trăng đến ngày đón con
+
+**Bản đang chạy đã đạt 20/20 chương.** [Lượt Chrome trên 35eabd8](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52477718584/job/162344428327) nhận HTTP 200 và đúng 8.051.206 byte. SHA-256 `3565ba42d1f2eb696e6454de983fe44edfc17a7221d0b005cfb1bba5f1a37383`. [Ảnh và nhật ký gốc của lượt này](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52477718584/artifacts/18128058539) được GitHub lưu trong 14 ngày.
+
+| Mốc | Quan sát trên giao diện |
+|---|---|
+| 1–4 | Không có nút Tiếp tục khi vào. Chọn An nam, 26 tuổi. Đưa đồ cho Mai và quay về Bãi Trăng lúc 07 giờ ngày 4. Nhặt vỏ ốc ở bãi cạn |
+| 5–9 | Chăm vườn, làm đồ lặn, săn lợn, hạ Báo Gai. Giải mã trạm gió và máy vô tuyến. Thả neo, lặn ở Xác tàu kéo và lấy hộp tín hiệu |
+| 10–15 | Mở tháp, đặt phao, sửa công trình, xuống Động Vệt Lam tìm nhật trình, chuẩn bị bữa ăn rồi chọn ở lại giữ đèn |
+| 16–18 | Ghép kỷ vật với mẹ, hẹn Mai, xoay ống nước, đáp chuông, lặn lấy ngọc và trao nhẫn dưới ngọn đèn |
+| 19–20 | Tổ chức tại bến thuyền. Chọn “Dẫu bão cũng về bên nhau”. Đóng nôi, gõ chuông, về nhà sàn và đặt tên Bình An. Màn kết có nút tiếp tục sống trên đảo |
+
+Dòng `FAMILY PASS 745 5` xác nhận màn kết sau 744 bước theo nhật ký kể từ khi về Bãi Trăng. Cả 5 lần được cứu trong đoạn này đều do lợn rừng. Bảng cứu hộ hiện hướng dẫn dùng lao. Không phải nhập lại bản lưu hay thoát ván. Không có báo cáo lặp chỉ dẫn, kẹt đường hoặc lỗi JavaScript. Nên theo dõi thêm độ khó khi người mới đi qua khu khai thác quặng.
+
+Trên [bản tranh trước thay đổi cứu hộ](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52477170323/job/162342633733), Chrome nhận HTTP 200 cho tệp 8.049.828 byte. An nam trở về Bãi Trăng lúc 07 giờ ngày 4, cưới Mai tại bến thuyền và đặt tên con là Bình An. Kết quả `FAMILY PASS 734 9` gồm 733 lượt đọc và xử lý nhật ký từ khi về đảo, với 9 lần được cứu trong phần đó. Các lần được cứu diễn ra ngay trong ván. Không có bước phải tải lại.
+
+### Các vấn đề và cách kiểm tra
+
+- [Lượt đầu trên bản e1216d6](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52468802034) tới chương 8. Công cụ chơi thử đọc thiếu chữ “thổi” và nhập hai chữ số. Đã sửa cách đọc tiếng Việt trong công cụ. Giao diện hiện số chữ số cần nhập và thêm gợi ý khi nhập sai.
+- Một lượt từ đầu trên tệp đóng gói lặp thao tác **Đi tới** ở bãi cạn. Nhân vật dừng khi vẫn ở ngoài khoảng cách cho phép lặn. Đã dời đích và kiểm tra từ 360 hướng. [Ván mới trên bản sửa 8da49cf](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52471489813) đã qua chỗ này.
+- Đến chương 19 ở [bước 712](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52471489813/job/162323991949), người chơi đã có lựa chọn lời thề. Công cụ lại so chữ “Mai” với “MAI VÀ AN” trên màn hình, nên dừng trước khi chọn. Đã sửa kiểm tra tên và thêm thử nghiệm từ chối nhầm người hoặc sai tên con. Thông báo lỗi này thuộc về bộ kiểm tra.
+- [Bản tranh 2da1118](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52472771612) thay đúng `HoangDao/index.html` so với `e1216d6`. Tệp 8.049.828 byte khớp bản đóng gói trên nhánh nguồn `e680edc`.
+- [Bản có hướng dẫn cứu hộ](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52477455272) triển khai thành công. Tệp HTML trên `gh-pages` khớp từng byte với nguồn `abb04a3`. Chạy `node --test HoangDao/tests/*.test.js` đạt 47/47 (45 bài trên bản tranh, thêm hai bài cho cứu hộ và lời thề).
+- Ảnh đối chiếu màn hình lặn dùng bộ vẽ thật ở 9,9 m. Màn hình cảm ứng mô phỏng trên Chromium mở được cả hai vai. Ở 852×393, trước khi sửa phải cuộn để tìm nút chọn vai. Sau khi đặt tranh cạnh lời kể, cả hai nút hiện ngay. Thử lại ở 390×844 và 1130×755.
+- Quy trình `--family` mở Chrome mới, kiểm tra màn hình đầu chưa có nút Tiếp tục, chọn An nam và điều khiển qua bàn phím, chuột. Công cụ đọc chữ, chấm màu trên bản đồ và hướng ống trên các ô ghép. Không nhập bản lưu, không đặt tọa độ, vật phẩm, thời gian hay chương. Các bài kiểm tra luật chơi và hồi quy bản lưu được báo cáo riêng.
 
 ### Những chỗ dễ bị bí
 
 | Tình huống | Thay đổi và cách kiểm tra |
 |---|---|
+| Trong lúc đi lấy vật liệu, sau khi gục ngã An được đưa về trại nhưng không rõ lý do | Ở lượt chơi cục bộ có hai lần liên tiếp trong khi khai thác quặng. Bảng cứu hộ mới phân biệt khát, đói và đòn húc, chỉ cách né hoặc đỡ theo vũ khí. Kiểm thử cả trường hợp vừa trúng đòn thì nước về 0 |
 | Đang ở trong làng, cần lặn để tìm dấu đầu tiên | Nhật ký dẫn ra bãi cạn. Kiểm tra đi bộ, lặn, nhặt vỏ ốc và quay về bờ |
 | Đã có một phần nguyên liệu, thiếu hạt giống hoặc đang đợi luống rau | Tính số mẻ theo sản lượng, dẫn tới nguồn thiếu, hiển thị thời gian chờ và nhắc đóng bảng để cây lớn |
 | Đang hẹn ở suối nhưng cần nước nấu canh | Nếu thiếu đồ cho buổi hẹn vẫn lấy được nước tại suối. Có kiểm tra hồi quy riêng |
@@ -14,7 +41,7 @@
 | Ván cũ đã qua những chương nay có mục tiêu mới | Giữ lựa chọn tại hải đăng. Nhật ký sau chương 15 chỉ đường tìm bù kỷ vật và trang bị |
 | Nhập sai chuỗi chuông hoặc tải lại sau lễ cưới | Có thể thử lại. Chỉ mở chơi tự do sau khi đặt tên con, không nhân đôi phần thưởng |
 
-### Kiểm tra công khai
+### Lịch sử kiểm tra công khai trước vòng chơi liền mạch
 
 [Kiểm tra v1.3 trên Pages](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467266415) đạt cả ba tác vụ. Chrome tự động đi từ ván mới chọn An nam tới khi giao đồ cho Mai trên Hòn Mầm, đọc lời đáp và quay về Bãi Trăng lúc 7 giờ ngày 4 bằng điều khiển và chỉ dẫn hiển thị. Bài thử riêng nạp mốc qua màn hình nhập tệp để thử các trận đấu, lặn, gia đình và chơi tự do. Trang gốc Vực Xanh vẫn khởi động, đi lại và lưu được.
 
@@ -22,7 +49,7 @@ Sau khi chỉnh nhịp né, [lượt kiểm tra e1216d6](https://github.com/Anth
 
 [Đối chiếu tệp phát hành](https://github.com/AnthonyNguyen93/VucXanhCraft/actions/runs/52467783483/job/162311877760) trả về HTTP 200, khớp từng byte của 4.068.426 byte trên cả hai kích thước màn hình. Vực Xanh 3D trên trang gốc khởi động WebGL, đi lại và lưu thành công, không có lỗi trình duyệt. Kiểm tra chênh lệch từ `ed3a538` tới `e1216d6` chỉ có `HoangDao/index.html`.
 
-### Kiểm tra cục bộ
+### Lịch sử kiểm tra cục bộ trước vòng chơi liền mạch
 
 - `node --test HoangDao/tests/*.test.js` đạt 37/37. [Chiến dịch](HoangDao/tests/campaign.test.js) thử hai vai, hai lựa chọn ở hải đăng, hai nơi tổ chức lễ cưới, tên con khác nhau và một lượt mô phỏng sinh tồn liên tục hai giờ. Thời gian mô phỏng không đại diện cho thời lượng một người mới chơi.
 - [Bài thử nhật ký](HoangDao/tests/guide-route.test.js) đi theo chỉ dẫn đầu tiên qua 749 lượt, 20 ngày trong game, không có lượt cứu hộ. Dùng luật chơi để thực hiện thao tác và giải thử thách, không tăng tài nguyên, dịch chuyển hay đặt cờ thắng. Đây là phép thử khả năng đi tiếp, chưa đo mức độ dễ hiểu đối với từng người.
