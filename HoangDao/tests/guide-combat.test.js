@@ -280,3 +280,30 @@ test('visible code riddles can be solved from the clue text alone',async()=>{
   const {PUZZLES}=await import('../src/data.js');
   for(const [title,clue,answer] of Object.values(PUZZLES))assert.equal(solveClue(clue),answer,title);
 });
+
+test('rescue advice follows the last hit or depleted meter, including a boar near an empty flask',async()=>{
+  const {rescueMessage}=await import('../src/ui.js');
+  for(const cause of ['food','water','boar']){
+    const g=new Game();
+    g.p.hp=.05;
+    if(cause==='boar'){g.p.water=.01;g.hurt(23);}
+    else g.p[cause]=0;
+    g.tick(.1);
+    assert.equal(g.events.find(e=>e.type==='rescue')?.data,cause);
+    assert.equal(g.s.rescues,1);
+  }
+  assert.match(rescueMessage('boar','spear'),/Đỡ ngay/);
+  assert.match(rescueMessage('boar','bow'),/Né sang bên/);
+  assert.match(rescueMessage('water'),/Suối/);
+  assert.match(rescueMessage('food'),/nhấn 1/);
+});
+
+test('Chrome can verify the actual uppercase wedding heading and the named child',async()=>{
+  const {verifyWedding,verifyEnding}=await import('../tools/family-journey.mjs');
+  verifyWedding('Ngày thành hôn MAI VÀ AN · BẾN THUYỀN · TRAO NHẪN DƯỚI NGỌN ĐÈN');
+  assert.throws(()=>verifyWedding('Ngày thành hôn KHÔI VÀ AN'));
+  const text='Vạch chì đầu tiên ĐÃ PHÁ ĐẢO · 20 CHƯƠNG Chào con, Bình An! An và Mai cưới nhau ở Bến thuyền.';
+  verifyEnding(text);
+  assert.throws(()=>verifyEnding(text.replace('Bình An','Hải Đăng')));
+  assert.throws(()=>verifyEnding(text.replace('Mai','Khôi')));
+});

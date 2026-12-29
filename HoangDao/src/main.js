@@ -86,7 +86,7 @@ function handleEvents(){
     if(type==='panel')show(data.id,0,data.ref);
     if(type==='note')show('note',data);
     if(type==='chapter'||type==='new'){ui.pin=null;show('story');}
-    if(type==='rescue'){ui.pin=null;show('rescue');}
+    if(type==='rescue'){ui.pin=null;show('rescue',0,data);}
     if(type==='sound')sound.play(data);
     if(type==='land'){ui.result=data;show('land');}
     if(type==='sail'){

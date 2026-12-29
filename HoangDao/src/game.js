@@ -449,13 +449,13 @@ export class Game {
     this.p.hp-=n*(this.stat('coat')?.61:1);
     this.invul=1.1;this.emit('hurt');
   }
-  rescue() {
+  rescue(cause) {
     const {p,s}=this,home=this.building('home')||START;
     Object.assign(p,{x:home.x,y:home.y,hp:68,water:60,food:60,energy:86});
     s.voyage=null;this.chart=null;
     this.pose=null;this.invul=6;this.work=null;this.fishing=null;s.rescues++;
     if(!this.stat('store'))for(const k of ['fruit','meal','water','coco'])if(s.inv[k])s.inv[k]--;
-    this.emit('rescue');this.emit('save');
+    this.emit('rescue',cause);this.emit('save');
   }
   wildlife(dt){
     const {p,s}=this;
@@ -545,10 +545,13 @@ export class Game {
     p.water=Math.max(0,p.water-dt*(running?.236:.132)*(this.stat('pack')?.67:1));
     const rain=this.weather!=='Nắng';
     const warm=!afloat&&this.s.buildings.some(b=>(b.type==='fire'||b.type==='home')&&dist(b,p)<145);
+    // A lethal boar strike lands at the end of the previous tick. Snapshot
+    // its result before this tick can also deplete a survival meter.
+    const struck=p.hp<=0;
     if(!p.food||!p.water)p.hp-=dt*1.2;
     else if(warm)p.hp=Math.min(100,p.hp+dt*1.2);
     else if(rain&&!this.stat('coat')&&this.night&&p.hp>20)p.hp-=dt*.14;
-    if(p.hp<=0)this.rescue();
+    if(p.hp<=0)this.rescue(struck?'boar':!p.water?'water':'food');
     if(!afloat)this.wildlife(dt);
     for(const b of s.buildings){
       if(b.type==='tank'&&!b.damage)b.water=Math.min(8,b.water+dt/(rain?9:46));

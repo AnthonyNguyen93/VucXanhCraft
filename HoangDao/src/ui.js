@@ -61,6 +61,16 @@ function storyAction(step){
   if(step.action.startsWith('expedition '))return 'Lái tới '+sitesBelow[+step.action.split(' ')[1]].name;
 }
 
+export function rescueMessage(cause,weapon){
+  if(cause==='boar'){
+    const brace=weapon==='spear'||weapon==='harpoon';
+    return 'Lợn rừng đã húc ngã An. '+(brace?
+      'Khi thấy “Đỡ ngay”, nhấn F hoặc chạm nút đánh để chặn cú lao. Đợi nó mất sức rồi đánh tiếp.':
+      'Né sang bên bằng phím cách hoặc nút chạy. Mở Vũ khí để chế và trang bị lao tre trước khi quay lại.');
+  }
+  if(cause==='water')return 'An kiệt sức vì khát. Chạm giọt nước hoặc nhấn 2 để uống. Hết nước thì mở Hải đồ, chọn Suối và nhấn E ở bờ suối để lấy thêm.';
+  return 'An kiệt sức vì đói. Chạm biểu tượng thức ăn hoặc nhấn 1 để ăn. Hái quả rừng, thu hoạch rau hoặc nướng cá trước khi đi xa.';
+}
 export class UI {
   constructor(){
     this.page=null;this.tab=0;this.lastToast=0;
@@ -96,7 +106,9 @@ export class UI {
     for(const k of ['hp','food','water','energy']){
       const n=Math.max(0,Math.ceil(p[k]));
       $('v-'+k).style.width=n+'%';$('n-'+k).textContent=n;
-      $('v-'+k).parentNode.parentNode.title=({hp:'Máu',water:'Nước',food:'Độ no',energy:'Thể lực'})[k]+' · '+n+'%';
+      const meter=$('v-'+k).closest('button');
+      meter.classList.toggle('urgent',k!=='energy'&&n<=(k==='hp'?30:19));
+      meter.title=({hp:'Máu',water:'Nước',food:'Độ no',energy:'Thể lực'})[k]+' · '+n+'%';
     }
     const boat=s.voyage;
     $('wildHud').hidden=!s.explore;
@@ -395,7 +407,10 @@ export class UI {
           '<small>Tự lưu mỗi 15 giây trên thiết bị này. Xuất tệp để giữ bản sao hoặc chơi trên máy khác.</small>'+btn('title','Lưu và về màn hình đầu','back');break;
       case 'new':case 'confirm':
         html='<p>Tiếp tục sẽ thay ván đang lưu trên trình duyệt này. Bạn có thể xuất tệp trước để giữ ván cũ.</p>'+btn('export','Xuất ván hiện tại','save')+actions(btn('close','Hủy'),btn(id==='new'?'start':'replace','Tiếp tục','','primary'));break;
-      case 'rescue':html='<p>An tỉnh dậy ở trại. Hãy ăn, uống và nghỉ gần lửa trước khi lên đường. Dụng cụ và vật liệu vẫn còn nguyên.</p>'+btn('close','Đứng dậy','heart','primary');break;
+      case 'rescue':
+        html='<p>'+rescueMessage(ref,g.s.weapon)+'</p><small>An đã về trại. Dụng cụ và vật liệu vẫn còn. Nghỉ gần lửa để hồi máu.</small>'+
+          actions(btn('close','Đứng dậy','heart','primary'),btn('panel journal','Xem việc đang làm','book'));
+        break;
       case 'story':{
         const ch=g.story,done=g.s.done;
         title=ch.name;

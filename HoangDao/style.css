@@ -276,3 +276,5 @@ h1{font-size:9vw}.seal svg{width:51px;height:29px}.subtitle{font-size:11px}
   .content:has(.cast) strong,.content .cast{grid-column:1/-1;text-align:center}
   .cast canvas{width:46px}
 }
+#vitals button.urgent{background:#762d23;box-shadow:0 0 0 2px #ffaf7c;border-radius:5px}
+#vitals button.urgent svg{color:#fff3c9}

@@ -284,6 +284,8 @@ h1{font-size:9vw}.seal svg{width:51px;height:29px}.subtitle{font-size:11px}
   .content:has(.cast) strong,.content .cast{grid-column:1/-1;text-align:center}
   .cast canvas{width:46px}
 }
+#vitals button.urgent{background:#762d23;box-shadow:0 0 0 2px #ffaf7c;border-radius:5px}
+#vitals button.urgent svg{color:#fff3c9}
 </style>
 </head>
 <body>
@@ -1824,13 +1826,13 @@ class Game {
     this.p.hp-=n*(this.stat('coat')?.61:1);
     this.invul=1.1;this.emit('hurt');
   }
-  rescue() {
+  rescue(cause) {
     const {p,s}=this,home=this.building('home')||START;
     Object.assign(p,{x:home.x,y:home.y,hp:68,water:60,food:60,energy:86});
     s.voyage=null;this.chart=null;
     this.pose=null;this.invul=6;this.work=null;this.fishing=null;s.rescues++;
     if(!this.stat('store'))for(const k of ['fruit','meal','water','coco'])if(s.inv[k])s.inv[k]--;
-    this.emit('rescue');this.emit('save');
+    this.emit('rescue',cause);this.emit('save');
   }
   wildlife(dt){
     const {p,s}=this;
@@ -1920,10 +1922,13 @@ class Game {
     p.water=Math.max(0,p.water-dt*(running?.236:.132)*(this.stat('pack')?.67:1));
     const rain=this.weather!=='Nắng';
     const warm=!afloat&&this.s.buildings.some(b=>(b.type==='fire'||b.type==='home')&&dist(b,p)<145);
+    // A lethal boar strike lands at the end of the previous tick. Snapshot
+    // its result before this tick can also deplete a survival meter.
+    const struck=p.hp<=0;
     if(!p.food||!p.water)p.hp-=dt*1.2;
     else if(warm)p.hp=Math.min(100,p.hp+dt*1.2);
     else if(rain&&!this.stat('coat')&&this.night&&p.hp>20)p.hp-=dt*.14;
-    if(p.hp<=0)this.rescue();
+    if(p.hp<=0)this.rescue(struck?'boar':!p.water?'water':'food');
     if(!afloat)this.wildlife(dt);
     for(const b of s.buildings){
       if(b.type==='tank'&&!b.damage)b.water=Math.min(8,b.water+dt/(rain?9:46));
@@ -3013,6 +3018,16 @@ function storyAction(step){
   if(step.action.startsWith('expedition '))return 'Lái tới '+sitesBelow[+step.action.split(' ')[1]].name;
 }
 
+function rescueMessage(cause,weapon){
+  if(cause==='boar'){
+    const brace=weapon==='spear'||weapon==='harpoon';
+    return 'Lợn rừng đã húc ngã An. '+(brace?
+      'Khi thấy “Đỡ ngay”, nhấn F hoặc chạm nút đánh để chặn cú lao. Đợi nó mất sức rồi đánh tiếp.':
+      'Né sang bên bằng phím cách hoặc nút chạy. Mở Vũ khí để chế và trang bị lao tre trước khi quay lại.');
+  }
+  if(cause==='water')return 'An kiệt sức vì khát. Chạm giọt nước hoặc nhấn 2 để uống. Hết nước thì mở Hải đồ, chọn Suối và nhấn E ở bờ suối để lấy thêm.';
+  return 'An kiệt sức vì đói. Chạm biểu tượng thức ăn hoặc nhấn 1 để ăn. Hái quả rừng, thu hoạch rau hoặc nướng cá trước khi đi xa.';
+}
 class UI {
   constructor(){
     this.page=null;this.tab=0;this.lastToast=0;
@@ -3048,7 +3063,9 @@ class UI {
     for(const k of ['hp','food','water','energy']){
       const n=Math.max(0,Math.ceil(p[k]));
       $('v-'+k).style.width=n+'%';$('n-'+k).textContent=n;
-      $('v-'+k).parentNode.parentNode.title=({hp:'Máu',water:'Nước',food:'Độ no',energy:'Thể lực'})[k]+' · '+n+'%';
+      const meter=$('v-'+k).closest('button');
+      meter.classList.toggle('urgent',k!=='energy'&&n<=(k==='hp'?30:19));
+      meter.title=({hp:'Máu',water:'Nước',food:'Độ no',energy:'Thể lực'})[k]+' · '+n+'%';
     }
     const boat=s.voyage;
     $('wildHud').hidden=!s.explore;
@@ -3347,7 +3364,10 @@ class UI {
           '<small>Tự lưu mỗi 15 giây trên thiết bị này. Xuất tệp để giữ bản sao hoặc chơi trên máy khác.</small>'+btn('title','Lưu và về màn hình đầu','back');break;
       case 'new':case 'confirm':
         html='<p>Tiếp tục sẽ thay ván đang lưu trên trình duyệt này. Bạn có thể xuất tệp trước để giữ ván cũ.</p>'+btn('export','Xuất ván hiện tại','save')+actions(btn('close','Hủy'),btn(id==='new'?'start':'replace','Tiếp tục','','primary'));break;
-      case 'rescue':html='<p>An tỉnh dậy ở trại. Hãy ăn, uống và nghỉ gần lửa trước khi lên đường. Dụng cụ và vật liệu vẫn còn nguyên.</p>'+btn('close','Đứng dậy','heart','primary');break;
+      case 'rescue':
+        html='<p>'+rescueMessage(ref,g.s.weapon)+'</p><small>An đã về trại. Dụng cụ và vật liệu vẫn còn. Nghỉ gần lửa để hồi máu.</small>'+
+          actions(btn('close','Đứng dậy','heart','primary'),btn('panel journal','Xem việc đang làm','book'));
+        break;
       case 'story':{
         const ch=g.story,done=g.s.done;
         title=ch.name;
@@ -3634,7 +3654,7 @@ function handleEvents(){
     if(type==='panel')show(data.id,0,data.ref);
     if(type==='note')show('note',data);
     if(type==='chapter'||type==='new'){ui.pin=null;show('story');}
-    if(type==='rescue'){ui.pin=null;show('rescue');}
+    if(type==='rescue'){ui.pin=null;show('rescue',0,data);}
     if(type==='sound')sound.play(data);
     if(type==='land'){ui.result=data;show('land');}
     if(type==='sail'){
