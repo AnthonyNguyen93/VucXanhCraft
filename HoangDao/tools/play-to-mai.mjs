@@ -112,6 +112,11 @@ async function play(){
   const version=flat(await ui('#version').innerText());
   console.log('Game:',response.url(),version);
   await button('Bắt đầu hành trình',ui('#actions')).click();
+  if(!/v1\.[12]$/.test(version)){
+    await capture('opening');
+    await panel.locator('[data-do="begin man"]').click();
+    await panel.getByText('Lên đường',{exact:true}).waitFor({timeout:15000});
+  }
   await panel.waitFor({state:'visible',timeout:15000});
   let last='',repeat=0;
   for(let turn=1;turn<=150;turn++){

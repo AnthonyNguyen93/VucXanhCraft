@@ -1,10 +1,10 @@
 # Hoang Đảo · Ánh đèn cuối vịnh
 
-**[Chơi Hoang Đảo v1.2 online](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/)** · [Tải game v1.2](https://github.com/AnthonyNguyen93/VucXanhCraft/raw/refs/heads/feat/hoang-dao-v1/HoangDao/dist/Hoang-Dao-v1.html) · [Cách chơi](HoangDao/README.md) · [Kiểm thử](AUDIT_REPORT.md) · [Bàn giao](HANDOFF.md) · [Thay đổi](CHANGELOG.md)
+**[Chơi Hoang Đảo v1.3 online](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/)** · [Tải game v1.3](https://github.com/AnthonyNguyen93/VucXanhCraft/raw/refs/heads/feat/hoang-dao-v1/HoangDao/dist/Hoang-Dao-v1.html) · [Cách chơi](HoangDao/README.md) · [Kiểm thử](AUDIT_REPORT.md) · [Bàn giao](HANDOFF.md) · [Thay đổi](CHANGELOG.md)
 
 Trên nhánh `feat/hoang-dao-v1`, [HoangDao/](HoangDao/) là trò sinh tồn nhìn từ trên xuống. Cùng An dựng lại xóm chài, đưa thuyền qua các rạn đá và tìm mẹ trên tuyến sơ tán cuối cùng. Mở tệp HTML đã tải trong trình duyệt hiện đại hoặc chạy `node server.mjs` rồi vào [Hoang Đảo trên máy](http://127.0.0.1:4173/HoangDao/index.html).
 
-Nhấn **R** để [tìm đường ra biển](HoangDao/README.md#ra-biển-lần-đầu), **V** để chọn vũ khí và **J** để xem nhiệm vụ hiện tại. Bản v1.2 có nút **Đi tới** trong nhật ký và đọc được các bản lưu v1.0, v1.1.
+Nhấn **R** để [tìm đường ra biển](HoangDao/README.md#ra-biển-lần-đầu), **V** để chọn vũ khí và **J** để xem nhiệm vụ hiện tại. Ở v1.3, chọn An nam hoặc nữ, [thả neo và lặn](HoangDao/README.md#thả-neo-và-lặn), tìm các kỷ vật của mẹ và xây tổ ấm. Truyện có 20 chương, đọc được các bản lưu v1.0 đến v1.2.
 
 ![Bãi Trăng trong Hoang Đảo](HoangDao/docs/bai-trang.webp)
 

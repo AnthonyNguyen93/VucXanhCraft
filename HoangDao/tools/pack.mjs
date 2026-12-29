@@ -7,7 +7,7 @@ import { sources } from '../src/render.js';
 const root=new URL('../',import.meta.url);
 const read=(path,encoding='utf8')=>readFile(new URL(path,root),encoding);
 const data=async path=>'data:'+(path.endsWith('.woff')?'font/woff':'image/webp')+';base64,'+await read(path,'base64');
-const order=['projects','world','sea','data','guide','game','icons','terrain','render','audio','ui','title','main'];
+const order=['projects','world','sea','data','expedition','family','guide','game','icons','terrain','wild-art','render','audio','chapters','ui','title','main'];
 let code='';
 for(const module of order){
   const source=await read('src/'+module+'.js');

@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
+import { anchor, enterWild, wildAction, targetBelow, lootNear, wildExit } from '../src/expedition.js';
+import { chooseLife, homeEvents, familySite } from '../src/family.js';
+import { returnToPort } from '../src/sea.js';
 import { WORKS, finishWork } from '../src/projects.js';
 import { launch, VOYAGES } from '../src/sea.js';
 import { focusStep, seaStep } from '../src/guide.js';
@@ -12,6 +15,7 @@ import { START, ISLANDS, dist, island, shore } from '../src/world.js';
 // teleports, quest flags or direct clock edits. Timings exclude reading menus.
 function route(full,continuous=false) {
   let g=new Game(),steps=0,distance=0,walking=0,working=0,rest=0,sailing=0;
+  g.s.avatar=full?'man':'woman';
   const log=[], errors=[], seen=new Set();
   const inv=k=>amount(g.s.inv,k);
   function tick(input={}){
@@ -21,7 +25,7 @@ function route(full,continuous=false) {
     else if(g.work||g.fishing)working+=.1;
     else if(input.x||input.y)walking+=.1;
     else rest+=.1;
-    if(!g.s.voyage&&!g.work&&g.stat("spear")&&g.world.animals.some(a=>a.type==="boar"&&a.ready<=g.s.time&&dist(a,g.p)<135))g.attack();
+    if(!g.s.explore&&!g.s.voyage&&!g.work&&g.stat("spear")&&g.world.animals.some(a=>a.type==="boar"&&a.ready<=g.s.time&&dist(a,g.p)<135))g.attack();
     g.tick(.1,input);distance+=Math.hypot(g.p.x-x,g.p.y-y);
     if(g.p.water<28)g.quick('water');
     if(g.p.food<28)g.quick('food');
@@ -211,28 +215,82 @@ function route(full,continuous=false) {
     activity++;
     if(before===g.s.time)tick();
   }
+  const capture=name=>{if(process.env.HOANG_CAPTURE&&full&&!continuous)writeFileSync(process.env.HOANG_CAPTURE+'/'+name+'.json',g.snapshot());};
+  function adventure(i){
+    if(i===4){go(g.site('hill'));assert.ok(g.equip('spear'));}
+    else{
+      const pier=g.building('pier');go(pier,12);
+      if(i){
+        capture('pier'+i);
+        assert.ok(launch(g,pier,0));g.s.voyage.route=i;
+        for(let j=0;j<18;j++)tick({x:1,y:-1});
+        assert.ok(anchor(g,true));
+      }
+    }
+    const boat=g.s.voyage,position=boat&&[boat.x,boat.y,boat.index];
+    capture('ready'+i);
+    assert.ok(enterWild(g,i),'enter '+i);
+    const before=g.s.played;
+    for(let j=0;g.s.explore&&j<650;j++){
+      if(j===29)g=new Game(g.snapshot());
+      const d=g.s.explore,a=d.foe,goal=targetBelow(g);
+      if(a.hp&&a.phase!=='idle'){
+        if(a.phase==='charge')wildAction(g,'dash');
+        if(Math.hypot(a.x-d.x,a.y-d.y)<185||i!==4)wildAction(g,'fire');
+      }else if(lootNear(d)?.id===goal?.id)wildAction(g,'take');
+      else if(i!==4&&!d.auto)wildAction(g,'target');
+      if(!a.hp&&d.loot.includes('story')&&(i!==3||d.loot.includes('mate'))){
+        if(Math.hypot(d.x-250,d.y)<66){assert.ok(wildAction(g,'take'));break;}
+        d.auto='exit';
+      }
+      tick();
+    }
+    assert.equal(g.s.explore,null,'return from '+i);
+    assert.ok(g.s.played>before);
+    if(boat){
+      const b=g.s.voyage;assert.deepEqual([b.x,b.y,b.index],position);assert.ok(b.anchored);
+      assert.ok(anchor(g,false));returnToPort(g);
+    }
+    assert.equal(g.stat('retry:'+i),0);
+  }
+  function event(key,option=0){
+    assert.equal(g.goal?.[0],key);
+    const ev=homeEvents[key];
+    if(ev.cost)stock(ev.cost);
+    go(familySite(g,key));capture(key);
+    if(key==='irrigate'){
+      for(const n of [0,2,3,3,4,4,4,6,8])chooseLife(g,key,n);
+    }else if(ev.pattern){for(const x of ev.pattern)chooseLife(g,key,x);}
+    else assert.ok(chooseLife(g,key,option));
+    assert.equal(g.stat(key),1);
+  }
   const chapters=[
     ()=>{visit('wreck');make('axe');build('home');build('fire');},
     ()=>{visit('spring');build('bench');give();make('rod');},
     ()=>{build('pier');while(g.stat('catch')<5)fish();while(g.stat('make:roast')<4)make('roast');give();},
-    ()=>{make('spear');give();build('tank');build('plot');build('plot');},
-    ()=>{farm();farm();build('kitchen');make('stew');make('stew');upgrade();},
-    ()=>{make('pick');while(g.stat('mine')<6)gather('ore');build('kiln');while(g.stat('make:bar')<10)make('bar');make('drill');},
-    ()=>{while(g.stat('make:tonic')<4)make('tonic');hunt();hunt();hunt();build('tower');give();},
+    ()=>{make('spear');give();build('tank');build('plot');build('plot');adventure(0);},
+    ()=>{farm();farm();build('kitchen');make('stew');make('stew');upgrade();make('mask');make('fins');},
+    ()=>{make('pick');while(g.stat('mine')<6)gather('ore');build('kiln');while(g.stat('make:bar')<10)make('bar');make('drill');make('air');make('speargun');},
+    ()=>{while(g.stat('make:tonic')<4)make('tonic');hunt();hunt();hunt();build('tower');give();adventure(4);},
     ()=>{solve('hill','273');make('bronze');build('mill');build('store');},
-    ()=>{build('radio');solve('radio','312');build('cabin');give();},
+    ()=>{build('radio');solve('radio','312');adventure(1);build('cabin');give();},
     ()=>{solve('light','8421');while(g.stat('make:lens')<3)make('lens');give();},
     ()=>{for(let i=0;i<3;i++)visit('buoy'+i);give();},
     ()=>{upgrade();make('coat');for(const o of g.s.buildings.filter(b=>b.damage)){
       stock({wood:4,stone:3,rope:1});go(o);assert.ok(g.repair(o));
     }give();},
-    ()=>{solve('hill','810');while(g.stat('make:wire')<18)make('wire');give();build('cabin');},
+    ()=>{solve('hill','810');adventure(2);while(g.stat('make:wire')<18)make('wire');give();build('cabin');},
     ()=>{build('plot');build('plot');while(g.stat('harvest')<12)farm();while(g.stat('catch')<14)fish();give();},
     ()=>{
       give();
       if(process.env.HOANG_CAPTURE&&full&&!continuous)writeFileSync(process.env.HOANG_CAPTURE+'/beacon.json',g.snapshot());
       assert.ok(g.end(g.site('light'),full?'stay':'sail'));
     },
+    ()=>{event('album');event('date',+full);},
+    ()=>{event('gardenDate');event('irrigate');event('picnic');event('duet');},
+    ()=>{event('promise',+full);adventure(3);make('rings');event('proposal');},
+    ()=>{event('venue',+full);event('feastDay');event('wedding');},
+    ()=>{make('cradle');event('lullaby');assert.equal(g.stat('child'),0);event('child',+full);},
   ];
   for(let i=0;i<chapters.length;i++){
     assert.equal(g.s.chapter,i);
@@ -248,7 +306,7 @@ function route(full,continuous=false) {
     if(i>0)stores();
     if(g.stat('bay')&&i!==11)job('bay',i%3);
     if(g.stat('mai'))job('mai',(i+1)%3);
-    if(full){
+    if(full&&i<=14){
       if(i>=1)restorePlace(i-1);
       if(i>=3)excursion(i-3);
     }
@@ -262,12 +320,12 @@ function route(full,continuous=false) {
       if(i>0&&i<14)stores();
     }
     if(full&&i===14)restorePlace(14);
-    if(i<14)go(g.building('home'));
+    if(i<19)go(g.building('home'));
     log.push(Math.round(g.s.time-start));
     if(process.env.HOANG_CAPTURE&&full&&!continuous)writeFileSync(process.env.HOANG_CAPTURE+'/day'+(i+1)+'.json',g.snapshot());
     g=new Game(g.snapshot());
-    if(i!==14){
-      if(full)while(g.s.chapter===i)continuous?villageDay(i):tick();
+    if(i!==19){
+      if(full&&i<14)while(g.s.chapter===i)continuous?villageDay(i):tick();
       else assert.ok(g.sleep());
     }
   }
@@ -285,11 +343,13 @@ function route(full,continuous=false) {
     assert.equal(g.s.notes.length,12);assert.equal(g.s.orders.length,8);assert.equal(g.s.ending,'stay');
   }else assert.equal(g.s.ending,'sail');
   assert.equal(g.s.chapter,STORY.length-1);
+  assert.equal(g.stat('child'),1);assert.equal(g.stat('wedding'),1);
+  assert.equal(g.s.family.baby,full?'Hải Đăng':'Bình An');
   assert.ok(!g.s.rescues);
   assert.ok(Object.values(g.s.inv).every(n=>n>=0));
   console.log({full,continuous,seconds:Math.round(steps/10),elapsed:Math.round(g.s.time),travel:Math.round(distance/10),
     walking:Math.round(walking),working:Math.round(working),sailing:Math.round(sailing),rest:Math.round(rest),log,gather:g.stat('gather'),buildings:g.s.buildings.length});
 }
-test('15 chapters, two islands by boat, full tides, all letters and side orders',()=>route(true));
-test('speed route with early sleep, other ending',()=>route(false));
+test('20 chapters, underwater expeditions, wedding and baby, full tides, all letters and side orders',()=>route(true));
+test('alternate role, beacon choice, venue and child name',()=>route(false));
 test('two hours of continuous survival with settlement expansion, trade and repeated expeditions',()=>route(true,true));

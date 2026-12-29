@@ -47,7 +47,7 @@ export function launch(g,o,i){
 }
 export function returnToPort(g,won=false){
   const b=g.s.voyage;
-  if(!b)return;
+  if(!b||g.s.explore)return;
   g.s.voyage=null;g.chart=null;
   if(won){
     const first=!g.s.runs[b.i];
@@ -60,6 +60,7 @@ export function returnToPort(g,won=false){
 }
 export function seaTick(g,dt,input) {
   const b=g.s.voyage,{marks,reefs,boxes,wind}=g.chart;
+  if(b.anchored)return;
   b.guard=Math.max(0,b.guard-dt);b.seconds+=dt;
   const x=input.x||0,y=input.y||0;
   b.moving=!!(x||y);

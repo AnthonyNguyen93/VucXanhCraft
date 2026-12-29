@@ -1,3 +1,5 @@
+import { enterWild, wildAction, anchor, diveSpot, diveNeed, sitesBelow } from './expedition.js';
+import { chooseLife } from './family.js';
 import { SAVE, BUILD, RECIPES, ITEMS, WEAPONS } from './data.js';
 import { Game, describe } from './game.js';
 import { dist, island, clamp, shore } from './world.js';
@@ -31,7 +33,7 @@ function save(manual=false){
   if(saveText&&saveText!==raw)storage.set(SAVE+'.bak',saveText);
   if(!storage.set(SAVE,raw))ui.toast('Trình duyệt chặn lưu. Hãy xuất tệp trong menu.');
   else if(manual)ui.toast('Đã lưu ngày '+game.day+'.');
-  saveText=raw;saveAt=game.s.time;
+  saveText=raw;saveAt=game.s.played;
 }
 function exportSave(){
   const json=game?.snapshot()||saveText;
@@ -45,6 +47,7 @@ function stopMoving(){
 }
 function show(id,tab=0,ref=null,refresh=false){
   stopMoving();ui.placing=null;
+  if(id==='family'&&!refresh)game.chimes=[];
   ui.show(game,id,tab,ref,refresh);
   if(id==='map')ui.drawMap(game,renderer);
 }
@@ -53,13 +56,13 @@ function prepare(){
     .catch(e=>{ready=null;throw e;});
   return ready;
 }
-async function start(raw){
+async function start(raw,avatar){
   if(loading)return;
   loading=true;sound.enable();
   const button=$('actions').querySelector('.primary'),before=button.innerHTML;
   button.textContent='Đang vào đảo…';
   try{
-    const next=new Game(raw);
+    const next=new Game(raw);if(!raw)next.s.avatar=avatar;
     await prepare();game=next;
     stopMoving();ui.close();ui.dest=ui.pin=ui.placing=ui.hover=null;renderer.fx=[];
     $('title').hidden=true;$('hud').hidden=false;
@@ -84,6 +87,7 @@ function handleEvents(){
     if(type==='sound')sound.play(data);
     if(type==='land'){ui.result=data;show('land');}
     if(type==='sail'){
+      stopMoving();
       ui.pin=ui.hover=null;renderer.fx=[];sound.play('drink');
       // A chapter panel pauses the loop. Draw the destination behind it now.
       if(ui.page){ui.hud(game);renderer.frame(game,ui,0);}
@@ -111,7 +115,37 @@ function command(spec){
   const [action,key,arg]=spec.split(' '),g=game,o=g&&ui.ref?g.byId(ui.ref):null;
   const refresh=()=>show(ui.page,ui.tab,ui.ref,true);
   switch(action){
-    case 'start':return start();
+    case 'start':show('opening');return;
+    case 'begin':ui.close();return start(null,key);
+    case 'life':
+      if(chooseLife(g,key,+arg)){
+        ui.close();ui.pin=null;
+        if(!g.s.done)ui.toast('Tiếp theo · '+focusStep(g).label);
+      }else refresh();
+      break;
+    case 'expedition':{
+      const need=diveNeed(g,+key);
+      if(need){ui.toast(need);break;}
+      if(launch(g,g.building('pier'),0)){
+        g.s.voyage.route=+key;ui.close();ui.pin=null;
+        ui.toast('Lái thuyền rồi thả neo để lặn ở '+sitesBelow[+key].name+'.');
+      }else ui.toast('Tới gần bến thuyền và sửa bến nếu bị hỏng.');
+      break;
+    }
+    case 'anchor':case 'weigh':
+      stopMoving();anchor(g,action==='anchor');$('message').hidden=true;break;
+    case 'jump':case 'dive':{
+      const i=action==='jump'?(g.s.voyage.route??diveSpot(g)):+key;
+      if(enterWild(g,i)){
+        stopMoving();ui.close();ui.pin=null;$('message').hidden=true;
+        if(i===4)sound.play('growl');
+      }
+      break;
+    }
+    case 'wild':
+      if(!g.s.explore)break;
+      if(ui.page)ui.close();
+      ui.dest=null;wildAction(g,key);break;
     case 'continue':return start(saveText);
     case 'replace':return start(pending);
     case 'audio':
@@ -246,8 +280,21 @@ document.addEventListener('keydown',e=>{
     else if(game)show('menu');
     return;
   }
+  if(game?.s.explore&&!ui.page){
+    if(e.repeat)return;
+    if(k===' ')e.preventDefault();
+    keys.add(k);
+    const act=({e:'take',f:'fire',' ':'dash',q:'exit',r:'air'})[k];
+    if(act)command('wild '+act);
+    if(k==='j'||k==='m')show('depthHelp');
+    return;
+  }
   if(e.target.id==='code'){if(k==='enter')command('solve');return;}
   if(!game)return;
+  if(game.s.explore)return;
+  if(game.s.voyage&&!ui.page&&!e.repeat&&['e','n'].includes(k)){
+    command(!game.s.voyage.anchored?'anchor':k==='n'?'weigh':'jump');return;
+  }
   if(game.s.voyage&&shortcuts[k]){show('runs');return;}
   if(shortcuts[k]&&!e.repeat){
     if(ui.page===shortcuts[k])ui.close();else show(shortcuts[k]);return;
@@ -265,6 +312,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(!game||ui.page)return;
   sound.enable();
   const x=e.clientX,y=e.clientY;
+  if(game.s.explore&&e.pointerType==='mouse'){clickWorld(x,y);return;}
   if(ui.placing){ui.cursor=renderer.world(x,y);command('place');return;}
   if(game.fishing){command('interact');return;}
   if(e.pointerType!=='mouse'&&x<innerWidth*.52){
@@ -273,8 +321,15 @@ canvas.addEventListener('pointerdown',e=>{
   clickWorld(x,y);
 });
 function clickWorld(x,y){
+  if(game.s.explore){
+    const m=renderer.wildCam,d=game.s.explore;if(!m)return;
+    const aim={x:m.x+(x-m.cx)/m.z,y:m.y+(y-m.cy)/m.z};
+    if(d.foe.hp&&dist(aim,d.foe)<94)return command('wild fire');
+    d.auto='';ui.dest=aim;return;
+  }
   const b=game.s.voyage;
   if(b){
+    if(b.anchored){ui.toast('Chọn Nhảy xuống hoặc Nhổ neo.');return;}
     const z=clamp(Math.min(innerWidth/1140,innerHeight/730),.5,1);
     ui.dest={x:clamp(b.x+(x-renderer.cx)/z,12,4588),y:clamp(b.y+(y-renderer.cy)/z,12,4588)};
     return;
@@ -311,7 +366,11 @@ function input(){
   const manual={x:k('d','arrowright')-k('a','arrowleft')+(axis.x||0),y:k('s','arrowdown')-k('w','arrowup')+(axis.y||0),run:k('shift')||axis.run};
   if(manual.x||manual.y)ui.dest=null;
   if(!ui.dest)return manual;
-  const t=ui.dest,p=game.s.voyage||game.p,d=dist(t,p);
+  const t=ui.dest,p=game.s.explore||game.s.voyage||game.p,d=dist(t,p);
+  if(game.s.explore){
+    if(d<10){ui.dest=null;return {};}
+    return {x:t.x-p.x,y:t.y-p.y};
+  }
   if(game.s.voyage){
     if(d<37){ui.dest=null;return {};}
     return {x:t.x-p.x,y:t.y-p.y,run:manual.run};
@@ -325,7 +384,7 @@ function input(){
     if(d<(t.guide.kind?game.reach(t.guide)*.74:22)){
       ui.dest=null;
       if(!t.guide.kind)ui.pin=null;
-      ui.toast(t.guide.kind?'Đã tới · '+game.prompt(t.guide)+(matchMedia('(pointer: coarse)').matches?' · Chạm nút bên dưới':' (E)'):'Đã tới bờ cát. Chọn Bến thuyền rồi Đặt tự động.');
+      ui.toast(t.guide.kind?'Đã tới · '+game.prompt(t.guide)+(matchMedia('(pointer: coarse)').matches?' · Chạm nút bên dưới':' (E)'):game.goal?.[0]==='pier'?'Đã tới bờ cát. Chọn Bến thuyền rồi Đặt tự động.':'Đã tới bờ cát. Chọn Ra khơi rồi Lặn từ bờ.');
       return {};
     }
   }
@@ -356,22 +415,22 @@ function loop(now){
   const dt=Math.max(0,Math.min(.12,(now-last)*.001));last=now;
   if(!game){drawTitle(now);return;}
   if(ui.page||loading)return;
-  const afloat=!!game.s.voyage;
+  const afloat=!!game.s.voyage,exploring=!!game.s.explore;
   const move=input();
   if(!game.events.some(ev=>ev.type==='panel'))game.tick(dt,move);
   handleEvents();
-  if(afloat&&!game.s.voyage)ui.dest=null;
-  if(!afloat&&!ui.page&&game.moving&&shore(game.p.x,game.p.y)<9){
+  if(afloat&&!game.s.voyage||exploring&&!game.s.explore)stopMoving();
+  if(!exploring&&!afloat&&!ui.page&&game.moving&&shore(game.p.x,game.p.y)<9){
     const {x,y}=game.p;
     if(shore(x+(move.x||0)*16,y+(move.y||0)*16)<0&&game.s.time>(ui.coastAt||0)){
-      ui.toast('Chọn Ra khơi hoặc bấm R để tìm đường đi thuyền.');
+      ui.toast('Chọn Ra khơi (R) để lặn từ bờ hoặc tìm thuyền.');
       ui.coastAt=game.s.time+10;
     }
   }
   if(ui.pin&&(dist(game.p,ui.pin)<62||ui.pin.id&&!game.visible(ui.pin)))ui.pin=null;
-  if(game.s.time-saveAt>15)save();
-  if(Math.random()<dt*.085&&!game.night)sound.play('bird');
-  if(now-hudAt>130||game.fishing){ui.hud(game);hudAt=now;}
+  if(game.s.played-saveAt>15)save();
+  if(!game.s.explore&&Math.random()<dt*.085&&!game.night)sound.play('bird');
+  if(now-hudAt>130||game.fishing||exploring!==!!game.s.explore||afloat!==!!game.s.voyage){ui.hud(game);hudAt=now;}
   renderer.frame(game,ui,dt);
 }
 sound.muted=storage.get(SAVE+'.mute')==='1';ui.soundButtons(sound.muted);title();

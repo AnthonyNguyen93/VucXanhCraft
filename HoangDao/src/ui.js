@@ -1,7 +1,11 @@
+import { opening, lifePanel, lastPage, helm, wildHud, waterButtons, depthHelp, lineFor } from './chapters.js';
+import { sitesBelow, diveSpot } from './expedition.js';
+import { vignette, walkFigure } from './wild-art.js';
+import { atEvent, homeEvents } from './family.js';
 import { ITEMS, TOOL_ART, TOOL_RANK, WEAPONS, BUILD, NO_LIMIT, TOOLS, RECIPES, NOTES, PUZZLES, DEALS, JOBS, CONTRACTS, STORY, UPGRADES, HOUSES } from './data.js';
 import { SIZE, ISLANDS, clamp, zone, shore, island, landMetres } from './world.js';
 import { amount, describe } from './game.js';
-import { btn, circle, icon, art } from './icons.js';
+import { btn, circle, icon, art, equipmentArt } from './icons.js';
 import { ellipse } from './terrain.js';
 
 import { WORKS, builtHere } from './projects.js';
@@ -10,6 +14,8 @@ import { VOYAGES } from './sea.js';
 
 export const $=id=>document.getElementById(id);
 const titles={
+  opening:['Ba tiếng tù và','compass'],depthHelp:['An toàn khi khám phá','compass'],discovery:['Dấu vết','book'],
+  family:['Mái ấm','heart'],finale:['Vạch chì đầu tiên','heart'],
   thanks:['Gặp lại ở xóm','book'],departure:['Ra khơi','compass'],weapons:['Vũ khí','attack'],
   runs:['Hải trình','compass'],land:['Cập bến','compass'],
   bag:['Túi đồ','bag'],craft:['Chế tạo','craft'],build:['Xây dựng','build'],map:['Hải đồ','map'],
@@ -22,19 +28,19 @@ const grade=(key)=>{
   const n=WEAPONS[key]?.rank||TOOL_RANK[key];
   return n?'<span class="grade g'+n+'">Cấp '+['','I','II','III'][n]+'</span>':'';
 };
-const gearArt=(key,size=50)=>art('kit',TOOL_ART[key],size);
+const gearArt=(key,size=50)=>equipmentArt(key,size)||art('kit',TOOL_ART[key],size);
 const stats=key=>{
   const w=WEAPONS[key];
   return w?`<div class="combatStats"><b>${w.damage} sát thương</b> · ${landMetres(w.reach)} m · ${w.energy} sức</div>`:'';
 };
 const tasks=(g)=>g.story.goals.map(([key,n,text])=>`<div class="line ${g.stat(key)>=n?'ok':''}">${icon(g.stat(key)>=n?'check':'compass')}<div class="grow">${text}</div><b>${Math.min(n,g.stat(key))} / ${n}</b></div>`).join('');
-const itemArt=(key,n=34)=>art('i',ITEMS[key][1],n);
+const itemArt=(key,n=34)=>equipmentArt(key,n)||art('i',ITEMS[key][1],n);
 const card=(inside)=>'<div class="card">'+inside+'</div>';
 const actions=(...buttons)=>'<div class="row">'+buttons.join('')+'</div>';
 const tabs=(id,active,labels)=>'<div class="tabs">'+labels.map((name,i)=>btn('panel '+id+' '+i,name,'',+active===i?'current':'')).join('')+'</div>';
 const desc=(item)=>[item[2]?'+'+item[2]+' no':'',item[3]?'+'+item[3]+' nước':'',item[4]?'+'+item[4]+' máu':''].filter(Boolean).join(' · ');
 const heading=(title,pic,below='')=>`<div class="heading">${pic}<div class="grow"><h3>${title}</h3>${below?'<small>'+below+'</small>':''}</div></div>`;
-const intro=(ch)=>`<p class="story">${art('l',ch.voice==='Mai'?7:ch.voice==='Bảy'?6:ch.voice==='Mẹ'?5:4,88)}<b>${ch.voice}</b><br>${ch.text}</p>`;
+const intro=(ch,g)=>`<p class="story">${g?.s.avatar==='man'&&ch.voice==='An'?'<canvas class="portrait" width="124" height="150" data-actor="man"></canvas>':art('l',ch.voice==='Mai'?7:ch.voice==='Bảy'?6:ch.voice==='Mẹ'?5:4,88)}<b>${ch.voice}</b><br>${ch.text}</p>`;
 const ending=(g)=>g.s.ending==='stay'?'An nhận chìa khóa tháp. Từ nay, mỗi đêm có hai người thay nhau giữ đèn. Bảy lo luồng cá, Mai dạy bọn trẻ ươm hạt trên mái.':
   'An đưa mẹ lên Phù Sa đi đo lại những luồng tàu thất lạc. Mỗi lần cập bến, hai mẹ con lại trao cho Mai một tấm hải đồ mới.';
 const clockText=h=>[Math.floor(h),Math.floor(h%1*60)].map(v=>('0'+v).slice(-2)).join(':');
@@ -87,6 +93,10 @@ export class UI {
       $('v-'+k).parentNode.parentNode.title=({hp:'Máu',water:'Nước',food:'Độ no',energy:'Thể lực'})[k]+' · '+n+'%';
     }
     const boat=s.voyage;
+    $('wildHud').hidden=!s.explore;
+    for(const id of ['vitals','climate','task','departure','gear','dock','touch','prompt'])$(id).hidden=!!s.explore;
+    $('prompt').classList.toggle('atSea',!!boat);
+    if(s.explore){this.step=null;wildHud(g,this);return;}
     $('departure').hidden=!!boat;
     $('gear').hidden=!!boat;
     const armed=s.weapon;
@@ -98,15 +108,15 @@ export class UI {
       '<b>Ngày '+g.day+'</b>'+clockText(g.hour)+'<span>'+(boat?'Ngoài khơi':zone(p.x,p.y))+'</span>';
     $('task').dataset.do=boat?'panel runs':'panel journal';
     if(boat){
-      $('task').innerHTML=`<small>${icon('compass')} ${VOYAGES[boat.i][0]}</small><div>Phao ${boat.index}/${g.chart.marks.length} · Thân tàu ${boat.hull}%<br>Gió căng buồm ${Math.floor(boat.stamina)}%</div>`;
-      const msg=btn('panel runs','Hướng dẫn · Về bến','compass');
+      $('task').innerHTML=`<small>${icon('compass')} ${boat.anchored?'Đã thả neo':boat.route!=null?sitesBelow[boat.route].name:VOYAGES[boat.i][0]}</small><div>Phao ${boat.index}/${g.chart.marks.length} · Thân tàu ${boat.hull}%<br>Gió căng buồm ${Math.floor(boat.stamina)}%</div>`;
+      const msg=helm(g);
       if(this.lastPrompt!==msg){$('prompt').innerHTML=msg;this.lastPrompt=msg;}
       return;
     }
     this.step=focusStep(g);
     if(this.pin===this.step.target&&this.pin?.id&&g.closeTo(this.pin))this.pin=null;
     const q=g.goal;
-    const subt=s.ending?'Chơi tự do':this.step.label;
+    const subt=g.stat('child')?'Chơi tự do':this.step.label;
     $('task').innerHTML=`<small>${icon('book')} ${s.ending?'Xóm Trăng':(s.chapter+1)+' · '+g.story.name}</small><div>${subt}${q&&q[1]>1&&q[0]!=='catch'&&g.stat(q[0])>0?' · '+g.stat(q[0])+'/'+q[1]:''}</div>`;
     const near=g.nearby(this.pin||this.step.target),f=g.fishing;
     const msg=this.dest?.guide?btn('stop','Dừng lại','close'):this.placing?btn('cancel','Hủy','close')+btn('place','Đặt tự động','build','primary'):
@@ -127,8 +137,9 @@ export class UI {
   }
   hint(g,step){
     const target=step.target,close=target?.id&&g.closeTo(target);
-    const verb=step.action.startsWith('pin ')?'Chỉ đường':close?g.prompt(target):
-      step.action.startsWith('focus ')?(BUILD[step.action.slice(6)]?'Mở xây dựng':'Mở công thức'):step.action==='berth'?'Tìm bãi đóng bến':'Xem ngay';
+    const verb=step.action==='panel family'?step.label:step.action==='dive 4'?'Đối đầu Báo Gai':step.action==='dive 0'?'Lặn từ bờ':
+      step.action.startsWith('expedition ')?'Lái tới '+sitesBelow[+step.action.split(' ')[1]].name:step.action.startsWith('pin ')?'Chỉ đường':close?g.prompt(target):
+      step.action.startsWith('focus ')?(BUILD[step.action.slice(6)]?'Mở xây dựng':'Mở công thức'):step.action==='berth'?(g.goal?.[0]==='pier'?'Tìm bãi đóng bến':'Ghim bãi cạn'):'Xem ngay';
     const walk=target&&target.kind!=='animal'&&(step.action.startsWith('pin ')||step.action==='berth');
     const button=btn(step.action,verb,close?'hand':'compass',walk?'':'primary');
     const controls=walk?actions(btn('walk '+(target.id||'berth'),'Đi tới','run','primary'),button):button;
@@ -150,11 +161,14 @@ export class UI {
   departure(g){
     const sea=seaStep(g),away=island(g.p.x,g.p.y);
     const prologue=g.s.chapter<2?'Chiếc tàu đã vỡ. Muốn tìm mẹ, An cần nhờ bác Bảy đóng một chiếc thuyền khác.':
-      'Bảy sẽ chở An ra Hòn Mầm tìm Mai. Những chuyến tự lái có phao vàng là việc phụ.';
+      'Bác Bảy sẽ đưa An sang Hòn Mầm. Khi tự lái, bạn có thể thả neo và lặn ở bất kỳ đâu.';
     const ready=g.stat('boat');
     return heading(away?'Đường về xóm':ready?'Thuyền đã sẵn sàng':'Đóng thuyền cùng bác Bảy',art('kit',14,65),
       ready?'Hòn Mầm · Hòn Mắt mở ở chương 10':'Mở biển ở chương 3 · Đang ở chương '+(g.s.chapter+1))+
       (ready?'':'<p>'+prologue+'</p>')+this.hint(g,sea)+
+      (shore(g.p.x,g.p.y)<=140&&sea.action!=='dive 0'?btn('dive 0','Lặn từ bờ · Bãi Vỏ Ốc','drop'):
+        !away&&shore(g.p.x,g.p.y)>140&&sea.action!=='berth'?btn('walk berth','Đi ra bãi cạn để lặn','drop'):'')+
+      (ready&&g.closeTo(g.building('pier'))?waterButtons(g):'')+
       (ready?this.suppliesForMai(g)+'<p class="sub">Khi qua đảo, tìm thuyền ở bờ tây để về nhà. Có thể mở lại Ra khơi từ bất kỳ đâu trên bờ.</p>':
       '<div class="route">'+departureSteps.map(([key,name,n=1],i)=>{
         const done=g.stat(key)>=n;
@@ -214,7 +228,7 @@ export class UI {
     const s=g.s,ch=g.story;
     const entry=ch.reply&&g.stat(ch.receiver)?{voice:'An',text:ch.reply.journal}:ch;
     const change=tabs('journal',tab,['Hành trình','Xóm chài','Thư ('+s.notes.length+'/12)','Đã qua','Khôi phục']);
-    if(tab===4)return change+'<h3>Chung tay dựng đảo · '+Object.keys(s.projects).length+' / 15</h3><p>Mỗi chương mở thêm một công trình có cờ đỏ. Mang vật liệu đến tận nơi để mở mẫu trang trí và thu sản vật mỗi 6 phút.</p>'+
+    if(tab===4)return change+'<h3>Chung tay dựng đảo · '+Object.keys(s.projects).length+' / 15</h3><p>Mỗi chương trong 15 chương đầu mở thêm một công trình có cờ đỏ. Mang vật liệu đến tận nơi để mở mẫu trang trí và thu sản vật mỗi 6 phút.</p>'+
       WORKS.slice(0,s.chapter+1).map(([name,,,frame,who,story,cost,goods],i)=>card(
         heading(name,art('s',frame,54),who+' · '+ITEMS[goods][0])+'<p>'+story+'</p>'+
         (builtHere(g,i)?'<b class="ok">Đã khôi phục</b>':this.cost(g,cost))+btn('pin work'+i,'Chỉ đường','compass'))).join('');
@@ -224,13 +238,16 @@ export class UI {
     if(tab===2)return change+'<p>Các lá thư cất trong rương gỗ trên ba đảo. Tìm rương có dấu sáng nhỏ trên nắp.</p>'+
       [...s.notes].sort((a,b)=>a-b).map(i=>card('<b>Lá thư '+(i+1)+'</b>'+NOTES[i])).join('');
     if(tab===3)return change+(STORY.slice(0,s.chapter+Number(s.done)).map((c,i)=>card('<strong>'+(i+1)+'. '+c.name+'</strong><p>'+c.text+'</p>'+c.end)).join('')||'Chưa có chương đã hoàn thành.');
-    return change+'<div class="eyebrow">Chương '+(s.chapter+1)+' / '+STORY.length+'</div><h2>'+ch.name+'</h2>'+this.hint(g,focusStep(g))+intro(entry)+
+    return change+'<div class="eyebrow">Chương '+(s.chapter+1)+' / '+STORY.length+'</div><h2>'+ch.name+'</h2>'+this.hint(g,focusStep(g))+intro(entry,g)+
       '<div>'+tasks(g)+'</div>'+(ch.cost&&!g.stat(ch.flag||ch.receiver)?card('<b>Giao tại '+destinations[ch.receiver]+'</b>'+this.cost(g,ch.cost)):'')+
-      (s.done?card(ch.end+(s.ending?'<p>'+ending(g)+'</p>':s.chapter===2?btn('panel departure','Ra khơi tìm Mai','compass','primary'):'<strong>Đến nhà để ngủ, hoặc chờ bình minh.</strong>')):'')+actions(btn('panel map','Xem hải đồ','map'),btn('panel craft','Chế tạo','craft'));
+      (s.done?card(ch.end+(g.stat('child')?btn('panel finale','Xem lại ngày đón con','heart'):s.chapter===2?btn('panel departure','Ra khơi tìm Mai','compass','primary'):'<strong>Đến nhà để ngủ, hoặc chờ bình minh.</strong>')):'')+actions(btn('panel map','Xem hải đồ','map'),btn('panel craft','Chế tạo','craft'));
   }
   site(g,o) {
     let html='',s=g.s;
     const type=o.type||o.id, key=g.puzzle(o);
+    if(atEvent(g,g.goal?.[0])&&focusStep(g).action==='panel family')
+      html+=btn('panel family',homeEvents[g.goal[0]].title,'heart','primary');
+    if(type==='hill'&&g.stat('spear'))html+=btn('dive 4','Đối đầu Báo Gai','attack','primary');
     if(o.damage)return '<p>Bão làm hỏng công trình. Sửa lại để tiếp tục sử dụng.</p>'+this.cost(g,{wood:4,stone:3,rope:1})+btn('repair','Sửa chữa','craft','primary');
     if(key&&!g.stat(key)){
       const [name,question]=PUZZLES[key];
@@ -244,7 +261,7 @@ export class UI {
         btn('deliver',load?'Lắp buồm và chất lương':'Giao vật phẩm','bag','primary'));
     }
     if(type==='light'&&g.stat('fuel')&&!s.ending)
-      html+=card('<h3>Thắp sáng hải đăng</h3><p>An muốn làm gì khi đoàn thuyền cập bến? Cả hai lựa chọn đều cho phép tiếp tục xây làng.</p>'+
+      html+=card('<h3>Thắp sáng hải đăng</h3><p>An muốn làm gì khi đoàn thuyền cập bến? Sau chuyến này, trở về nhà ngủ để gặp lại mẹ và bắt đầu chương 16.</p>'+
         btn('end stay','Ở lại giữ đèn','sun','primary')+btn('end sail','Cùng mẹ đi vẽ hải đồ','map'));
     if(type==='home'){
       const level=s.level;
@@ -263,7 +280,8 @@ export class UI {
       if(!g.stat('boat')&&s.chapter!==2)html+=btn('panel departure','Cần làm gì để ra biển?','compass');
       if(g.stat('boat'))html+='<b>Đi theo cốt truyện</b><small>'+(s.chapter===2?'Đi Hòn Mầm qua đêm để sang chương 4.':'Chọn đảo, bác Bảy sẽ đưa bạn sang bờ bên kia.')+'</small>';
       if(g.stat('boat'))html+=actions(btn('sail 1','Đến Hòn Mầm','compass','primary'),btn('sail 2',s.chapter<9?'Hòn Mắt · Chương 10':'Đến Hòn Mắt','compass','',s.chapter<9));
-      if(g.stat('boat'))html+=this.suppliesForMai(g)+btn('panel runs','Hải trình phụ · Tự lái thuyền','compass');
+      if(g.stat('boat'))html+=this.suppliesForMai(g)+btn('panel runs','Hải trình phụ · Tự lái thuyền','compass')+
+        btn('expedition '+diveSpot(g),'Lái tới '+sitesBelow[diveSpot(g)].name,'drop','primary');
       html+=btn('cast','Thả câu','hand',g.goal?.[0]==='catch'?'primary':'')+'<h3>Đổi hàng ở bến</h3>'+DEALS.map(([cost,reward],i)=>card(this.cost(g,cost)+btn('trade '+i,'Đổi lấy '+describe(reward)))).join('');
     }
     if(type.startsWith('boat'))html+=btn('sail 0','Về Đảo Trăng','compass','primary');
@@ -300,6 +318,19 @@ export class UI {
     this.page=id;this.tab=+tab;this.ref=ref;this.dest=null;this.hover=null;
     let [title,k]=titles[id],html='';
     switch(id){
+      case 'opening':html=opening();break;
+      case 'depthHelp':html=depthHelp(g);break;
+      case 'family':title=homeEvents[g.goal?.[0]]?.title||title;html=lifePanel(g,this);break;
+      case 'finale':html=lastPage(g);break;
+      case 'discovery':{
+        const i=Number(ref),area=sitesBelow[i];
+        title=area.name;
+        html=intro({voice:area.voice,text:area.story})+
+          (i===4?btn('close','Trở lại đường mòn','compass','primary'):
+          '<strong>Đã lấy '+area.marker.toLowerCase()+'.</strong><p>Chọn đường về rồi chạm nút Lên khi ở gần. Bạn cũng có thể bơi tiếp và tìm rương chìm.</p>'+
+          btn('wild exit',g.s.voyage?'Bơi về thuyền':'Bơi về bờ','back','primary')+btn('close','Khám phá thêm','compass'));
+        break;
+      }
       case 'thanks':{
         title=g.story.reply.title;
         html=intro(g.story.reply)+
@@ -316,12 +347,12 @@ export class UI {
       case 'runs':{
         const b=g.s.voyage;
         html='<p>Dùng WASD, chạm hướng muốn đi hoặc kéo nửa trái màn hình. Giữ Shift hoặc kéo xa để tăng tốc. Đi qua vòng phao vàng theo mũi tên. Đá ngầm gây 20 sát thương, vớt thùng sẽ vá 25 điểm và cho sợi khi về đích.</p>';
-        if(b)html+=card('<strong>'+VOYAGES[b.i][0]+'</strong>'+VOYAGES[b.i][2])+btn('close','Tiếp tục lái','compass','primary')+btn('abandon','Bỏ chuyến này và về bến','back');
-        else html+='<h3>Đã hoàn thành '+Object.keys(g.s.runs).length+' / 12 hải trình</h3><small>Mỗi chương từ chương 3 mở một chuyến. Chơi lại nhận 8 gỗ và 4 cá.</small>'+
+        if(b)html+='<p>Thả neo ở bất kỳ đâu, nhảy xuống nước và lặn tìm dấu vàng. Bơi về thuyền rồi nhổ neo để tiếp tục đi qua các phao.</p>'+card('<strong>'+VOYAGES[b.i][0]+'</strong>'+VOYAGES[b.i][2])+btn('close','Tiếp tục lái','compass','primary')+btn('abandon','Bỏ chuyến này và về bến','back');
+        else html+=waterButtons(g)+'<h3>Đã hoàn thành '+Object.keys(g.s.runs).length+' / 12 hải trình</h3><small>Mỗi chương từ chương 3 mở một chuyến. Chơi lại nhận 8 gỗ và 4 cá.</small>'+
           VOYAGES.slice(0,g.s.chapter-1).map(([name,who,story,prize],i)=>card(heading(name,art('s',0,48),who+' · '+(g.s.runs[i]?'Kỷ lục '+g.s.runs[i]+' giây':describe(prize)))+'<p>'+story+'</p>'+btn('launch '+i,'Ra khơi','compass','primary'))).join('');
         break;
       }
-      case 'help':html=help+btn('close','Đã hiểu','check','primary');break;
+      case 'help':html='<p><b>Khám phá đáy biển</b> · Chạm nước sát bờ để lặn hoặc ra khơi, nhấn E để thả neo rồi E lần nữa để nhảy. Bơi bằng WASD hay chạm đích. E lấy đồ, F tấn công, Space né, R nổi lên và Q về thuyền. Nhấn E lên thuyền, N nhổ neo.</p>'+help+btn('close','Đã hiểu','check','primary');break;
       case 'menu':
         html='<small>Ngày '+g.day+' · '+Math.floor(g.s.played/60)+' phút đã chơi · '+g.s.buildings.length+' công trình</small>'+btn('close','Tiếp tục','play','primary')+actions(btn('save','Lưu ngay','save'),btn('export','Xuất bản lưu'),btn('import','Mở tệp lưu'))+
           actions(btn('panel help','Cách chơi','help'),btn('audio','Âm thanh','audio'))+
@@ -334,9 +365,9 @@ export class UI {
         const ch=g.story,done=g.s.done;
         title=ch.name;
         html='<div class="eyebrow">Chương '+(g.s.chapter+1)+' · '+(done?'Hoàn thành':'Ngày '+g.day)+'</div>'+
-          (done?'<p class="story">'+ch.end+'</p>'+(g.s.ending?card(ending(g)):g.s.chapter===2?'<small>Chọn Đến Hòn Mầm ở bến. Chuyến đi qua đêm mở chương 4.</small>':'<small>Bạn có thể về nhà ngủ để sang chương sau hoặc tiếp tục làm việc tới sáng.</small>'):
-          intro(ch)+'<strong>'+focusStep(g).label+'</strong>'+(g.s.chapter===0?'<small>Chạm mục tiêu bên trái hoặc nhấn J. Chọn Đi tới. Khi An dừng, chạm nút Xác tàu hoặc nhấn E. Nút Ra khơi chỉ đường đóng thuyền.</small>':''))+
-          (done&&g.s.chapter===2?btn('panel departure','Ra khơi tìm Mai','compass','primary'):'')+btn('close',g.s.ending?'Tiếp tục xây làng':done?'Trở lại đảo':'Lên đường','compass',done&&g.s.chapter===2?'':'primary');
+          (done?'<p class="story">'+ch.end+'</p>'+(g.s.chapter===14?card(ending(g)+' Về mái nhà trên Đảo Trăng rồi ngủ để tiếp tục chương 16.'):g.s.chapter===2?'<small>Chọn Đến Hòn Mầm ở bến. Chuyến đi qua đêm mở chương 4.</small>':'<small>Bạn có thể về nhà ngủ để sang chương sau hoặc tiếp tục làm việc tới sáng.</small>'):
+          intro(ch,g)+'<strong>'+focusStep(g).label+'</strong>'+(g.s.chapter===0?'<small>Chạm mục tiêu bên trái hoặc nhấn J. Chọn Đi tới. Khi An dừng, chạm nút Xác tàu hoặc nhấn E. Nút Ra khơi chỉ đường đóng thuyền.</small>':''))+
+          (done&&g.s.chapter===2?btn('panel departure','Ra khơi tìm Mai','compass','primary'):'')+btn('close',done?'Trở lại đảo':'Lên đường','compass',done&&g.s.chapter===2?'':'primary');
         break;
       }
       case 'note':html='<div class="eyebrow">Lá thư thứ '+(+tab+1)+'</div><p class="story">'+NOTES[tab]+'</p>'+btn('close','Cất vào nhật ký','book','primary');break;
@@ -350,10 +381,15 @@ export class UI {
       case 'map':html='<canvas width="960" height="740" id="chart"></canvas><small>Chấm đỏ là An. Màu vàng chỉ mục tiêu, chấm cam là điểm khôi phục. Chạm bản đồ để ghim đường đi. Cần thuyền để đi giữa các đảo.</small>'+
         actions(btn('pin spring','Suối','drop'),g.stat('home')?btn('pin '+g.building('home').id,'Nhà','build'):'',btn('unpin','Theo nhiệm vụ','compass'));break;
     }
+    if(id==='story'&&g.stat('child')){title=titles.finale[0];html=lastPage(g);}
+    html=lineFor(g,html);
     if($('shade').hidden)$('message').hidden=true;
     $('shade').hidden=false;
-    $('panel').className=['menu','story','site','thanks','departure','note','new','confirm','rescue'].includes(id)?'compact':'';
+    $('panel').className=['menu','story','site','thanks','departure','opening','discovery','family','finale','depthHelp','note','new','confirm','rescue'].includes(id)?'compact':'';
     $('panel').innerHTML=`<header>${icon(k)}<h2>${title}</h2>${circle('close','Đóng','close')}</header><div class="content">${html}</div>`;
+    for(const pic of $('panel').querySelectorAll('canvas[data-art]'))vignette(pic,g,pic.dataset.art);
+    for(const pic of $('panel').querySelectorAll('canvas[data-actor]'))
+      walkFigure(pic.getContext('2d'),68,147,1.49,pic.dataset.actor==='man',0);
     if(scroll)$('panel').querySelector('.content').scrollTop=scroll;
   }
   drawMap(g,renderer){

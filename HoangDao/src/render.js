@@ -1,3 +1,5 @@
+import { walkFigure, wildFrame } from './wild-art.js';
+import { sitesBelow, diveSpot } from './expedition.js';
 import { BUILD, TOOL_ART, TOOLS, WEAPONS } from './data.js';
 import { STRETCH, SIZE, clamp, dist, random, shore, landMetres } from './world.js';
 import { WATER_SIZE } from './sea.js';
@@ -169,6 +171,13 @@ export class Renderer {
     }
     ellipse(c,0,0,36*z,63*z,'#063d5669');c.restore();
     draw(0,cx,cy,137*z,b.a+Math.PI/2,b.guard>0&&Math.cos(t*16)<0?.7:1);
+    const site=sitesBelow[b.route??diveSpot(g)];
+    for(let j=0;j<19;j++){
+      const n=(t*.36+j*.06)%1;
+      c.strokeStyle='rgba(206,255,246,'+(1-n)*.85+')';c.lineWidth=1.3;
+      c.beginPath();c.arc(cx+(90+Math.cos(j*7)*34)*z,cy+(80-164*n)*z,1+j%5,0,7);c.stroke();
+    }
+    label(c,cx,cy+95*z,(b.anchored?'⚓ ':'')+site.name+' · '+site.depth+' m');
     const a=Math.atan2(gy-cy,gx-cx),r=Math.min(w*.34,h*.29,dist(b,goal)*z);
     const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
     if(r<dist(b,goal)*z){
@@ -180,6 +189,15 @@ export class Renderer {
   }
   drawActor(g,x,y,size){
     const {c,t,scale:z,art}=this,{p,work,pose,fishing}=g;
+    if(g.s.avatar==='man'){
+      const action=work?.kind||pose?.kind,u=work?(1-work.left/work.time)*work.cycles:pose?pose.t/pose.duration:0;
+      const act=fishing?'fish':['drink','eat'].includes(action)?'drink':action==='lift'?'lift':work||action==='hammer'?'chop':'';
+      const hit=Math.sin(Math.PI*(u%1))**2;
+      walkFigure(c,x,y,size/103,true,t,{dir:p.dir,stride:g.moving?Math.sin(t*13):0,act,hit,
+        lean:act==='lift'?hit:act==='chop'?.46*hit:g.moving?.14:.025,
+        copper:action==='axe'?g.stat('bronze'):g.stat('drill'),weapon:act==='chop'?action:act?'':g.s.weapon});
+      return;
+    }
     let sheet='l',idx=g.moving?Math.floor(t*(g.dash?21:10))%4:p.look<0?5:4;
     let d=p.dir,lift=g.moving?Math.abs(Math.sin(t*15))*3:Math.sin(t*3)*1.3;
     const phase=(frames,progress)=>frames[Math.min(frames.length-1,Math.floor(progress*frames.length))];
@@ -247,6 +265,7 @@ export class Renderer {
     const {p,s}=g,{w,h,dpr,c,scale:z,cx,cy}=this;
     this.t+=dt;
     const t=this.t;
+    if(s.explore){this.hits=[];wildFrame(this,g);return;}
     if(s.voyage){this.sailing(g,ui);return;}
     this.x=p.x;this.y=p.y;
     const X=p.x-cx/z,Y=p.y-cy/(z*STRETCH),W=w/z,H=h/(z*STRETCH);
@@ -301,6 +320,10 @@ export class Renderer {
       if(me){
         this.drawActor(g,x,y,size);
         continue;
+      }
+      if(o.type==='home'&&g.stat('wedding')){
+        walkFigure(c,x+68*z,y+10*z,z*.87,g.s.avatar!=='man',t,{dir:-1});
+        if(g.stat('child')){sprite(c,this.art,'i',11,x+48*z,y+10*z,40*z);ellipse(c,x+50*z,y-17*z,7*z,7*z,'#ffbf8c');}
       }
       const bob=animal?Math.sin(t*(o.run?16:5)+o.x*.1)*z*2:0;
       const swing=g.work?.o===o&&g.work.kind!=='lift'?((1-g.work.left/g.work.time)*g.work.cycles)%1:0;

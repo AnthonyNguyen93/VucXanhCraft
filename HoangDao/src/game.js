@@ -1,3 +1,5 @@
+import { wildTick, restoreWild } from './expedition.js';
+import { atEvent } from './family.js';
 import { DAY, VERSION, ITEMS, WEAPONS, BUILD, HOUSES, UPGRADES, NO_LIMIT, TOOLS, RECIPES, DEALS, JOBS, NOTES, PUZZLES, CONTRACTS, STORY } from './data.js';
 import { START, landMetres, NODES, FAUNA, generate, dist, clamp, island, shore } from './world.js';
 
@@ -5,7 +7,7 @@ import { chart, seaTick, VOYAGES, WATER_SIZE } from './sea.js';
 import { WORKS, builtHere } from './projects.js';
 
 const initial=()=>({
-  version:VERSION,time:0,played:0,chapter:0,after:0,done:false,level:0,ending:null,
+  version:VERSION,avatar:'woman',family:{},explore:null,time:0,played:0,chapter:0,after:0,done:false,level:0,ending:null,
   p:{...START,hp:100,food:86,water:81,energy:100,dir:1,look:0},
   inv:{fruit:2},weapon:null,tools:{},count:{},buildings:[],serial:0,
   projects:{},runs:{},voyage:null,jobs:{bay:0,mai:0},orders:[],stock:{},notes:[],rescues:0,seed:9081,
@@ -127,7 +129,7 @@ export class Game {
       .sort((a,b)=>score(a)-score(b))[0];
   }
   marker() {
-    if(this.s.ending)return;
+    if(this.stat('child')||this.s.ending&&this.s.chapter<14)return;
     const id=this.s.done?(this.s.chapter===2?'pier':'home'):this.goal?.[3];
     if(this.s.chapter===11&&this.goal?.[0]==='repair')return this.s.buildings.find(b=>b.damage);
     let t=this.site(id)||this.building(id);
@@ -144,7 +146,7 @@ export class Game {
       s.done=true;s.after=this.day;
       this.emit('chapter',s.chapter);this.emit('save');
     }
-    if(s.done&&this.day>s.after&&s.chapter<STORY.length-1){
+    if(s.done&&!s.voyage&&this.day>s.after&&s.chapter<STORY.length-1){
       s.chapter++;s.done=false;
       if(s.chapter===11) {
         const candidates=s.buildings.filter(b=>['mill','tower','cabin','tank'].includes(b.type));
@@ -258,6 +260,7 @@ export class Game {
     if(!o)return this.say('Lại gần rồi nhấn E, hoặc chạm trực tiếp vào vật.');
     if(!this.closeTo(o)||!this.visible(o)||this.fishing||this.work||this.s.voyage)return false;
     if(this.pose?.strike&&!this.pose.hit&&o.kind==='animal')return false;
+    if(atEvent(this,this.goal?.[0])&&o===(this.site(this.goal?.[3])||this.building(this.goal?.[3]))){this.panel('family');return true;}
     if(o.kind==='node') {
       const [,,,time,,need]=NODES[o.type];
       if(this.requires(need)&&!(o.type==='bamboo'&&this.s.weapon==='blade'))return this.say(this.requires(need)+' · Mở Chế tạo (C)');
@@ -488,9 +491,12 @@ export class Game {
   tick(dt,input={}) {
     if(dt<=0||!Number.isFinite(dt))return;
     const {s,p}=this;
-    s.time+=dt;s.played+=dt;
+    s.played+=dt;
+    if(s.explore){wildTick(this,dt,input);return;}
+    s.time+=dt;
     this.cool=Math.max(0,this.cool-dt);this.dash=Math.max(0,this.dash-dt);this.invul=Math.max(0,this.invul-dt);
     const afloat=!!s.voyage;
+    if(afloat&&s.voyage.anchored)return;
     if(afloat){seaTick(this,dt,input);input={};}
     let dx=input.x||0,dy=input.y||0;
     if(this.fishing) {
@@ -605,7 +611,7 @@ export class Game {
     // V1 automatically used the strongest spear in the bag.
     if(!Object.hasOwn(WEAPONS,s.weapon)||s.tools[s.weapon]!==true)
       s.weapon=['harpoon','spear','bow','blade'].find(k=>s.tools[k]===true)||null;
-    this.s=s;
+    restoreWild(s);this.s=s;
     for(const n of this.world.nodes)n.ready=ready[n.id]||0;
     this.world.animals.forEach((a,i)=>{
       const data=animals[i];

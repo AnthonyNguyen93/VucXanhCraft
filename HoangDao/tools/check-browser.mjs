@@ -70,12 +70,15 @@ async function play(mobile) {
     await document.fonts.ready;
     const marker=performance.now();
     document.querySelector('[data-do="start"]').click();
+    if(!document.querySelector('.tale'))throw Error('Opening scene missing');
+    document.querySelector('[data-do="begin '+(matchMedia('(pointer: coarse)').matches?'man':'woman')+'"]').click();
     while(document.getElementById('hud').hidden&&performance.now()<10000)
       await new Promise(resolve=>requestAnimationFrame(resolve));
     await new Promise(resolve=>requestAnimationFrame(resolve));
     return {title:Math.round(marker),scene:Math.round(performance.now()-marker)};
   });
   await doIt('close');
+  assert.equal((await saved()).avatar,mobile?'man':'woman');
   const fps=await p.evaluate(async()=>{
     const start=performance.now();let count=0;
     while(performance.now()-start<2000){await new Promise(resolve=>requestAnimationFrame(resolve));count++;}

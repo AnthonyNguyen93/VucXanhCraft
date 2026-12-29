@@ -64,3 +64,33 @@ jobs:
           path: ${{ runner.temp }}/journey
           retention-days: 7
           if-no-files-found: warn
+
+  play-depth:
+    if: contains(github.event.head_commit.message, '[depth-pages]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run campaigns and replay dives, combat and family milestones on Pages
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          export CHROMIUM="$(command -v google-chrome)"
+          export HOANG_CAPTURE="$RUNNER_TEMP/campaign"
+          export HOANG_SCREEN="$RUNNER_TEMP/depth"
+          mkdir -p "$HOANG_CAPTURE"
+          node --test HoangDao/tests/*.test.js
+          node HoangDao/tools/check-depth.mjs
+      - name: Keep checkpoint screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoang-dao-depth
+          path: ${{ runner.temp }}/depth
+          retention-days: 7
+          if-no-files-found: warn

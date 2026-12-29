@@ -3,6 +3,7 @@ import { DECORATIONS } from './projects.js';
 // One tide is a full solar day. The clock pauses in menus.
 export const DAY = 480, VERSION = 1, SAVE = 'hoang_dao_v1';
 export const ITEMS = {
+  pearl:['Ngọc trai',8],relic:['Mảnh sứ tàu cổ',15],kelp:['Rong biển',9],coral:['San hô trôi',1],
   wood:['Gỗ',0], stone:['Đá',1], fiber:['Sợi',2], rope:['Dây thừng',3],
   coco:['Dừa',4,8,24], fruit:['Quả rừng',5,12,4], fish:['Cá',6],
   meal:['Đồ nướng',7,34,0,6], water:['Nước',8,0,40], herb:['Lá thuốc',9,0,0,12],
@@ -38,6 +39,12 @@ export const UPGRADES = [
 ];
 export const HOUSES = ['Mái trú','Nhà lá','Nhà sàn'];
 export const TOOLS = {
+  mask:['Kính lặn',8,{fiber:4,stone:2},'Nhìn xa trong bóng nước và lặn xuống 16 m. Tự đeo khi xuống nước.','bench'],
+  fins:['Chân vịt',11,{wood:3,rope:1},'Tăng tốc bơi 45%, hữu ích khi né cá mập.','bench'],
+  air:['Bình dưỡng khí',8,{bar:2,rope:1,cloth:1},'Tăng dưỡng khí từ 45 lên 100 giây. Cùng kính lặn mở độ sâu 32 m.','kiln'],
+  speargun:['Súng phóng lao',7,{bar:2,rope:1,wood:4},'Dưới nước tự ngắm mục tiêu. Bắn xa 9 m bằng F, thu dây sau mỗi phát.','kiln'],
+  rings:['Nhẫn thủy triều',15,{pearl:2,bar:1},'Hai chiếc nhẫn ghép từ hai nửa một vỏ trai. Tìm ngọc ở Rạn Nguyệt.','bench'],
+  cradle:['Nôi gỗ du',0,{wood:8,cloth:2,rope:1},'Lót vải mềm và treo quả chuông vỏ ốc bên nôi.','bench'],
   axe:['Rìu đá',12,{wood:3,stone:3,fiber:2},'Đốn cây lớn lấy gỗ và dừa.'],
   pick:['Cuốc chim',12,{wood:4,stone:6,rope:1},'Đập đá tảng và đào quặng ở sườn núi.', 'bench'],
   rod:['Cần câu',13,{wood:4,rope:2,stone:1},'Thả câu tại các bãi cá hoặc ở bến.', 'bench'],
@@ -58,7 +65,7 @@ export const WEAPONS={
   bow:{rank:2,reach:405,damage:4,cool:1.08,energy:12,row:2,use:'Săn hươu từ xa'},
   harpoon:{rank:3,reach:185,damage:5,cool:.79,energy:11,row:1,use:'Xuyên giáp · Chặn thú'},
 };
-export const TOOL_ART={axe:0,pick:1,rod:2,spear:3,bronze:4,drill:5,hook:6,harpoon:7,bow:8,blade:9,pack:10,boots:11,coat:12};
+export const TOOL_ART={mask:10,fins:11,air:12,speargun:7,rings:6,cradle:0,axe:0,pick:1,rod:2,spear:3,bronze:4,drill:5,hook:6,harpoon:7,bow:8,blade:9,pack:10,boots:11,coat:12};
 export const TOOL_RANK={axe:1,pick:1,rod:1,bronze:2,drill:2,hook:2};
 // Station access is unlocked settlement-wide after construction.
 export const RECIPES = {
@@ -124,28 +131,28 @@ export const STORY = [
   },{
     name:'Chum hạt giống', voice:'Bảy',
     text:'Mai đang cứu vườn giống ở giữa Hòn Mầm. Cháu mang 4 lá thuốc, 2 vải và 3 dừa đến cho cô ấy. Thiếu vải thì hái bông trên đảo để dệt. Nhớ chế lao tre phòng thân.',
-    goals:[['mai',1,'Vượt biển và đón Mai','mai'],['spear',1,'Chế lao tre ở bàn mộc'],['tank',1,'Đặt bể hứng nước'],['plot',2,'Lập hai luống rau']],
+    goals:[['mai',1,'Vượt biển và đón Mai','mai'],['spear',1,'Chế lao tre ở bàn mộc'],['tank',1,'Đặt bể hứng nước'],['plot',2,'Lập hai luống rau'],['shell',1,'Lặn tìm vỏ ốc của mẹ ở bãi cạn']],
     receiver:'mai',cost:{herb:4,cloth:2,coco:3},
     reply:{voice:'Mai',title:'Mai và chum hạt giống',
       text:'Vải này vừa đủ bọc chum hạt. Chị giữ lấy năm hạt giống và ba bình nước nhé. Em về xóm trước, chị ra thuyền ở bờ tây rồi về cùng trồng rau!',
       journal:'Mai đã nhận đủ đồ. Cô ấy gửi mình năm hạt giống và ba bình nước để cùng gây lại vườn rau ở xóm.'},
-    end:'Mai mở chiếc chum men nâu. Trong đó có cả túi hạt và cuốn sổ của người giữ đèn, ướt mất nửa đầu.',
+    end:'Vỏ ốc có ba vạch chì giống dấu trên cuốn sổ của mẹ. Giữa hai trang giấy ướt là một tấm vé tàu Phù Sa.',
   },{
     name:'Bữa cơm ba người', voice:'Mai',
     text:'Mẹ chị gửi em giữ hạt bí này. Chị tưới từng luống nhé, em sẽ gom thêm thức ăn. Mình nấu nồi canh đầu tiên mừng ngày về.',
-    goals:[['harvest',4,'Thu hoạch 4 lượt tại vườn','plot'],['kitchen',1,'Xây bếp đất'],['make:stew',4,'Nấu 4 phần canh chua'],['level',1,'Nâng mái trú thành nhà lá','home']],
+    goals:[['harvest',4,'Thu hoạch 4 lượt tại vườn','plot'],['kitchen',1,'Xây bếp đất'],['make:stew',4,'Nấu 4 phần canh chua'],['level',1,'Nâng mái trú thành nhà lá','home'],['mask',1,'Mài kính lặn'],['fins',1,'Ghép chân vịt']],
     end:'Nét chì hiện lên trên trang giấy khô. Đèn biển cạn dầu. Cuộn dây dẫn đã bị tháo và mang vào tận mỏ đồng.',
   },{
     name:'Mạch đồng đỏ', voice:'An',
     text:'Phải có đồng mới làm lại được máy phát. Vách Đỏ ở phía tây bắc vẫn còn đường mòn. Cuốc chim sẽ giúp mình mở lối.',
-    goals:[['pick',1,'Chế cuốc chim'],['mine',6,'Khai thác 6 vỉa quặng','mine'],['kiln',1,'Xây lò luyện'],['make:bar',10,'Đúc 10 thỏi đồng'],['drill',1,'Lắp cuốc đồng']],
+    goals:[['pick',1,'Chế cuốc chim'],['mine',6,'Khai thác 6 vỉa quặng','mine'],['kiln',1,'Xây lò luyện'],['make:bar',10,'Đúc 10 thỏi đồng'],['drill',1,'Lắp cuốc đồng'],['air',1,'Chế bình dưỡng khí'],['speargun',1,'Ráp súng phóng lao']],
     end:'Dưới chân lò là mảnh biển số tàu Phù Sa. Thuyền của đội sơ tán vẫn chưa ra khỏi vùng biển này.',
   },{
     name:'Lối mòn bị xới', voice:'Mai',
-    text:'Có dấu lợn rừng quanh chân đồi. Chúng bị nước đẩy lên cao. Cần trữ thuốc và dựng chòi để nhìn thấy chúng từ xa.',
-    goals:[['make:tonic',4,'Sắc 4 phần cao thuốc'],['boar',3,'Săn 3 lợn rừng ở vùng đồi (F)','hill'],['tower',1,'Dựng chòi canh'],['watch',1,'Tiếp tế cho chòi gác','tower']],
+    text:'Báo Gai đã dồn đàn lợn về sát xóm. Em sẽ giữ lối sau chòi. Cần trữ thuốc và dựng chòi để nhìn thấy chúng từ xa.',
+    goals:[['make:tonic',4,'Sắc 4 phần cao thuốc'],['boar',3,'Săn 3 lợn rừng ở vùng đồi (F)','hill'],['tower',1,'Dựng chòi canh'],['watch',1,'Tiếp tế cho chòi gác','tower'],['panther',1,'Đẩy lùi Báo Gai ở Đồi Gió','hill']],
     receiver:'tower',cost:{meal:5,tonic:2,water:4},flag:'watch',
-    end:'Từ chòi cao, An nhìn thấy một mảnh vải đỏ trên nóc trạm khí tượng. Có người cố ra hiệu.',
+    end:'Báo Gai rút vào rừng sâu. Từ chòi cao, An nhìn thấy một mảnh vải đỏ trên nóc trạm khí tượng. Có người cố ra hiệu.',
   },{
     name:'Cánh quạt ngược gió', voice:'Bảy',
     text:'Trạm trên đỉnh Đồi Gió có bản vẽ cánh quạt. Đồng hồ kẹt, nhớ đọc mấy con số người trực để lại. Đủ gió rồi thì thử phát điện.',
@@ -153,8 +160,8 @@ export const STORY = [
     end:'Máy phát chạy. Trong tiếng gió rít, Mai nhận ra tiếng lạch cạch của một đài phát tín hiệu ngoài khơi.',
   },{
     name:'Ba tiếng còi', voice:'An',
-    text:'Tàu Phù Sa gọi bằng ba hồi còi. Mẹ vẫn dặn mình phải nghe đủ ba tiếng mới trả lời. Cần dựng máy thu và dò tần số của tàu.',
-    goals:[['radio',1,'Lắp máy vô tuyến'],['tune',1,'Dò kênh Phù Sa ở máy vô tuyến','radio'],['cabin',1,'Dựng nhà ngư dân'],['aid',1,'Gửi gói tiếp tế qua bến','pier']],
+    text:'Tàu Phù Sa gọi bằng ba hồi còi. Mẹ vẫn dặn mình phải nghe đủ ba tiếng mới trả lời. Máy thu sẽ dẫn đến hộp tín hiệu mẹ buộc trên xác một chiếc tàu kéo. Mình cần thả neo, lặn xuống đó.',
+    goals:[['radio',1,'Lắp máy vô tuyến'],['tune',1,'Dò kênh Phù Sa ở máy vô tuyến','radio'],['wreckLog',1,'Tìm hộp tín hiệu dưới xác tàu'],['cabin',1,'Dựng nhà ngư dân'],['aid',1,'Gửi gói tiếp tế qua bến','pier']],
     receiver:'pier',cost:{stew:6,tonic:3,cloth:4},flag:'aid',
     end:'“Phù Sa gọi đảo. Chúng tôi có 23 người. Người giữ đèn đang ở đây. Chúng tôi không thấy luồng vào.”',
   },{
@@ -177,8 +184,8 @@ export const STORY = [
     end:'Bão qua, nhà vẫn đứng. Rạng sáng có giọng nói quen thuộc vọng ra từ chiếc đài. “An, con nghe thấy mẹ không?”',
   },{
     name:'Tọa độ của mẹ', voice:'Mẹ',
-    text:'Mẹ tháo lõi đèn làm nguồn cho tàu cứu nạn. Bây giờ mẹ đọc cho con cách quấn lại. Con về trạm đồi, lấy cuộn dự phòng trước nhé.',
-    goals:[['coil',1,'Tìm lõi dự phòng ở Đồi Gió','hill'],['make:wire',18,'Kéo đủ 18 sợi dây đồng'],['power',1,'Đấu điện từ cối xay','mill'],['cabin',2,'Cất nhà ngư dân thứ hai']],
+    text:'Mẹ tháo lõi đèn làm nguồn cho tàu cứu nạn. Bây giờ mẹ đọc cho con cách quấn lại. Con lấy cuộn dự phòng ở Đồi Gió. Nhật trình mẹ cất trong hang dưới chân vách đá. Cẩn thận con mực canh cửa hang!',
+    goals:[['coil',1,'Tìm lõi dự phòng ở Đồi Gió','hill'],['abyss',1,'Lấy nhật trình của mẹ trong hang Mực Đèn'],['make:wire',18,'Kéo đủ 18 sợi dây đồng'],['power',1,'Đấu điện từ cối xay','mill'],['cabin',2,'Cất nhà ngư dân thứ hai']],
     receiver:'mill',cost:{wire:8,bar:5,gear:3,rope:4},flag:'power',
     end:'Hai vệt sáng chớp trên biển. Phù Sa đã trông thấy điện ở xóm. Chỉ còn ngọn đèn trên tháp vẫn tắt.',
   },{
@@ -190,9 +197,35 @@ export const STORY = [
   },{
     name:'Ánh đèn cuối vịnh', voice:'An',
     text:'Mẹ từng giữ ngọn đèn một mình. Hôm nay cả xóm cùng đốt nó. Phải mang dầu, dây và bánh răng ra tháp, rồi chọn đường về cho mình.',
-    goals:[['fuel',1,'Mang nhiên liệu đến Hòn Mắt','light'],['ending',1,'Thắp đèn và chọn kết truyện','light']],
+    goals:[['fuel',1,'Mang nhiên liệu đến Hòn Mắt','light'],['ending',1,'Thắp đèn và chọn hướng đi','light']],
     receiver:'light',cost:{oil:8,wire:6,gear:3,cloth:4},flag:'fuel',
     end:'Đèn bừng sáng. Hai mươi ba người theo những chiếc phao đỏ vào bến. Mẹ bước xuống cuối cùng, tay ôm chiếc la bàn cũ của An.',
+  },
+  {
+    name:'Những người trở về',voice:'Mẹ',
+    text:'Con nhớ vỏ ốc mẹ buộc lên mũi thuyền chứ? Đặt nó cạnh hộp tín hiệu và nhật trình. Ba kỷ vật sẽ cho con biết vì sao mẹ quay lại đây.',
+    goals:[['shell',1,'Nhặt vỏ ốc ba vạch'],['panther',1,'Giữ lối lên đồi'],['wreckLog',1,'Tìm hộp tín hiệu'],['abyss',1,'Tìm nhật trình'],['album',1,'Ghép kỷ vật với mẹ ở nhà','home'],['date',1,'Nhận lời hẹn ở bến','pier']],
+    end:'Lần đầu sau nhiều tháng, An vẽ lên hải đồ một nơi mình muốn đến, thay vì một nơi có người cần cứu.',
+  },{
+    name:'Hai người trồng một khu vườn',voice:'An',
+    text:'Một mùa gió đã qua. Chúng mình thay nhau trực đèn. Hôm nay đến lượt mình chuẩn bị bữa tối và giữ lời hứa trồng một cây trước hiên.',
+    goals:[['gardenDate',1,'Trồng cây bên vườn','plot'],['irrigate',1,'Nối mương tưới cây bên vườn','plot'],['picnic',1,'Mang hai phần canh đến suối','spring'],['duet',1,'Đáp lại tiếng chuông ở nhà','home']],
+    end:'Hai chiếc võng treo cạnh nhau dưới hiên. Tiếng chuông ấy từ nay là lời hẹn về nhà.',
+  },{
+    name:'Trăng nằm trong vỏ trai',voice:'Bảy',
+    text:'Muốn tìm ngọc làm nhẫn, đi Rạn Nguyệt. Mặt trăng lên, vỏ trai mở. Nhưng nhớ hỏi người ta có muốn cùng cháu đi đến già không đã!',
+    goals:[['promise',1,'Nói chuyện tương lai ở nhà','home'],['moon',1,'Lặn đến hai vỏ trai ở Rạn Nguyệt'],['rings',1,'Chế nhẫn thủy triều'],['proposal',1,'Hẹn nhau trên hải đăng','light']],
+    end:'Hai người cùng nói “đồng ý”, rồi bật cười vì mỗi người đã chuẩn bị một lời cầu hôn riêng.',
+  },{
+    name:'Lễ cưới mùa gió nam',voice:'Mẹ',
+    text:'Mẹ đã lấy bộ bát sơn mài xuống. Hai đứa chọn nơi làm lễ, nhờ bác Bảy dẫn cả xóm tới. Mẹ sẽ thắp ngọn đèn đầu tiên.',
+    goals:[['venue',1,'Chọn nơi cưới với bác Bảy','bay'],['feastDay',1,'Bày tiệc ở bếp đất','kitchen'],['wedding',1,'Trao nhẫn và đọc lời thề']],
+    end:'Đêm ấy cả vịnh treo đèn. Đôi vợ chồng mới cưới cùng chèo về mái nhà trên Đảo Trăng.',
+  },{
+    name:'Vạch chì đầu tiên',voice:'An',
+    text:'Một năm sau lễ cưới, chúng mình sắp đón một em bé. Mẹ gửi lại cái thước gỗ từng đo chiều cao của mình. Trên thước vẫn còn nét chì nhòe muối.',
+    goals:[['cradle',1,'Đóng nôi gỗ'],['lullaby',1,'Tập bài ru ba tiếng chuông ở bến','pier'],['child',1,'Về nhà đón con và đặt tên','home']],
+    end:'Mặt trời lên. Trên khung cửa có thêm một vạch chì bé xíu. Từ biển nhìn vào, ba ô cửa sổ sáng như ba ngôi sao.',
   },
 ];
 export const PUZZLES = {

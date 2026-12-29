@@ -1,3 +1,27 @@
+# Hoang Đảo v1.3 · 29/12/2026
+
+[Chơi thử](https://anthonynguyen93.github.io/VucXanhCraft/HoangDao/) · [Trận trong rừng](HoangDao/docs/bao-gai.jpg) · [Dưới xác tàu](HoangDao/docs/xac-tau.jpg) · [Mực Đèn trên màn hình dọc](HoangDao/docs/dong-vet-lam.jpg) · [Cảnh kết](HoangDao/docs/gia-dinh.jpg)
+
+### Những chỗ dễ bị bí
+
+| Tình huống | Thay đổi và cách kiểm tra |
+|---|---|
+| Đang ở trong làng, cần lặn để tìm dấu đầu tiên | Nhật ký dẫn ra bãi cạn. Kiểm tra đi bộ, lặn, nhặt vỏ ốc và quay về bờ |
+| Đã có một phần nguyên liệu, thiếu hạt giống hoặc đang đợi luống rau | Tính số mẻ theo sản lượng, dẫn tới nguồn thiếu, hiển thị thời gian chờ và nhắc đóng bảng để cây lớn |
+| Đang hẹn ở suối nhưng cần nước nấu canh | Nếu thiếu đồ cho buổi hẹn vẫn lấy được nước tại suối. Có kiểm tra hồi quy riêng |
+| Mất phương hướng dưới nước, hụt hơi hoặc thua trận | Bơi tới dấu, nổi lên hoặc về thuyền. Hết oxy được cứu về đúng điểm neo, còn đồ đã nhặt. Thử lại nhận hỗ trợ, vẫn phải thắng trận |
+| Ván cũ đã qua những chương nay có mục tiêu mới | Giữ lựa chọn tại hải đăng. Nhật ký sau chương 15 chỉ đường tìm bù kỷ vật và trang bị |
+| Nhập sai chuỗi chuông hoặc tải lại sau lễ cưới | Có thể thử lại. Chỉ mở chơi tự do sau khi đặt tên con, không nhân đôi phần thưởng |
+
+### Kiểm tra cục bộ
+
+- `node --test HoangDao/tests/*.test.js` đạt 36/36. [Chiến dịch](HoangDao/tests/campaign.test.js) thử hai vai, hai lựa chọn ở hải đăng, hai nơi tổ chức lễ cưới, tên con khác nhau và một lượt mô phỏng sinh tồn liên tục hai giờ. Thời gian mô phỏng không đại diện cho thời lượng một người mới chơi.
+- [Bài thử nhật ký](HoangDao/tests/guide-route.test.js) đi theo chỉ dẫn đầu tiên qua 749 lượt, 20 ngày trong game, không có lượt cứu hộ. Dùng luật chơi để thực hiện thao tác và giải thử thách, không tăng tài nguyên, dịch chuyển hay đặt cờ thắng. Đây là phép thử khả năng đi tiếp, chưa đo mức độ dễ hiểu đối với từng người.
+- Mở và lưu lại 15 mốc mỗi phiên bản v1.0, v1.1, v1.2. So sánh chương, thời gian, vật phẩm, bộ đếm và lựa chọn kết truyện. Dùng lại bài thử nhật ký từ từng mốc, 45/45 đi được tới lúc có con. Các mốc cũ nằm ngoài kho.
+- Chromium chạy tệp đóng gói 4.068.073 byte ở màn hình ngang và dọc mô phỏng. Kiểm tra mở đầu, chọn vai, giảm chuyển động, nhặt đồ, chế rìu, xuất nhập, từ chối tệp hỏng và tải lại. [Bài thử các mốc](HoangDao/tools/check-depth.mjs) nạp tệp do chiến dịch tạo bằng nút nhập trong game. Thử lặn từ bờ, thả neo, tải lại giữa lần lặn, đánh ba đối thủ, lấy vật chứng, lên thuyền, nhổ neo, lặn tìm hai viên ngọc, nối mương, cầu hôn, cưới, ru và đặt tên con. Chưa thử trên điện thoại vật lý.
+
+---
+
 # Hoang Đảo v1.2 · 28/12/2026
 
 ## Từ Bãi Trăng đến Hòn Mầm

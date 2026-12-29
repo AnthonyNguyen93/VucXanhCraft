@@ -29,3 +29,22 @@ export const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" st
 export const btn=(act,label,k='',cls='',disabled=false)=>`<button data-do="${act}" class="${cls}" ${disabled?'disabled':''}>${k?icon(k):''}${label}</button>`;
 export const circle=(act,label,k)=>`<button data-do="${act}" title="${label}" aria-label="${label}" class="circle">${icon(k)}</button>`;
 export const art=(sheet,frame,size=44)=>`<i class="art ${sheet}" style="width:${size}px;height:${size}px;background-position:${frame%4*100/3}% ${Math.floor(frame/4)*100/3}%"></i>`;
+
+// Distinct silhouettes for expedition and household equipment.
+const gearPaths={
+  mask:'M8 20Q12 15 32 20Q52 15 56 20L53 38Q47 48 36 40L32 32L27 40Q15 48 11 38ZM56 26H61V5H55V12H56Z M14 26L25 24 M39 26L47 24',
+  fins:'M10 18Q6 3 18 5Q27 6 24 21L29 54L8 59ZM40 18Q33 6 45 4Q55 3 54 18L59 54L38 59Z M11 22L23 21M41 22L53 21M17 27L18 49M47 27L48 49',
+  air:'M13 26Q13 14 20 14H27Q34 14 34 26V55H13ZM36 23Q46 11 53 24V55H36ZM23 14V6H45V18M17 6H28M13 31H53V38H13Z',
+  speargun:'M7 45L47 12L51 17L10 53Z M21 39L31 50L27 55L15 44M31 28L43 30L45 24M13 35L55 4L53 11L61 14L51 18M10 40Q8 15 40 18',
+  rings:'M33 35A14 14 0 1 1 5 35A14 14 0 1 1 33 35M59 33A16 16 0 1 1 27 33A16 16 0 1 1 59 33M33 13L38 6H47L52 13L43 22Z',
+  cradle:'M5 30Q12 57 32 54Q52 57 59 30ZM6 26Q8 8 27 8V26ZM7 52Q31 66 57 52M20 35V43M31 35V48M43 35V43',
+  pearl:'M31 54Q-3 33 6 23Q10 15 18 18Q21 7 31 14Q43 6 46 18Q58 11 58 25Q62 37 31 54ZM43 40A11 11 0 1 1 21 40A11 11 0 1 1 43 40M22 26L19 19M43 26L46 19',
+  kelp:'M31 59Q4 45 12 25Q23 29 29 42Q17 16 35 4Q42 19 33 40Q42 22 54 22Q51 47 31 59Z',
+  relic:'M14 6H45L39 17Q62 37 41 56H20Q-2 39 20 17ZM13 25H46M14 32H47M22 7L30 16L26 19L36 28',
+  coral:'M30 57V8H35V27Q49 27 47 9H54Q57 35 35 35V57ZM29 46Q7 46 7 22H13Q13 39 29 39Z',
+};
+export function equipmentArt(key,size){
+  const cool=['mask','fins','air','kelp','pearl'].includes(key);
+  if(!gearPaths[key])return '';
+  return `<svg viewBox="0 0 64 64" style="width:${size}px;height:${size}px" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#0b2934"/><path d="${gearPaths[key]}" fill="${cool?'#287a85':'#9d5235'}" stroke="${cool?'#92f5e3':'#ffcf7f'}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
